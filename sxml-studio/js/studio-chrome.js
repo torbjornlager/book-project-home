@@ -73,6 +73,10 @@
       }
       b.classList.add('ui-button');
       if (!b.title) b.title = b.getAttribute('aria-label') || label;
+      if (label === '↑' || label === '↓') {
+        b.classList.add('priority-button', 'icon-only');
+        b.setAttribute('aria-label', b.title);
+      }
       if (b.closest('.chart-toolbar') || b.classList.contains('compact-action')) {
         if (!b.hasAttribute('data-original-aria')) b.dataset.originalAria = b.getAttribute('aria-label') || '';
         b.setAttribute('aria-label', b.dataset.originalAria || label);
