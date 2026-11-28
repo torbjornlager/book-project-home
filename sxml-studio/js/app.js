@@ -727,7 +727,7 @@ function editTransitionInPlace(t, anchor, historyOrigin) {
 function stateActions(key) {
   const n = model && model.byKey.get(key);
   if (!n || n.kind === 'statechart' || run.pid) return [];
-  const list = [{ id: 'rename', icon: 'edit', label: 'Rename (or double-click the name)' }];
+  const list = [];
   if (n.kind === 'state' || n.kind === 'parallel') {
     list.push({ id: 'child', icon: 'plus', label: 'Add a child state' });
     list.push({ id: 'transition', icon: 'transition', label: 'New transition to a new state' });
@@ -740,8 +740,7 @@ function stateActions(key) {
 function stateAction(key, action) {
   const n = model.byKey.get(key);
   if (!n) return;
-  if (action === 'rename') renameInPlace(n);
-  else if (action === 'child') quickAdd(n);
+  if (action === 'child') quickAdd(n);
   else if (action === 'transition') extendFrom(key);
   else if (action === 'connect') {
     if (!guard()) return;
