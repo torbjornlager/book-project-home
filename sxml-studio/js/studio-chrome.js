@@ -64,8 +64,6 @@
       const label = b.textContent.trim();
       let name = b.dataset.icon || ids[b.id] || labels[label] || (b.dataset.add ? b.dataset.add : null);
       if (b.dataset.view) name = {diagram:'diagram',split:'split',source:'code'}[b.dataset.view];
-      if (b.classList.contains('structure-name')) name = {state:'state',parallel:'parallel',final:'final',history:'history'}[b.title] || 'structure';
-      if (b.closest('.structure-row') && b.hasAttribute('aria-expanded')) {name=b.getAttribute('aria-expanded')==='true'?'down':'next';b.classList.add('tree-toggle');}
       if (b.closest('#files') && !b.classList.contains('file-remove')) name = 'file';
       if (!name) continue;
       const old = b.querySelector('svg');
@@ -106,23 +104,16 @@
     decorate(root);
   }
   function initialise() {
-    const workspace=document.querySelector('.workspace'), tree=document.querySelector('.structure-panel'), files=document.getElementById('files');
-    tree.id='structure-panel'; tree.setAttribute('role','tabpanel'); tree.setAttribute('aria-labelledby','workspace-structure');
-    files.setAttribute('role','tabpanel'); files.setAttribute('aria-labelledby','workspace-files');
-    const tabs=document.createElement('div'); tabs.className='workspace-tabs'; tabs.setAttribute('role','tablist'); tabs.setAttribute('aria-label','Workspace navigation');
-    function workspaceTab(mode,label,name) {
-      const b=document.createElement('button'); b.type='button'; b.id='workspace-'+mode; b.setAttribute('role','tab'); b.setAttribute('aria-controls',mode==='files'?'files':'structure-panel'); b.dataset.icon=name; b.textContent=label;
-      b.onclick=()=>{SXMLWorkspace.save({section:mode});workspace.dataset.section=mode; for(const t of tabs.children){t.setAttribute('aria-selected',String(t===b));t.tabIndex=t===b?0:-1;} const panel=mode==='files'?files:tree; panel.hidden=false; (mode==='files'?tree:files).hidden=true;};
-      tabs.append(b); return b;
-    }
-    workspaceTab('files','Files','folder'); workspaceTab('structure','Structure','structure'); workspace.prepend(tabs); document.getElementById('workspace-'+SXMLWorkspace.preferences.section).click();
+    const workspace=document.querySelector('.workspace');
+    const heading=document.createElement('div'); heading.className='workspace-tabs';
+    const title=document.createElement('h2'); title.className='workspace-label';
+    title.append(icon('folder'),document.createTextNode('Files')); heading.append(title); workspace.prepend(heading);
     for(const [id,label] of [['new','New chart'],['open','Open'],['save','Save XML'],['export','Save SVG']]) {
       const b=document.getElementById(id); b.title=b.title || b.textContent; b.textContent=label;
     }
     workspace.addEventListener('click',e=>{if(e.target.closest('#files .file-row > button:first-child')){document.body.dataset.drawer='';document.getElementById('toggle-workspace')?.setAttribute('aria-pressed','false');}});
     const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='drawer-dismiss';dismiss.setAttribute('aria-label','Close side panel');
     dismiss.onclick=()=>{document.body.dataset.drawer='';for(const b of document.querySelectorAll('.panel-toggle'))b.setAttribute('aria-pressed','false');};document.body.append(dismiss);
-    tabs.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault(); const next=[...tabs.children].find(b=>b.getAttribute('aria-selected')!=='true'); next.click(); next.focus();}};
     const actions=document.querySelector('.top-actions');
     const run=document.createElement('button'); run.id='toolbar-run'; run.type='button'; run.dataset.icon='play'; run.textContent='Run'; run.className='primary';
     run.onclick=()=>{startChart();if(matchMedia('(max-width:860px)').matches){document.body.dataset.drawer='inspector';document.getElementById('toggle-inspector').setAttribute('aria-pressed','true');}};
@@ -131,7 +122,7 @@
     const runGroup=document.createElement('div'); runGroup.className='toolbar-group'; runGroup.setAttribute('role','group'); runGroup.setAttribute('aria-label','Run controls');
     runGroup.append(run,stop);
     document.querySelector('.chart-toolbar').append(runGroup);
-    for(const [id,label,name] of [['toggle-workspace','Files & structure','folder'],['toggle-inspector','Inspector panels','inspect']]) {
+    for(const [id,label,name] of [['toggle-workspace','Files','folder'],['toggle-inspector','Inspector panels','inspect']]) {
       const b=document.createElement('button'); b.id=id; b.type='button'; b.dataset.icon=name; b.textContent=label; b.className='panel-toggle compact-action'; b.setAttribute('aria-pressed','false');
       b.onclick=()=>{ const side=id==='toggle-workspace'?'workspace':'inspector'; const open=document.body.dataset.drawer===side; document.body.dataset.drawer=open?'':side; for(const t of actions.querySelectorAll('.panel-toggle'))t.setAttribute('aria-pressed',String(t===b&&!open));}; actions.append(b);
     }

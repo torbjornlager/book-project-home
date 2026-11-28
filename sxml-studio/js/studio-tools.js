@@ -8,45 +8,10 @@ window.studioTools = (() => {
   const button = (text, action, attrs = {}) => h('button', Object.assign({type: 'button', onclick: action}, attrs), text);
   function data() { return SXMLStudio.metadata(model.doc); }
   function refreshLayout() { return diagram.setModel(model, {preserveViewport: true}); }
-  function navigate(entry) {
-    const owner = ownerNode(entry);
-    let changed = false;
-    for (let n = owner.parent; n; n = n.parent) if (diagram.collapsed.delete(n.key)) changed = true;
-    const reveal = () => select(entry.key, {reveal: true});
-    if (changed) refreshLayout().then(reveal); else reveal();
-  }
-  function tree() {
-    const box = $('structure-tree'); box.replaceChildren();
-    if (!model) return;
-    const query = $('structure-search').value.toLowerCase().trim();
-    const matches = entry => !query || [entry.id, entry.on, entry.cond, entry.body, entry.el?.textContent].join(' ').toLowerCase().includes(query);
-    function walk(n, depth) {
-      const nested = n.children.some(c => c.compound || c.children.length) || n.children.length;
-      const descendantsMatch = query && n.children.some(c => c.el.textContent.toLowerCase().includes(query) || c.id.toLowerCase().includes(query));
-      if (!query || matches(n) || descendantsMatch) {
-        const row = h('div', {class: 'structure-row', style: '--depth:' + depth});
-        if (nested && n !== model.root) row.append(button(diagram.collapsed.has(n.key) ? '+' : '−', () => toggle(n), {'aria-label': (diagram.collapsed.has(n.key) ? 'Expand ' : 'Collapse ') + (n.id || 'chart'), 'aria-expanded': String(!diagram.collapsed.has(n.key))}));
-        row.append(button(n.id || 'statechart', () => navigate(n), {class: 'structure-name' + (selKey === n.key ? ' selected' : ''), title: n.kind}));
-        box.append(row);
-      }
-      if (!diagram.collapsed.has(n.key) || query) {
-        n.children.forEach(c => walk(c, depth + 1));
-        if (query) for (const it of [...n.transitions, ...n.onentry, ...n.onexit, ...n.datamodels, ...n.defers]) if (matches(it)) {
-          box.append(h('div', {class: 'structure-row', style: '--depth:' + (depth + 1)}, button(it.kind + ': ' + (it.on || it.body || it.cond || 'always'), () => navigate(it), {class: 'structure-name'})));
-        }
-        for (const spawn of n.spawns) {
-          const nestedChart = model.nested.get(spawn.key);
-          if (nestedChart) box.append(h('div', {class: 'structure-row', style: '--depth:' + (depth + 1)}, button('Open ' + nestedChart.title, () => openNested(spawn.key), {class: 'structure-name'})));
-        }
-      }
-    }
-    walk(model.root, 0);
-    window.SXMLChrome?.decorate(box);
-  }
   function toggle(n) {
     if (n.kind === 'statechart') return;
     if (!diagram.collapsed.delete(n.key)) diagram.collapsed.add(n.key);
-    refreshLayout(); tree(); renderInspector();
+    refreshLayout(); renderInspector();
   }
   function inspector(entry) {
     const box = $('inspector');
@@ -66,13 +31,12 @@ window.studioTools = (() => {
       sendGeneration++;
     }
     lastSource = source;
-    tree(); notes(); renderInspector(); renderDebug();
+    notes(); renderInspector(); renderDebug();
   }
   function selection(entry) {
     let changed = false;
     for (let n = ownerNode(entry)?.parent; n; n = n.parent) if (diagram.collapsed.delete(n.key)) changed = true;
     if (changed) refreshLayout().then(() => diagram.reveal(ownerNode(entry).key));
-    tree();
   }
   function fileChanged() {
     sendGeneration++;
@@ -211,7 +175,6 @@ window.studioTools = (() => {
   }
   function showError(error) { status(error.message); }
   async function safeSend(text, options) { try { return await send(text, options); } catch (error) { showError(error); } }
-  $('structure-search').oninput = tree;
   const api = {adopt, selection, inspector, controls, stopped, newRun, fileChanged, scope, send: safeSend};
   if (model) adopt();
   return api;

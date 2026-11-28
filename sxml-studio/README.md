@@ -215,15 +215,12 @@ all start visible for new users. Errors always remain visible.
 Guard results are shown only for transitions with an explicit guard. It
 follows new entries while scrolled to the bottom; **Clear** empties the log.
 
-On narrower screens, the folder button opens Files/Structure; in portrait tablet
+On narrower screens, the folder button opens Files; in portrait tablet
 layouts the inspector button opens the right-hand panels. Tap outside a panel
 or press Escape to close it. Touch devices use larger tool targets. The
 **Focus canvas** icon, or Command/Ctrl + period, hides both side panels.
 
-The **Chart structure** tree above the Explorer lists states and inline spawned
-charts. Search matches state IDs, event patterns and Prolog source; selecting a
-result reveals it in both source and diagram. Compound states can be collapsed
-from the tree or Inspector. Boundary transitions connect to the collapsed box;
+Compound states can be collapsed from the Inspector. Boundary transitions connect to the collapsed box;
 internal transitions are hidden. An active descendant highlights the collapsed
 box and adds “active inside”. Collapse is a view choice, reset on file changes,
 and never changes the XML or execution semantics.
@@ -259,7 +256,7 @@ swipl -q -g "load_files(['tests/live-datamodel.pl','tests/studio-runtime.pl']),r
 - `js/sxml-diagram.js` layout (ELK layered, hierarchical) and SVG drawing
 - `js/app.js`          explorer, editor, inspector, run panel
 - `js/studio-model.js` metadata and subtree edits
-- `js/studio-tools.js` structure tree, timeline and event palette
+- `js/studio-tools.js` diagram tools and event palette
 - `runtime/`           swi-wasm-node at 82aac08 (worker, host, statechart
                        interpreter, SXML schema) with swipl-wasm 8.2.5.
                        `runtime/wasm/shared_db.pl` holds the facts that
