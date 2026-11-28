@@ -1439,8 +1439,7 @@ function firedTransition(sourceId, targets) {
 /* Show one live observation and update the diagram. */
 function play(item) {
   if (item.type === 'output') { logRow(/^Shell got down\(/.test(item.text) ? 'note' : 'out', item.text); return false; }
-  if (item.type === 'answer') { logRow('answer', item.text); return false; }
-  if (item.type === 'goal') { logRow('goal', item.text); return false; }
+  if (item.type === 'goal' || item.type === 'answer') return false;
   if (item.type === 'error') { logRow('err', item.text); return false; }
   const t = termOf(item.text);
   const scope = window.studioTools?.scope(item);
