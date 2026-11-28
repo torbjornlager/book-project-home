@@ -9,6 +9,8 @@ global.document = {
 };
 vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js/sxml-diagram.js'), 'utf8'));
 const listeners = {}, selected = [], connected = [];
+const windowListeners = {};
+global.addEventListener = (type, listener) => { windowListeners[type] = listener; };
 let edits = 0;
 const svg = {
   addEventListener: (type, listener) => listeners[type] = listener,
@@ -87,6 +89,20 @@ listeners.wheel({target:{closest:()=>null},deltaX:50,deltaY:80,clientX:20,client
 assert.deepEqual({tx:diagram.tx,ty:diagram.ty},beforeWheel,'Wheel and trackpad scrolling must not pan the chart.');
 listeners.wheel({target:{closest:()=>null},ctrlKey:true,deltaY:10,clientX:20,clientY:20,preventDefault(){}});
 assert.equal(zoomed,1,'Modified-wheel zoom must remain available.');
+const commandWheel = () => listeners.wheel({target:{closest:()=>null},metaKey:true,deltaY:30,clientX:20,clientY:20,preventDefault(){}});
+windowListeners.keydown({key:'Meta',metaKey:true});
+commandWheel();
+assert.equal(zoomed,2);
+windowListeners.keyup({key:'Meta',metaKey:false});
+commandWheel();
+listeners.wheel({target:{closest:()=>null},deltaX:30,deltaY:40,preventDefault(){}});
+assert.equal(zoomed,2,'Releasing Command must stop wheel zoom, including stale-modifier events.');
+assert.deepEqual({tx:diagram.tx,ty:diagram.ty},beforeWheel,'Ordinary wheel scrolling after zoom must not pan.');
+windowListeners.keydown({key:'Meta',metaKey:true});
+commandWheel();
+assert.equal(zoomed,3,'Pressing Command again must re-enable wheel zoom.');
+windowListeners.blur();commandWheel();
+assert.equal(zoomed,3,'Losing window focus must clear the modifier state.');
 const note = {getAttribute:()=> '#root/datamodel0'};
 const content = {offsetWidth:100,clientWidth:90,clientHeight:80,getBoundingClientRect:()=>({left:0,top:0,width:100})};
 const noteText = {closest(selector) { return selector === '.note-scroll' ? {} : selector === '.note-content' ? content : selector === '[data-note]' || selector === '[data-key]' ? note : null; }};

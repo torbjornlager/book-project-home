@@ -918,11 +918,22 @@
   Diagram.prototype._bind = function () {
     const svg = this.svg;
     let drag = null;
+    let commandDown = null;
+    // A wheel gesture can outlast its modifier key. Key releases take
+    // precedence over modifier flags retained by later wheel events.
+    global.addEventListener?.('keydown', ev => {
+      if (ev.key === 'Meta') commandDown = true;
+    }, true);
+    global.addEventListener?.('keyup', ev => {
+      if (ev.key === 'Meta' || !ev.metaKey) commandDown = false;
+    }, true);
+    global.addEventListener?.('blur', () => { commandDown = false; });
     const last = { key: null, time: 0 };
     svg.addEventListener('wheel', ev => {
-      if (ev.target.closest('.note-scroll') && !ev.ctrlKey && !ev.metaKey) return;
+      const zoom = ev.ctrlKey || (ev.metaKey && commandDown !== false);
+      if (ev.target.closest('.note-scroll') && !zoom) return;
       ev.preventDefault();
-      if (!ev.ctrlKey && !ev.metaKey) return;
+      if (!zoom) return;
       this.closeEditor(true);
       const r = this.host.getBoundingClientRect();
       this.zoomBy(Math.exp(-ev.deltaY * 0.01), ev.clientX - r.left, ev.clientY - r.top);
