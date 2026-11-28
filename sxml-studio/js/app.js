@@ -733,7 +733,6 @@ function stateActions(key) {
     list.push({ id: 'transition', icon: 'transition', label: 'New transition to a new state' });
     list.push({ id: 'connect', icon: 'connect', label: 'Connect to existing state', pressed: diagram.tool === 'connect' && diagram.connectSource === key });
   }
-  list.push({ id: 'zoom', icon: 'focus', label: 'Zoom to this state' });
   list.push({ id: 'inspect', icon: 'inspect', label: 'Open in the Inspector' });
   list.push({ id: 'delete', icon: 'trash', label: 'Delete ' + n.kind });
   return list;
@@ -750,7 +749,6 @@ function stateAction(key, action) {
     setTool('connect', key);
     diagram.svg.focus({ preventScroll: true });
   }
-  else if (action === 'zoom') diagram.zoomTo(key);
   else if (action === 'inspect') openInInspector(key);
   else if (action === 'delete') { select(key, { reveal: false }); removeSelected(); }
 }
