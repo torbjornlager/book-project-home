@@ -12,10 +12,11 @@ const listeners = {}, selected = [], connected = [];
 const windowListeners = {};
 global.addEventListener = (type, listener) => { windowListeners[type] = listener; };
 let edits = 0;
+const svgClasses = new Set();
 const svg = {
   addEventListener: (type, listener) => listeners[type] = listener,
   focus() {}, setPointerCapture() {}, releasePointerCapture() {},
-  classList: {add() {}, remove() {}}
+  classList: {add(...names) {names.forEach(n=>svgClasses.add(n));}, remove(...names) {names.forEach(n=>svgClasses.delete(n));}}
 };
 const diagram = {
   svg, tx: 0, ty: 0, k: 1, running: false, readOnly: true,
@@ -117,4 +118,34 @@ assert.equal(selected.length,beforeDrag,'Clicks in the scrollbar area must remai
 diagram.tool = 'connect';
 gesture(target('source', true));
 assert.deepEqual(connected, [['source', 'target']], 'The explicit Transition tool must still create transitions.');
+const spaceEvent = {key:' ',code:'Space',target:{closest:()=>null},preventDefault(){}};
+const beforeSpaceSelection=selected.length, beforeConnections=connected.length;
+for(const object of [target('state',true),target('transition'),noteText]) {
+  const previous={x:diagram.tx,y:diagram.ty};
+  windowListeners.keydown(spaceEvent);
+  assert(svgClasses.has('pan-ready'));
+  gesture(object);
+  assert.equal(diagram.tx,previous.x+100);
+  assert.equal(diagram.ty,previous.y+60);
+  assert(!svgClasses.has('panning'),'Releasing the pointer must clear the grabbing cursor.');
+  windowListeners.keyup(spaceEvent);
+  assert(!svgClasses.has('pan-ready'));
+}
+assert.equal(selected.length,beforeSpaceSelection,'Space-drag must not select objects.');
+assert.equal(connected.length,beforeConnections,'Space-drag must override the connection tool without creating transitions.');
+windowListeners.keydown(spaceEvent);gesture(target('state',true),false);windowListeners.keyup(spaceEvent);
+assert.equal(selected.length,beforeSpaceSelection,'Space-click must not select or edit.');
+windowListeners.keydown({...spaceEvent,target:{closest:()=>({})}});
+assert(!svgClasses.has('pan-ready'),'Typing Space in an input or activating a button must retain its normal action.');
+windowListeners.keydown(spaceEvent);
+const press={button:0,pointerId:1,clientX:10,clientY:10,target:target('state',true),preventDefault(){}};
+listeners.pointerdown(press);
+assert(svgClasses.has('panning'),'The grabbing cursor begins on pointerdown.');
+windowListeners.blur();
+const afterBlur={x:diagram.tx,y:diagram.ty};
+listeners.pointermove({...press,clientX:100,clientY:100});
+assert.deepEqual({x:diagram.tx,y:diagram.ty},afterBlur,'Losing window focus must cancel panning.');
+assert(!svgClasses.has('pan-ready')&&!svgClasses.has('panning'));
+windowListeners.keydown(spaceEvent);listeners.pointerdown(press);listeners.lostpointercapture({...press,type:'lostpointercapture'});windowListeners.keyup(spaceEvent);
+assert(!svgClasses.has('panning'),'Lost pointer capture must clear panning.');
 console.log('Checked inert state/note/label drags, zoom, cancellation, disabled transition retargeting, read-only runs, panning and transition creation.');

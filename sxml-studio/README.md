@@ -136,7 +136,7 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
   state’s position.
 - Layout: ELK arranges the diagram automatically after edits. States, transition
   labels and datamodel notes have no manual positions. Gray state headers cover transition lines and labels
-  in both layout directions; the original automatic routes stay intact. Drag empty canvas to pan;
+  in both layout directions; the original automatic routes stay intact. Drag empty canvas to pan, or hold **Space** and drag anywhere in the diagram;
   wheel and trackpad scrolling do not pan the chart. Zooming, selection, double-click editing and the state toolbar remain
   available. **Fit** fits the chart to the pane; **Direction** switches the overall
   flow. Layout direction and each parallel

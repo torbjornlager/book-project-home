@@ -919,15 +919,30 @@
     const svg = this.svg;
     let drag = null;
     let commandDown = null;
+    let spaceDown = false;
     // A wheel gesture can outlast its modifier key. Key releases take
     // precedence over modifier flags retained by later wheel events.
     global.addEventListener?.('keydown', ev => {
       if (ev.key === 'Meta') commandDown = true;
+      if ((ev.code === 'Space' || ev.key === ' ') && !ev.ctrlKey && !ev.metaKey && !ev.altKey &&
+          !ev.target?.closest?.('input,textarea,select,button,summary,a,[contenteditable="true"],.CodeMirror,.inplace')) {
+        spaceDown = true;
+        svg.classList.add('pan-ready');
+        ev.preventDefault();
+      }
     }, true);
     global.addEventListener?.('keyup', ev => {
       if (ev.key === 'Meta' || !ev.metaKey) commandDown = false;
+      if (ev.code === 'Space' || ev.key === ' ') {
+        spaceDown = false;
+        svg.classList.remove('pan-ready');
+      }
     }, true);
-    global.addEventListener?.('blur', () => { commandDown = false; });
+    global.addEventListener?.('blur', () => {
+      commandDown = false; spaceDown = false;
+      svg.classList.remove('pan-ready');
+      if (drag) finish({ type: 'pointercancel', pointerId: drag.pointerId });
+    });
     const last = { key: null, time: 0 };
     svg.addEventListener('wheel', ev => {
       const zoom = ev.ctrlKey || (ev.metaKey && commandDown !== false);
@@ -941,6 +956,14 @@
 
     svg.addEventListener('pointerdown', ev => {
       if (ev.button !== 0) return;
+      if (spaceDown) {
+        svg.focus({ preventScroll: true });
+        drag = { type: 'pan', spacePan: true, pointerId: ev.pointerId, x: ev.clientX, y: ev.clientY, tx: this.tx, ty: this.ty, moved: false, target: ev.target };
+        svg.classList.add('panning');
+        svg.setPointerCapture(ev.pointerId);
+        ev.preventDefault();
+        return;
+      }
       if (ev.target.closest('.note-scroll')) {
         const content = ev.target.closest('.note-content');
         if (!content) return;
@@ -955,13 +978,14 @@
       if (this.tool === 'connect' && !this.connectSource && stateEl && !this.running && !this.readOnly) {
         const key = stateEl.getAttribute('data-state');
         const start = this._point(ev);
-        drag = { type: 'connect', source: key, start, line: el('path', { class: 'rubber', 'marker-end': 'url(#arrow-sel)' }, this.overlay) };
+        drag = { type: 'connect', pointerId: ev.pointerId, source: key, start, line: el('path', { class: 'rubber', 'marker-end': 'url(#arrow-sel)' }, this.overlay) };
         svg.setPointerCapture(ev.pointerId);
         ev.preventDefault();
         return;
       }
       const object = ev.target.closest('[data-key]') || ev.target.closest('.edge');
-      drag = { type: object ? 'object' : 'pan', x: ev.clientX, y: ev.clientY, tx: this.tx, ty: this.ty, moved: false, target: ev.target };
+      drag = { type: object ? 'object' : 'pan', pointerId: ev.pointerId, x: ev.clientX, y: ev.clientY, tx: this.tx, ty: this.ty, moved: false, target: ev.target };
+      if (!object) { svg.classList.add('panning'); ev.preventDefault(); }
       svg.setPointerCapture(ev.pointerId);
     });
     svg.addEventListener('pointermove', ev => {
@@ -1000,7 +1024,7 @@
         if (over && d.type === 'connect' && this.h.onConnect) this.h.onConnect(d.source, over);
         return;
       }
-      if (d.moved || ev.type !== 'pointerup') return;
+      if (d.moved || d.spacePan || ev.type !== 'pointerup') return;
       const t = d.target.closest ? d.target.closest('[data-key]') : null;
       const key = t ? t.getAttribute('data-key') : '#root';
       if (d.target.closest('[data-note]')) {
@@ -1018,6 +1042,7 @@
     };
     svg.addEventListener('pointerup', finish);
     svg.addEventListener('pointercancel', finish);
+    svg.addEventListener('lostpointercapture', finish);
     svg.addEventListener('keydown', ev => { if (!ev.target.closest('.note-scroll') && this.h.onKey) this.h.onKey(ev); });
   };
 
