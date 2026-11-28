@@ -504,7 +504,7 @@ function adopt(doc, text, opts) {
   markSelection(false);
   updateChrome();
   if (wasRunning) stopRun('Source changed · run the chart again to apply');
-  else if (!run.pid) status(model.problems.some(p => p.severity === 'error') ? 'Problems found · see the list under the diagram' : 'Ready · ' + programs[current].name);
+  else if (!run.pid) status(model.problems.some(p => p.severity === 'error') ? 'Problems found · see the list below the source editor' : 'Ready · ' + programs[current].name);
   saveExplorer();
 }
 
@@ -534,7 +534,7 @@ function showProblems(list) {
     };
     box.append(b);
   }
-  diagram.fit && requestAnimationFrame(() => { if (!diagram.userMoved) diagram.fit(); });
+  requestAnimationFrame(() => { editor.refresh(); if (diagram.fit && !diagram.userMoved) diagram.fit(); });
 }
 
 function updateChrome() {

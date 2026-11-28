@@ -38,8 +38,8 @@ body{overflow:hidden}
 .chart-host.stale svg{opacity:.4}
 .chart-host.connect svg{cursor:crosshair}
 .chart-host.connect svg .state{cursor:crosshair}
-.problems{flex:none;max-height:92px;overflow:auto;border-top:1px solid var(--line);background:var(--panel);font-size:calc(11px * var(--ui-font-scale,1))}
-.problems button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:5px 14px;white-space:normal;color:var(--fg)}
+.problems{flex:none;max-height:min(160px,35%);overflow:auto;border-top:1px solid var(--line);background:var(--panel);font-size:calc(13px * var(--ui-font-scale,1))}
+.problems button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:6px 14px;white-space:normal;overflow-wrap:anywhere;font-size:inherit;line-height:1.5;color:var(--fg)}
 .problems button::before{content:'●';margin-right:8px;color:var(--error)}
 .problems button.warning::before{color:#d6b98d}
 .hdivider{height:5px;flex:none;background:var(--bg);border-top:1px solid var(--line);cursor:row-resize;touch-action:none}
