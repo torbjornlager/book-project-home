@@ -205,7 +205,7 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 #run .log-filters{display:flex;flex-wrap:nowrap;gap:14px;align-items:center;padding:0 14px;border-top:1px solid var(--line);background:var(--panel);flex:none;font-size:calc(12px * var(--ui-font-scale,1))}
 #run .log-filters label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;cursor:pointer}
 #run .log-filters input{width:14px;height:14px;min-height:0;margin:0;padding:0;accent-color:var(--accent)}
-#run .log.hide-trace .trace,#run .log.hide-output .out,#run .log.hide-output .note,#run .log.hide-prolog .goal,#run .log.hide-prolog .answer{display:none}
+#run .log.hide-trace .trace,#run .log.hide-output .out,#run .log.hide-output .note{display:none}
 
 @media(pointer:coarse){#run button,#run input:not([type=checkbox]),#run select{min-height:44px}#run .event-row button{height:44px;width:44px;min-width:44px}}
 @media(pointer:coarse){#run .example-event-buttons button,#run .event-row input,#run .event-row button{min-height:33px}#run .event-row button{height:33px}}

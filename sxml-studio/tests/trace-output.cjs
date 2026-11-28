@@ -29,12 +29,12 @@ assert(!/id="(?:suggestions|show-trace)"/.test(html));
 {
   const classes=new Set(),controls={};
   const filteredLog={scrollTop:100,clientHeight:100,scrollHeight:200,classList:{toggle(name,on){if(on)classes.add(name);else classes.delete(name);}}};
-  for(const kind of ['trace','output','prolog']) controls['log-'+kind]={checked:true};
+  for(const kind of ['trace','output']) controls['log-'+kind]={checked:true};
   let stored=null;
   const filters={$:id=>id==='log'?filteredLog:controls[id],localStorage:{getItem:()=>stored,setItem:(key,value)=>{stored=value;}}};
   vm.createContext(filters);vm.runInContext(app.match(/function applyLogFilters\(\) \{[\s\S]*?\n\}/)[0]+app.match(/function restoreLogFilters\(\) \{[\s\S]*?\n\}/)[0],filters);
   filters.applyLogFilters();assert.equal(classes.size,0,'All categories start visible.');
-  for(const kind of ['trace','output','prolog']) {
+  for(const kind of ['trace','output']) {
     controls['log-'+kind].checked=false;filters.applyLogFilters();
     assert(classes.has('hide-'+kind));
     controls['log-'+kind].checked=true;filters.applyLogFilters();
@@ -43,8 +43,8 @@ assert(!/id="(?:suggestions|show-trace)"/.test(html));
   filteredLog.scrollTop=0;filteredLog.scrollHeight=500;
   controls['log-trace'].checked=false;filters.applyLogFilters();
   assert.equal(filteredLog.scrollTop,0,'Filtering must not force readers to the bottom.');
-  const kinds=['trace','output','prolog'];
-  for(let mask=0;mask<8;mask++) {
+  const kinds=['trace','output'];
+  for(let mask=0;mask<4;mask++) {
     kinds.forEach((kind,i)=>controls['log-'+kind].checked=!!(mask & (1<<i)));
     filters.applyLogFilters();
     kinds.forEach(kind=>controls['log-'+kind].checked=true);
@@ -56,12 +56,15 @@ assert(!/id="(?:suggestions|show-trace)"/.test(html));
     filters.restoreLogFilters();
     assert(kinds.every(kind=>controls['log-'+kind].checked),'Invalid preferences retain defaults.');
   }
+  assert(!html.includes('id="log-prolog"'));
+  stored='{"prolog":false}';filters.restoreLogFilters();filters.applyLogFilters();
+  assert(!classes.has('hide-prolog'),'Ignore the retired Prolog filter.');
   stored='{"trace":false}';filters.restoreLogFilters();
   assert.equal(controls['log-trace'].checked,false);assert.equal(controls['log-output'].checked,true);
   filters.localStorage={getItem(){throw Error('Storage denied');},setItem(){throw Error('Storage denied');}};
   filters.restoreLogFilters();filters.applyLogFilters();
   assert(classes.has('hide-trace'),'Filters remain usable when storage is unavailable.');
-  for(const kind of ['trace','output','prolog']) assert(html.includes('id="log-'+kind+'" type="checkbox" checked'));
+  for(const kind of ['trace','output']) assert(html.includes('id="log-'+kind+'" type="checkbox" checked'));
   console.log('Checked independent log filters, reload restoration, invalid/unavailable storage, default visibility and reading-position preservation.');
 }
 console.log('Checked live trace/output ordering, startup queuing, message/error rendering, follow-scroll, bounded log and the simplified Run markup.');

@@ -1201,7 +1201,7 @@ function applyLogFilters() {
   const log = $('log');
   const stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
   const settings = {};
-  for (const kind of ['trace', 'output', 'prolog']) {
+  for (const kind of ['trace', 'output']) {
     settings[kind] = $('log-' + kind).checked;
     log.classList.toggle('hide-' + kind, !settings[kind]);
   }
@@ -1213,7 +1213,7 @@ function applyLogFilters() {
 function restoreLogFilters() {
   try {
     const saved = JSON.parse(localStorage.getItem('trinity-sxml-studio.logFilters.v1'));
-    for (const kind of ['trace', 'output', 'prolog']) {
+    for (const kind of ['trace', 'output']) {
       if (typeof saved?.[kind] === 'boolean') $('log-' + kind).checked = saved[kind];
     }
   } catch (e) { /* Keep the default filters if browser storage is unavailable or invalid. */ }
@@ -1873,7 +1873,7 @@ function setView(view) {
 for (const b of document.querySelectorAll('.view-switch button')) b.onclick = () => b.dataset.view === 'split' ? openSplitMenu(b) : setView(b.dataset.view);
 
 $('clear').onclick = () => $('log').replaceChildren();
-for (const kind of ['trace', 'output', 'prolog']) $('log-' + kind).onchange = applyLogFilters;
+for (const kind of ['trace', 'output']) $('log-' + kind).onchange = applyLogFilters;
 restoreLogFilters();
 applyLogFilters();
 function updateUI(settings) {
