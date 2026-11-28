@@ -47,10 +47,9 @@ resetting them in one mode keeps the other mode’s colours. Header text uses
 black or white to stay readable. The selected active colour fills headers and the whole body of atomic states.
 Active borders and incoming transitions share a darker shade in Light mode
 and a brighter shade in Dark mode.
-Incoming transitions are twice the normal thickness, with arrowheads 25% larger. **Style** also adjusts transition thickness and colour,
+Incoming transitions are twice the normal thickness, with arrowheads 25% larger. **Style** also adjusts transition thickness,
 arrowhead size, state border thickness, transition label size, and label background
-opacity. **Use theme colour** follows the light/dark theme; **Reset appearance**
-restores the original styling. These preferences are remembered in this browser
+opacity. **Reset appearance** restores the original styling. These preferences are remembered in this browser
 and included in **Save SVG** files. Style remains available while
 a chart runs, with selection and execution highlights kept distinct. Label size
 and transition thickness recalculate the layout; use **Fit** if needed.
