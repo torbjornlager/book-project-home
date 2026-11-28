@@ -101,7 +101,8 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 - Draws the chart in the book's notation: nested states, dashed lines between
   parallel regions, dashed arrows for eventless transitions (no `on` or `after`), initial dots, H / H* history, bullseye finals. Entry/exit
   actions, deferrals, spawns and targetless transitions are listed inside
-  their state; `<datamodel>` appears as a note.
+  their state; `<datamodel>` appears as a note. A chart may have at most one
+  `<datamodel>`, directly inside `<statechart>`; states and parallel states cannot declare one.
 - Diagram and source stay in step both ways. Selecting in one highlights the
   other. Diagram selections mark the source with a green gutter bar; the source
   scrolls only when the entire selected element is outside the visible area.
@@ -167,8 +168,7 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 - Run chart spawns the document in the real SWI-WASM interpreter with
   tracing on, and animates the active configuration and fired transitions.
   Datamodel notes update in place with current facts and rules during a run.
-  In the main chart, notes sit outside their owning states; state-owned notes name the owner in
-  their heading. This does not change where the datamodel is declared in XML.
+  The chart’s datamodel note sits outside the state boxes.
   Snapshots follow live chart actions, with new clauses briefly
   highlighted; source XML is unchanged. Rules retain line breaks and indentation.
   Notes show up to 16 lines at once, with native vertical and horizontal scrolling

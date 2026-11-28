@@ -23,8 +23,8 @@
   };
   const CHILDREN = {
     statechart: ['datamodel', 'state', 'parallel', 'final'],
-    state: ['onentry', 'onexit', 'go', 'defer', 'spawn', 'datamodel', 'history', 'state', 'parallel', 'final'],
-    parallel: ['onentry', 'onexit', 'go', 'defer', 'spawn', 'datamodel', 'history', 'state', 'parallel', 'final'],
+    state: ['onentry', 'onexit', 'go', 'defer', 'spawn', 'history', 'state', 'parallel', 'final'],
+    parallel: ['onentry', 'onexit', 'go', 'defer', 'spawn', 'history', 'state', 'parallel', 'final'],
     final: ['onentry'],
     history: ['go'],
     go: [], onentry: [], onexit: [], datamodel: [], defer: [], spawn: []
@@ -170,7 +170,8 @@
         if (!allowedAttrs.includes(a.name)) add('error', 'Unknown attribute "' + a.name + '" on <' + n.kind + '>.', n.key);
       }
       for (const c of Array.from(n.el.children)) {
-        if (!ATTRS[c.localName]) add('error', 'Unknown element <' + c.localName + '> in ' + label(n) + '.', n.key);
+        if (c.localName === 'datamodel' && n.kind !== 'statechart') add('error', '<datamodel> must be a direct child of <statechart>.', n.key);
+        else if (!ATTRS[c.localName]) add('error', 'Unknown element <' + c.localName + '> in ' + label(n) + '.', n.key);
         else if (!(CHILDREN[n.kind] || []).includes(c.localName)) add('error', '<' + c.localName + '> is not allowed inside <' + n.kind + '>.', n.key);
         else if (!STATE_TAGS.includes(c.localName)) {
           for (const a of Array.from(c.attributes)) {
