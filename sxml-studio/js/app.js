@@ -540,7 +540,7 @@ function showProblems(list) {
 function updateChrome() {
   const p = programs[current];
   $('filename').textContent = p.name;
-  $('dirty').textContent = p.source != null && editor.getValue() !== p.source ? '●' : '';
+  $('dirty').textContent = p.source != null && editor.getValue() !== p.source ? '*' : '';
   $('filename').textContent = p.parent ? p.name.replace(/^↳ /, '') + '  ·  in ' + p.parent.name : p.name;
   if (model) {
     const states = model.nodes.filter(n => n.kind !== 'statechart').length;
