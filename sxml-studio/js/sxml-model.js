@@ -156,7 +156,7 @@
 
   function validate(model) {
     const out = [];
-    const add = (severity, message, key, el) => out.push({ severity, message, key, ...(el ? { el } : {}) });
+    const add = (severity, message, key) => out.push({ severity, message, key });
     const root = model.root;
     if (root.kind !== 'statechart') {
       add('error', 'The document root must be <statechart>, found <' + root.kind + '>.', root.key);
@@ -170,11 +170,11 @@
         if (!allowedAttrs.includes(a.name)) add('error', 'Unknown attribute "' + a.name + '" on <' + n.kind + '>.', n.key);
       }
       for (const c of Array.from(n.el.children)) {
-        if (!ATTRS[c.localName]) add('error', 'Unknown element <' + c.localName + '> in ' + label(n) + '.', n.key, c);
-        else if (!(CHILDREN[n.kind] || []).includes(c.localName)) add('error', '<' + c.localName + '> is not allowed inside <' + n.kind + '>.', n.key, c);
+        if (!ATTRS[c.localName]) add('error', 'Unknown element <' + c.localName + '> in ' + label(n) + '.', n.key);
+        else if (!(CHILDREN[n.kind] || []).includes(c.localName)) add('error', '<' + c.localName + '> is not allowed inside <' + n.kind + '>.', n.key);
         else if (!STATE_TAGS.includes(c.localName)) {
           for (const a of Array.from(c.attributes)) {
-            if (!ATTRS[c.localName].includes(a.name)) add('error', 'Unknown attribute "' + a.name + '" on <' + c.localName + '> in ' + label(n) + '.', n.key, c);
+            if (!ATTRS[c.localName].includes(a.name)) add('error', 'Unknown attribute "' + a.name + '" on <' + c.localName + '> in ' + label(n) + '.', n.key);
           }
         }
       }

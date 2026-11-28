@@ -528,26 +528,13 @@ function showProblems(list) {
   for (const p of list) {
     const b = document.createElement('button');
     b.className = p.severity; b.textContent = p.message;
-    b.onclick = () => revealProblem(p);
+    b.onclick = () => {
+      if (p.key) select(p.key, { reveal: true, scroll: true });
+      else if (p.line) { editor.setCursor(p.line - 1, 0); editor.focus(); }
+    };
     box.append(b);
   }
   requestAnimationFrame(() => { editor.refresh(); if (diagram.fit && !diagram.userMoved) diagram.fit(); });
-}
-
-function revealProblem(problem) {
-  const entry = problem.key && entryByKey(problem.key);
-  const range = locatedText === editor.getValue() && located?.map.get(problem.el || entry?.el);
-  const position = range ? editor.posFromIndex(range.start) : problem.line ? { line: problem.line - 1, ch: 0 } : null;
-  if (!position) return;
-  if (document.body.dataset.view === 'diagram') setView('split');
-  if (entry) select(entry.key, { reveal: true, scroll: false });
-  if (errLine != null) editor.removeLineClass(errLine, 'background', 'err-line');
-  const line = Math.max(0, Math.min(position.line, editor.lineCount() - 1));
-  errLine = editor.getLineHandle(line);
-  editor.addLineClass(errLine, 'background', 'err-line');
-  editor.setCursor(line, position.ch);
-  editor.focus();
-  editor.scrollIntoView({ line, ch: position.ch }, 40);
 }
 
 function updateChrome() {
