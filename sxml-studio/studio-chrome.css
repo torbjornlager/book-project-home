@@ -16,7 +16,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .studio{grid-template-columns:minmax(240px,var(--left)) 5px minmax(260px,1fr) 5px var(--right)}
 .workspace .panel-heading,.workspace-title,.workspace-note{display:none}
 .workspace-tabs{display:flex;align-items:center;padding:4px 8px;gap:4px;min-height:52px;border-bottom:1px solid var(--line);flex:none}
-.workspace-label{display:flex;align-items:center;gap:7px;margin:0;padding:0 8px;font-size:calc(13px * var(--ui-font-scale,1));font-weight:650}
+.workspace-label{display:flex;align-items:center;gap:7px;margin:0;padding:0 8px;font-size:calc(13px * var(--ui-font-scale,1));font-weight:var(--ui-font-weight,500)}
 #files{flex:1;min-height:100px;padding:12px 8px;overflow:auto}
 #files .file-row{border-radius:7px;margin:2px 0;min-height:36px;overflow:hidden}
 #files .file-row>button:first-child{font-size:calc(13px * var(--ui-font-scale,1));padding:8px;justify-content:flex-start;box-shadow:none;border-radius:7px;min-height:36px;color:var(--muted)}
