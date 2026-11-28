@@ -922,13 +922,10 @@
     svg.addEventListener('wheel', ev => {
       if (ev.target.closest('.note-scroll') && !ev.ctrlKey && !ev.metaKey) return;
       ev.preventDefault();
+      if (!ev.ctrlKey && !ev.metaKey) return;
       this.closeEditor(true);
       const r = this.host.getBoundingClientRect();
-      if (ev.ctrlKey || ev.metaKey) {
-        this.zoomBy(Math.exp(-ev.deltaY * 0.01), ev.clientX - r.left, ev.clientY - r.top);
-      } else {
-        this.tx -= ev.deltaX; this.ty -= ev.deltaY; this.userMoved = true; this._apply();
-      }
+      this.zoomBy(Math.exp(-ev.deltaY * 0.01), ev.clientX - r.left, ev.clientY - r.top);
     }, { passive: false });
 
     svg.addEventListener('pointerdown', ev => {

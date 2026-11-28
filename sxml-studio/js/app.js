@@ -298,7 +298,7 @@ $('layout-popover').addEventListener('toggle', event => {
 window.addEventListener('resize', positionLayoutPopover);
 
 const APPEARANCE_STORAGE = 'trinity-sxml-studio.appearance.v1';
-const APPEARANCE_RANGES = ['lineWidth', 'arrowSize', 'borderWidth', 'labelSize', 'labelOpacity'];
+const APPEARANCE_RANGES = ['lineWidth', 'arrowSize', 'borderWidth', 'labelSize'];
 function restoreAppearance() {
   try {
     const saved = JSON.parse(localStorage.getItem(APPEARANCE_STORAGE));
@@ -318,7 +318,7 @@ function syncAppearanceControls() {
   const a = diagram.appearance;
   for (const key of APPEARANCE_RANGES) {
     $('appearance-' + key).value = a[key];
-    $('appearance-' + key + '-value').textContent = key === 'labelOpacity' ? Math.round(a[key] * 100) + '%' : a[key] + ' px';
+    $('appearance-' + key + '-value').textContent = a[key] + ' px';
   }
   const dark = SXMLUI.preferences.theme === 'dark';
   $('appearance-headerColor').value = a[dark ? 'darkHeaderColor' : 'headerColor'];

@@ -48,8 +48,7 @@ black or white to stay readable. The selected active colour fills headers and th
 Active borders and incoming transitions share a darker shade in Light mode
 and a brighter shade in Dark mode.
 Incoming transitions are twice the normal thickness, with arrowheads 25% larger. **Style** also adjusts transition thickness,
-arrowhead size, state border thickness, transition label size, and label background
-opacity. **Reset appearance** restores the original styling. These preferences are remembered in this browser
+arrowhead size, state border thickness, and transition label size. **Reset appearance** restores the original styling. These preferences are remembered in this browser
 and included in **Save SVG** files. Style remains available while
 a chart runs, with selection and execution highlights kept distinct. Label size
 and transition thickness recalculate the layout; use **Fit** if needed.
@@ -138,7 +137,7 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 - Layout: ELK arranges the diagram automatically after edits. States, transition
   labels and datamodel notes have no manual positions. Gray state headers cover transition lines and labels
   in both layout directions; the original automatic routes stay intact. Drag empty canvas to pan;
-  scrolling, zooming, selection, double-click editing and the state toolbar remain
+  wheel and trackpad scrolling do not pan the chart. Zooming, selection, double-click editing and the state toolbar remain
   available. **Fit** fits the chart to the pane; **Direction** switches the overall
   flow. Layout direction and each parallel
   state’s region arrangement are saved in a trailing `<layout>` comment.
