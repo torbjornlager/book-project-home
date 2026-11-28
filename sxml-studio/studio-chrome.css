@@ -105,8 +105,8 @@ body[data-focus=true] .workspace,body[data-focus=true] .query-pane,body[data-foc
 @media(max-width:860px){body[data-drawer=inspector] .drawer-dismiss{display:block}.drawer-dismiss{top:58px}}
 @media(pointer:coarse){.top-actions button,.side-tabs button{min-height:40px;min-width:40px}#files .file-remove{opacity:1;pointer-events:auto;width:34px}}
 
-/* Whole tool groups wrap into left-aligned rows when space is limited. */
-.chart-toolbar{height:auto;min-height:50px;padding-block:8px;gap:7px;flex-wrap:wrap;justify-content:flex-start;align-content:flex-start;overflow:visible}
+/* Whole tool groups wrap into centered rows when space is limited. */
+.chart-toolbar{height:auto;min-height:50px;padding-block:8px;gap:7px;flex-wrap:wrap;justify-content:center;align-content:flex-start;overflow:visible}
 .chart-toolbar .toolbar-group{display:flex;align-items:center;flex:none;flex-wrap:wrap;max-width:100%;gap:2px;padding:2px;border:1px solid color-mix(in srgb,var(--muted) 45%,var(--line));border-radius:10px;background:var(--panel);box-shadow:0 1px 3px #152b3b08}
 .chart-toolbar button.icon-only{height:27px;min-height:27px;padding:4px!important}
 @media(pointer:coarse){.chart-toolbar button.icon-only{height:30px;min-height:30px}}
