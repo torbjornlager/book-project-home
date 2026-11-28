@@ -932,8 +932,16 @@
     }, { passive: false });
 
     svg.addEventListener('pointerdown', ev => {
-      if (ev.target.closest('.note-scroll')) return;
       if (ev.button !== 0) return;
+      if (ev.target.closest('.note-scroll')) {
+        const content = ev.target.closest('.note-content');
+        if (!content) return;
+        const r = content.getBoundingClientRect(), scale = r.width / content.offsetWidth;
+        // Let scrollbar clicks and text-selection drags keep their native behavior.
+        if (ev.clientX >= r.left + content.clientWidth * scale || ev.clientY >= r.top + content.clientHeight * scale) return;
+        drag = { type: 'note', x: ev.clientX, y: ev.clientY, moved: false, target: ev.target };
+        return;
+      }
       svg.focus({ preventScroll: true });
       const stateEl = ev.target.closest('[data-state]');
       if (this.tool === 'connect' && !this.connectSource && stateEl && !this.running && !this.readOnly) {
@@ -950,7 +958,7 @@
     });
     svg.addEventListener('pointermove', ev => {
       if (!drag) return;
-      if (drag.type === 'object') {
+      if (drag.type === 'object' || drag.type === 'note') {
         if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) >= 5) drag.moved = true;
         return;
       }
@@ -987,6 +995,10 @@
       if (d.moved || ev.type !== 'pointerup') return;
       const t = d.target.closest ? d.target.closest('[data-key]') : null;
       const key = t ? t.getAttribute('data-key') : '#root';
+      if (d.target.closest('[data-note]')) {
+        if (this.h.onSelect) this.h.onSelect(key, ev);
+        return;
+      }
       /* Pointer capture retargets native dblclick to the svg, so detect it here. */
       const now = Date.now(), twice = last.key === key && now - last.time < 450;
       last.key = key; last.time = twice ? 0 : now;

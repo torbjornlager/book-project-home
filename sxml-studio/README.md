@@ -168,7 +168,8 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 - Run chart spawns the document in the real SWI-WASM interpreter with
   tracing on, and animates the active configuration and fired transitions.
   Datamodel notes update in place with current facts and rules during a run.
-  The chart’s datamodel note sits outside the state boxes.
+  The chart’s datamodel note sits outside the state boxes. Clicking the note
+  selects the chart and opens its Datamodel section in the Inspector.
   Snapshots follow live chart actions, with new clauses briefly
   highlighted; source XML is unchanged. Rules retain line breaks and indentation.
   Notes show up to 16 lines at once, with native vertical and horizontal scrolling

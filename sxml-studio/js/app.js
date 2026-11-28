@@ -643,6 +643,19 @@ function onDiagramClick(key) {
     return;
   }
   const entry = entryByKey(key);
+  if (entry?.kind === 'datamodel') {
+    select(model.root.key, { reveal: false });
+    showSide('inspector');
+    const field = $('inspector').querySelector('[aria-label="Datamodel Prolog source"]');
+    const section = field?.closest('details');
+    if (section) section.open = true;
+    field?.scrollIntoView({ block: 'nearest' });
+    if (matchMedia('(max-width:860px)').matches) {
+      document.body.dataset.drawer = 'inspector';
+      $('toggle-inspector')?.setAttribute('aria-pressed', 'true');
+    }
+    return;
+  }
   if (run.pid && entry && entry.kind === 'go' && entry.on != null) { sendTransition(entry); return; }
   select(key, { reveal: false });
   if (!run.pid && $('settings').hidden) showSide('inspector');
