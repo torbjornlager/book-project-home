@@ -62,6 +62,13 @@
     if (!root) return;
     for (const b of root.querySelectorAll('button')) {
       const label = b.textContent.trim();
+      if (label === '↑' || label === '↓') {
+        b.querySelector('svg')?.remove();
+        b.classList.remove('icon-only', 'ui-button');
+        b.classList.add('priority-button');
+        b.setAttribute('aria-label', b.title);
+        continue;
+      }
       let name = b.dataset.icon || ids[b.id] || labels[label] || (b.dataset.add ? b.dataset.add : null);
       if (b.dataset.view) name = {diagram:'diagram',split:'split',source:'code'}[b.dataset.view];
       if (b.closest('#files') && !b.classList.contains('file-remove')) name = 'file';
@@ -73,10 +80,6 @@
       }
       b.classList.add('ui-button');
       if (!b.title) b.title = b.getAttribute('aria-label') || label;
-      if (label === '↑' || label === '↓') {
-        b.classList.add('priority-button', 'icon-only');
-        b.setAttribute('aria-label', b.title);
-      }
       if (b.closest('.chart-toolbar') || b.classList.contains('compact-action')) {
         if (!b.hasAttribute('data-original-aria')) b.dataset.originalAria = b.getAttribute('aria-label') || '';
         b.setAttribute('aria-label', b.dataset.originalAria || label);
