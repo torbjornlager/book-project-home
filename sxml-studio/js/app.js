@@ -681,7 +681,7 @@ function diagramDouble(key, info) {
 /* An in-place edit applies only if its element still belongs to the current model. */
 const live = el => !!(model && el && model.doc.documentElement.contains(el));
 
-function renameInPlace(n) {
+function renameInPlace(n, historyOrigin) {
   if (!guard()) return;
   select(n.key, { reveal: false });
   const nameEl = diagram.nodeEls.get(n.key)?.querySelector('.name');
@@ -695,7 +695,7 @@ function renameInPlace(n) {
       if (model.doc.querySelector('[id="' + CSS.escape(v) + '"]')) { status('Another element already has the id “' + v + '”'); return; }
       if (!guard()) return;
       SXML.renameState(model.doc, n.el, v);
-      selEl = n.el; commit();
+      selEl = n.el; commit(historyOrigin);
       status('Renamed ' + n.id + ' → ' + v + ' · references updated');
     }
   });
@@ -786,10 +786,11 @@ async function extendFrom(key) {
 async function quickAdd(parent, point) {
   if (!guard()) return;
   const el = SXML.addState(model.doc, parent.el, 'state');
-  selEl = el; commit();
+  const historyOrigin = '*child-state-' + (++nextConnectionEdit);
+  selEl = el; commit(historyOrigin);
   await diagram.pending;
   const n = entryFor(el);
-  if (n && diagram.nodeEls.get(n.key)) { diagram.reveal(n.key); renameInPlace(n); }
+  if (n && diagram.nodeEls.get(n.key)) { diagram.reveal(n.key); renameInPlace(n, historyOrigin); }
 }
 
 /* ---------- editing ---------- */
