@@ -16,16 +16,16 @@
 <script defer src="js/sxml-model.js?v=20261129-state-action-fields"></script>
 <script defer src="js/sxml-diagram.js?v=20261129-eventless-labels"></script>
 <script defer src="js/studio-model.js?v=20261126-inspector-cog"></script>
-<script defer src="js/studio-workspace.js?v=20261129-tour-live"></script>
-<script defer src="js/studio-chrome.js?v=20261129-tour-live"></script>
+<script defer src="js/studio-workspace.js?v=20261129-tour-completion"></script>
+<script defer src="js/studio-chrome.js?v=20261129-tour-completion"></script>
 <script defer src="js/editor-format.js?v=20261129-format-xml"></script>
 <script defer src="js/editor-search.js?v=20261129-find-replace"></script>
-<script defer src="js/studio-tour.js?v=20261129-tour-live"></script>
-<script defer src="js/app.js?v=20261129-tour-live"></script>
+<script defer src="js/studio-tour.js?v=20261129-tour-completion"></script>
+<script defer src="js/app.js?v=20261129-tour-completion"></script>
 <script defer src="js/studio-tools.js?v=20261128-files-only"></script>
 <link rel="stylesheet" href="studio-tools.css?v=20261128-files-only">
-<link rel="stylesheet" href="studio-chrome.css?v=20261129-tour-live">
-<link rel="stylesheet" href="studio-tour.css?v=20261129-tour-live">
+<link rel="stylesheet" href="studio-chrome.css?v=20261129-tour-completion">
+<link rel="stylesheet" href="studio-tour.css?v=20261129-tour-completion">
 </head>
 <body class="light" data-view="split" data-layout="vertical">
 <script src="js/ui-preferences.js"></script>
@@ -95,7 +95,7 @@
 
 </div>
 <dialog id="tour-demo-shell" aria-label="Guided tour"><div id="tour-demo-loading"><p id="tour-demo-status" role="status">Loading the tour example…</p><button id="tour-demo-retry" type="button" hidden>Retry</button><button id="tour-demo-close" type="button">Close tour</button></div></dialog>
-<dialog id="studio-tour" aria-labelledby="tour-title" aria-describedby="tour-description"><div id="tour-highlight" aria-hidden="true" hidden></div><section id="tour-card"><div class="tour-top"><span id="tour-count"></span><button id="tour-skip" type="button">Skip tour</button></div><div aria-live="polite" aria-atomic="true"><h2 id="tour-title"></h2><p id="tour-description"></p></div><progress id="tour-progress" max="13" value="1" aria-label="Tour progress"></progress><div class="tour-actions"><button id="tour-back" type="button">Back</button><button id="tour-next" type="button">Next</button></div></section></dialog>
+<dialog id="studio-tour" aria-labelledby="tour-title" aria-describedby="tour-description"><div id="tour-highlight" aria-hidden="true" hidden></div><section id="tour-card"><div class="tour-top"><span id="tour-count"></span><button id="tour-skip" type="button">Skip tour</button></div><div aria-live="polite" aria-atomic="true"><h2 id="tour-title"></h2><p id="tour-description"></p></div><progress id="tour-progress" max="14" value="1" aria-label="Tour progress"></progress><div class="tour-actions"><button id="tour-back" type="button">Back</button><button id="tour-next" type="button">Next</button></div></section></dialog>
 <dialog id="input-dialog"><form method="dialog"><h2>Input requested by Prolog</h2><p id="input-prompt"></p><label for="input-value">Response (include a full stop when reading a Prolog term)</label><input id="input-value" autocomplete="off"><div><button value="cancel">Abort query</button><button value="send" class="primary">Send response</button></div></form></dialog>
 </body>
 </html>

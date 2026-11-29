@@ -47,6 +47,7 @@ assert.equal(description.children.join(''),'Use  Save.','Labels remain available
 const originalExample=fs.readFileSync(path.join(__dirname,'../examples/06 parallel.xml'),'utf8');
 const liveExample=exampleWithOutput(originalExample);
 assert(liveExample.includes("writeln('The tour received event e.')"));
+assert(liveExample.includes("writeln('Both regions completed. The tour chart reached final state f.')"));
 assert.equal(exampleWithOutput(liveExample),liveExample,'The live demo action must be added only once.');
 assert(!originalExample.includes('The tour received event e.'));
 const original={view:'split',side:'run',drawer:'',viewport:{tx:123,ty:456,k:1.2}};

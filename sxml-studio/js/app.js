@@ -1984,9 +1984,9 @@ const initialDocument = selectFile(programs.length - 1);
 /* The tour previews panels without persisting its temporary arrangement. */
 document.addEventListener('DOMContentLoaded', () => {
   if (!TOUR_DEMO) { SXMLTour.launchDemo(); return; }
-  let demoStart = null, demoEvent = null, demoVersion = 0;
+  let demoStart = null, demoEvent = null, demoComplete = null, demoVersion = 0;
   function resetDemo() {
-    demoVersion++; demoStart = null; demoEvent = null;
+    demoVersion++; demoStart = null; demoEvent = null; demoComplete = null;
     if (run.node) { disposeNode(); runControls(); }
   }
   function startDemo() {
@@ -2009,6 +2009,20 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
     return demoEvent;
+  }
+  function completeDemo() {
+    if (!demoComplete) {
+      const version = demoVersion;
+      demoComplete = sendDemo().then(async () => {
+        for (let i = 0; i < 2; i++) {
+          if (version !== demoVersion) throw new Error('Tour completion changed');
+          const result = await window.studioTools.send('e');
+          if (version !== demoVersion || !result) throw new Error('Tour completion changed');
+        }
+        if (!run.done) throw new Error('Tour example did not reach its final state');
+      });
+    }
+    return demoComplete;
   }
   let layoutPreview = null;
   function closeLayoutPreview() {
@@ -2046,7 +2060,8 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     async show(step, isCurrent) {
       closeLayoutPreview();
-      if (!step.runDemo && !step.sendDemo && !step.keepDemo) resetDemo();
+      if ((!step.runDemo && !step.sendDemo && !step.completeDemo && !step.keepDemo) ||
+          ((step.runDemo || step.sendDemo) && demoComplete)) resetDemo();
       if (step.view) setView(step.view, false);
       if (step.side) showSide(step.side, false);
       document.body.dataset.drawer = step.side && matchMedia('(max-width:860px)').matches ? 'inspector' : '';
@@ -2064,6 +2079,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (step.layoutPreview) openLayoutPreview(step.selectParallel);
       if (step.runDemo) await startDemo();
       if (step.sendDemo) await sendDemo();
+      if (step.completeDemo) await completeDemo();
     },
     restore(original) {
       closeLayoutPreview();
