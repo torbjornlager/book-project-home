@@ -248,15 +248,12 @@ body .editor-content>.source-pane.search-open{min-height:min(380px,65vh)}
 @media(pointer:coarse){.editor-search-row button,.editor-search-row>input,.editor-search-heading button.compact-action{min-height:40px}.editor-search-options label{min-height:36px}}
 @media(max-width:860px){body[data-drawer=inspector] .query-pane{display:flex;position:fixed;right:0;top:58px;bottom:26px;width:min(380px,90vw);z-index:40;border-left:1px solid var(--line);box-shadow:-12px 0 40px #152b3b18}}
 #filename{min-width:0;max-width:min(440px,48vw);flex:0 1 auto;color:var(--fg);cursor:default}
-#examples-dialog{width:min(420px,90vw);max-height:80dvh;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg)}
-#examples-dialog::backdrop{background:#152b3b40}
-.examples-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.examples-heading h2{margin:0;font-size:16px}
-#example-list{display:flex;flex-direction:column;gap:3px}
-#example-list button{text-align:left;border:0;background:transparent;padding:8px 10px}
-#example-list button:hover{background:var(--accent-bg);color:var(--accent)}
 #parent-document{align-self:flex-start;margin:5px 12px;border:0;background:transparent;color:var(--accent);font-size:12px}
 
 .source-toolbar #open.icon-only{width:40px;min-width:40px;gap:4px}
 .source-toolbar #open::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);flex:none}
 .source-toolbar #open[aria-expanded=true]{background:var(--accent-bg);color:var(--accent)}
+
+#open-example::after{content:'';width:5px;height:5px;margin-left:auto;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg);flex:none}
+#open-example[aria-expanded=true]{background:var(--accent-bg);color:var(--accent)}
+#example-menu{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}

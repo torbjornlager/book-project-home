@@ -1651,15 +1651,6 @@ async function selectFile(index) {
   saveRecovery();
 }
 
-const exampleDialog = $('examples-dialog');
-for (const example of examplePrograms()) {
-  const button = h('button', {type:'button'}, example.name.replace(/\.xml$/, ''));
-  button.onclick = () => { if (replaceDocument({...example})) exampleDialog.close(); };
-  $('example-list').append(button);
-}
-$('open-example').onclick = () => { $('open-menu').hidePopover(); exampleDialog.showModal(); };
-$('close-examples').onclick = () => exampleDialog.close();
-
 let formatEditId = 0;
 $('source-format').onclick = () => {
   if (run.pid || run.starting) return;
@@ -1681,7 +1672,7 @@ function showOpenMenu(last = false) {
   const button = openButton.getBoundingClientRect(), menu = openMenu.getBoundingClientRect();
   openMenu.style.left = Math.max(8, Math.min(button.left, innerWidth - menu.width - 8)) + 'px';
   openMenu.style.top = Math.max(8, Math.min(button.bottom + 6, innerHeight - menu.height - 8)) + 'px';
-  const items = openMenu.querySelectorAll('button');
+  const items = openMenu.querySelectorAll(':scope > button');
   items[last ? items.length - 1 : 0].focus();
 }
 openButton.onclick = event => {
@@ -1692,19 +1683,62 @@ openButton.onkeydown = event => {
   if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
   event.preventDefault(); showOpenMenu(event.key === 'ArrowUp');
 };
-openMenu.addEventListener('toggle', () => openButton.setAttribute('aria-expanded', String(openMenu.matches(':popover-open'))));
+openMenu.addEventListener('toggle', () => {
+  const visible = openMenu.matches(':popover-open');
+  openButton.setAttribute('aria-expanded', String(visible));
+  if (!visible) exampleMenu.hidePopover();
+});
 openMenu.onkeydown = event => {
+  if (event.key === 'ArrowRight' && document.activeElement === exampleButton) {
+    event.preventDefault(); showExamples(true); return;
+  }
   if (event.key === 'Escape') {
     event.preventDefault(); event.stopPropagation(); openMenu.hidePopover(); openButton.focus(); return;
   }
   if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
   event.preventDefault();
-  const items = [...openMenu.querySelectorAll('button')], index = items.indexOf(document.activeElement);
+  const items = [...openMenu.querySelectorAll(':scope > button')], index = items.indexOf(document.activeElement);
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+    : (index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+  exampleMenu.hidePopover();
+  items[next].focus();
+};
+$('open-document').onclick = () => { openMenu.hidePopover(); $('file-input').click(); };
+const exampleMenu = $('example-menu'), exampleButton = $('open-example');
+function showExamples(focus) {
+  exampleMenu.showPopover();
+  const button = exampleButton.getBoundingClientRect(), parent = openMenu.getBoundingClientRect(), menu = exampleMenu.getBoundingClientRect();
+  const left = parent.right + menu.width <= innerWidth - 8 ? parent.right - 1 : parent.left - menu.width + 1;
+  exampleMenu.style.left = Math.max(8, Math.min(left, innerWidth - menu.width - 8)) + 'px';
+  exampleMenu.style.top = Math.max(8, Math.min(button.top, innerHeight - menu.height - 8)) + 'px';
+  if (focus) exampleMenu.querySelector('button').focus();
+}
+for (const example of examplePrograms()) {
+  const button = h('button', {type:'button', role:'menuitem'}, example.name.replace(/\.xml$/, ''));
+  button.onclick = () => {
+    if (replaceDocument({...example})) { exampleMenu.hidePopover(); openMenu.hidePopover(); openButton.focus(); }
+  };
+  exampleMenu.append(button);
+}
+exampleButton.onclick = event => {
+  event.preventDefault();
+  showExamples(true);
+};
+exampleButton.onpointerenter = event => { if (event.pointerType === 'mouse') showExamples(false); };
+$('open-document').onpointerenter = event => { if (event.pointerType === 'mouse') exampleMenu.hidePopover(); };
+exampleMenu.addEventListener('toggle', () => exampleButton.setAttribute('aria-expanded', String(exampleMenu.matches(':popover-open'))));
+exampleMenu.onkeydown = event => {
+  event.stopPropagation();
+  if (['Escape', 'ArrowLeft'].includes(event.key)) {
+    event.preventDefault(); exampleMenu.hidePopover(); exampleButton.focus(); return;
+  }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const items = [...exampleMenu.querySelectorAll('button')], index = items.indexOf(document.activeElement);
   const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
     : (index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
   items[next].focus();
 };
-$('open-document').onclick = () => { openMenu.hidePopover(); $('file-input').click(); };
 $('file-input').onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
