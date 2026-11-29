@@ -244,3 +244,20 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 #inspector button.panel-add,#inspector summary>button.panel-add{width:28px;min-width:28px;height:28px;padding:0;font-size:calc(20px * var(--ui-font-scale,1));font-weight:400;line-height:1}
 @media(pointer:coarse){#inspector .ui-section>summary,#inspector .transition-section>summary,#inspector .tools-card>summary,#inspector .section-title>button,#inspector .ui-section>summary>button,#inspector .card-top button,#inspector .insp-actions button,#inspector .transition-delete,#inspector .tools-card button,#inspector .ui-section-body>button{min-height:44px}}
 @media(pointer:coarse){#inspector button.panel-add,#inspector summary>button.panel-add{width:auto;min-width:44px;min-height:44px;height:44px}}
+
+/* Search controls take their own space so matches remain visible. */
+body .editor-content>.source-pane.search-open{min-height:min(380px,65vh)}
+.editor-search{flex:none;padding:8px 14px;background:var(--editor);color:var(--fg);border-bottom:1px solid var(--line);font-size:calc(12px * var(--ui-font-scale,1))}
+.editor-search-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.editor-search h3{font-size:inherit;font-weight:600;margin:0}
+.editor-search-heading button.compact-action{width:28px;min-width:28px;height:28px;padding:5px!important}
+.editor-search-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+.editor-search-row>label{width:48px;flex:none;color:var(--muted)}
+.editor-search-row>input{min-width:60px;width:100%;flex:1;background:var(--editor);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font:inherit;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.editor-search-row button{min-height:28px;padding:4px 7px;background:transparent;font-size:inherit}
+.editor-search-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;color:var(--muted)}
+.editor-search-options label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.editor-search-options input{accent-color:var(--accent)}
+.CodeMirror .editor-search-match{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.CodeMirror .editor-search-current{background:var(--accent-bg);outline:1px solid var(--accent)}
+@media(pointer:coarse){.editor-search-row button,.editor-search-row>input,.editor-search-heading button.compact-action{min-height:40px}.editor-search-options label{min-height:36px}}

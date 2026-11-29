@@ -91,9 +91,12 @@ const editor = CodeMirror.fromTextArea($('source'), { lineNumbers: true, mode: '
   Tab: cm => cm.execCommand('insertSoftTab'),
   'Ctrl-Z': () => changeHistory('undo'), 'Cmd-Z': () => changeHistory('undo'),
   'Shift-Ctrl-Z': () => changeHistory('redo'), 'Shift-Cmd-Z': () => changeHistory('redo'),
-  'Ctrl-Y': () => changeHistory('redo'), 'Cmd-Y': () => changeHistory('redo')
+  'Ctrl-Y': () => changeHistory('redo'), 'Cmd-Y': () => changeHistory('redo'),
+  'Ctrl-F': () => editorSearch.open(), 'Cmd-F': () => editorSearch.open(),
+  'Ctrl-H': () => editorSearch.open(true), 'Cmd-Alt-F': () => editorSearch.open(true)
 } });
 editor.getInputField().setAttribute('aria-label', 'SXML source');
+const editorSearch = SXMLSearch.attach(editor);
 
 /* ---------- state ---------- */
 

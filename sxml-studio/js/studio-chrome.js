@@ -19,6 +19,7 @@
     file: 'M14 3H5v18h14V8z M14 3v5h5 M8 12h8 M8 16h5',
     'file-new': 'M14 3H5v18h14V8z M14 3v5h5 M8 14h8 M12 10v8',
     save: 'M4 3h13l4 4v14H3V3z M7 3v6h10V3 M7 21v-8h10v8 M14 5v2',
+    search: 'M16 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0 M14.5 14.5L21 21',
     folder: 'M3 7V5h7l2 3h9v12H3z',
     download: 'M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4',
     image: 'M3 3h18v18H3z M3 16l5-5 5 5 3-3 5 5 M16 7h.01',

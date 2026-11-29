@@ -8,6 +8,7 @@ let history = {undo: 2, redo: 1}, sourceKeys;
 const editor = {historySize: () => history, undo: () => calls.push('undo'), redo: () => calls.push('redo'), getInputField: () => ({setAttribute() {}})};
 const context = {run: {pid: null, starting: false}, $: id => buttons[id], updateChrome() {},
   CodeMirror: {fromTextArea(el, options) {sourceKeys = options.extraKeys; return editor;}},
+  SXMLSearch: {attach: () => ({open: replace => calls.push(replace ? 'replace' : 'find')})},
   diagram: {fit: () => calls.push('fit')}, removeSelected: () => calls.push('delete')};
 vm.createContext(context);
 vm.runInContext(app.slice(app.indexOf('const editor = CodeMirror.fromTextArea'), app.indexOf('/* ---------- state ---------- */')), context);
@@ -45,4 +46,6 @@ const before = calls.length; buttons.undo.onclick(); buttons.redo.onclick();
 assert.equal(calls.length, before);
 context.diagramKey({key: 'Delete', preventDefault() {}});
 assert.equal(calls.at(-1), 'delete', 'Deleting through the canvas keyboard must remain available.');
+for (const shortcut of ['Ctrl-F','Cmd-F','Ctrl-H','Cmd-Alt-F']) sourceKeys[shortcut]();
+assert.deepEqual(calls.slice(-4), ['find','find','replace','replace']);
 console.log('Checked history button states, edit-only tooltips, guarded source/diagram shortcuts, preserved history across runs and retained canvas deletion.');

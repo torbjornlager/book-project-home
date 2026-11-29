@@ -208,6 +208,11 @@ The source editor has a document toolbar for New document, Open document and
 Save XML, using the same grouped icon controls as the diagram toolbar and the
 editor’s background colour. Save SVG is in the diagram toolbar. The Files panel
 is reserved for the document list.
+The editor toolbar also has Find and replace, with literal text matching,
+previous/next navigation, Match case, Replace and Replace all. Matches wrap
+around the document. Replace all is a single undo step. Ctrl/Command+F opens
+search; Ctrl+H or Command+Option+F focuses replacement. Return finds the next
+match, Shift+Return finds the previous one, and Escape closes the panel.
 
 The Inspector groups data, actions and advanced tools into
 expandable sections. The right panel contains Inspector, Runner and Settings.
