@@ -198,9 +198,11 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 
 On the first visit, a welcome screen introduces SXML Studio as written in
 SWI-Prolog and JavaScript and offers **Take the tour** or **Start editing**.
-Dismissing it (including Escape) is remembered in this browser. If storage is
-unavailable, it stays dismissed for the current visit. The tour itself never
-shows the welcome screen or changes this preference.
+Check **Don’t show this again** to hide it on future visits; leave it unchecked
+to see it next time. The choice is saved when closing the screen, including with
+Escape. **Settings → Show welcome screen** opens it again, where you can change
+that choice. If storage is unavailable, dismissal still works for the current
+visit. The tour itself never shows the welcome screen or changes this preference.
 
 **Tour** at the top starts a guided walkthrough in an isolated copy of the
 Parallel example, so all 16 steps are always available. Use Next/Back or the

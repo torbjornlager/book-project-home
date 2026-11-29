@@ -3,17 +3,26 @@
   'use strict';
   const key = 'trinity-sxml-studio.welcome.v1';
   let dismissed = false;
-  function show() {
-    if (new URLSearchParams(location.search).get('tour') === 'demo' || dismissed) return;
-    try { if (localStorage.getItem(key) === 'seen') return; } catch (_) { /* Storage can be unavailable. */ }
+  function show(force = false) {
+    if (new URLSearchParams(location.search).get('tour') === 'demo') return;
+    const reopen = document.getElementById('show-welcome');
+    reopen.disabled = false;
+    reopen.onclick = () => show(true);
+    if (!force && dismissed) return;
+    let skip = false;
+    try { skip = localStorage.getItem(key) === 'seen'; } catch (_) { /* Storage can be unavailable. */ }
+    if (!force && skip) return;
     const dialog = document.getElementById('studio-welcome');
     if (dialog.open) return;
     const tour = document.getElementById('start-tour');
+    const previous = document.activeElement?.focus ? document.activeElement : tour;
+    const checkbox = document.getElementById('welcome-skip');
+    checkbox.checked = skip;
     function remember() {
       dismissed = true;
-      try { localStorage.setItem(key, 'seen'); } catch (_) { /* Dismissal still works for this visit. */ }
+      try { localStorage.setItem(key, checkbox.checked ? 'seen' : 'show'); } catch (_) { /* Dismissal still works for this visit. */ }
     }
-    function close() { remember(); dialog.close(); tour.focus(); }
+    function close() { remember(); dialog.close(); previous.focus(); }
     document.getElementById('welcome-edit').onclick = close;
     document.getElementById('welcome-tour').onclick = () => { close(); tour.click(); };
     dialog.oncancel = event => { event.preventDefault(); close(); };

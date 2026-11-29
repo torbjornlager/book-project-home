@@ -17,3 +17,6 @@
 #welcome-tour:hover{filter:brightness(.94);background:var(--accent)}
 #studio-welcome .welcome-later{margin:14px 0 0;color:var(--muted);font-size:calc(12px * var(--ui-font-scale,1))}
 @media(max-width:600px){.welcome-content{padding:24px}.welcome-art{padding:20px 24px 16px}#studio-welcome h1{font-size:calc(24px * var(--ui-font-scale,1))}}
+
+.welcome-preference{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:calc(13px * var(--ui-font-scale,1));cursor:pointer}
+.welcome-preference input{margin:0;accent-color:var(--accent);width:16px;height:16px}
