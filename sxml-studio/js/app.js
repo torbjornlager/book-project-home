@@ -1062,7 +1062,7 @@ function stateInspector(box, n) {
   if (allow.includes('datamodel')) datamodelField(box, n);
   if (allow.includes('onentry')) stateActionField(box, n, n.onentry, 'onentry', 'ENTRY ACTIONS');
   if (allow.includes('state')) {
-    box.append(h('div', { class: 'section-title' }, 'CHILD STATES', h('button', {disabled: !!run.pid || run.starting, onclick: () => quickAdd(n)}, '+ Add')));
+    box.append(h('div', { class: 'section-title' }, 'CHILD STATES', h('button', { class: 'panel-add', title: 'Add child state', 'aria-label': 'Add child state',disabled: !!run.pid || run.starting, onclick: () => quickAdd(n)}, '+')));
     const children = h('div', {class: 'child-state-list'});
     for (const child of n.children) children.append(h('div', {class: 'trow'},
       h('button', {class: 'tsum', title: child.kind, onclick: () => select(child.key, {reveal: true})}, child.id || '(no id)')));
@@ -1071,20 +1071,20 @@ function stateInspector(box, n) {
   }
 
   if (allow.includes('go') && n.kind !== 'history') {
-    box.append(h('div', { class: 'section-title' }, 'Transitions · in priority order', h('button', { onclick: () => edit(() => { selEl = SXML.addTransition(model.doc, n.el, ''); }) }, '+ Add')));
+    box.append(h('div', { class: 'section-title' }, 'Transitions · in priority order', h('button', { class: 'panel-add', title: 'Add transition', 'aria-label': 'Add transition', onclick: () => edit(() => { selEl = SXML.addTransition(model.doc, n.el, ''); }) }, '+')));
     n.transitions.forEach((t, i) => {
       box.append(h('div', { class: 'trow' },
         h('button', { class: 'tsum', title: 'Edit this transition', onclick: () => select(t.key, { reveal: false }) }, summary(t)),
         h('button', { class: 'mini', title: 'Higher priority', disabled: i === 0, onclick: () => edit(() => SXML.move(t.el, -1)) }, '↑'),
         h('button', { class: 'mini', title: 'Lower priority', disabled: i === n.transitions.length - 1, onclick: () => edit(() => SXML.move(t.el, 1)) }, '↓')));
     });
-    if (!n.transitions.length) box.append(h('p', { class: 'hint' }, 'None. Use the Transition tool to connect states, or use + Add for a reaction that stays in this state.'));
+    if (!n.transitions.length) box.append(h('p', { class: 'hint' }, 'None. Use the Transition tool to connect states, or use + for a reaction that stays in this state.'));
   }
 
   if (allow.includes('onexit')) stateActionField(box, n, n.onexit, 'onexit', 'EXIT ACTIONS');
 
   if (allow.includes('defer')) {
-    box.append(h('div', { class: 'section-title' }, 'DEFERRED EVENTS', h('button', { onclick: () => edit(() => { selEl = SXML.addItem(model.doc, n.el, 'defer'); }) }, '+ Add')));
+    box.append(h('div', { class: 'section-title' }, 'DEFERRED EVENTS', h('button', { class: 'panel-add', title: 'Add deferred event', 'aria-label': 'Add deferred event', onclick: () => edit(() => { selEl = SXML.addItem(model.doc, n.el, 'defer'); }) }, '+')));
     for (const d of n.defers) {
       box.append(h('div', { class: 'card' + (focusItem === d.key ? ' focus' : '') },
         h('div', { class: 'card-top' }, h('span', {}, '<defer>'), h('button', { class: 'mini', title: 'Remove', onclick: () => edit(() => { d.el.remove(); selEl = n.el; }) }, 'Remove')),
@@ -1093,7 +1093,7 @@ function stateInspector(box, n) {
     }
   }
   if (allow.includes('spawn')) {
-    box.append(h('div', { class: 'section-title' }, 'SPAWNED ACTORS', h('button', { onclick: () => edit(() => { selEl = SXML.addItem(model.doc, n.el, 'spawn'); }) }, '+ Add')));
+    box.append(h('div', { class: 'section-title' }, 'SPAWNED ACTORS', h('button', { class: 'panel-add', title: 'Add actor', 'aria-label': 'Add actor', onclick: () => edit(() => { selEl = SXML.addItem(model.doc, n.el, 'spawn'); }) }, '+')));
     for (const s of n.spawns) {
       const card = h('div', { class: 'card' + (focusItem === s.key ? ' focus' : '') },
         h('div', { class: 'card-top' }, h('span', {}, '<spawn>'), h('button', { class: 'mini', title: 'Remove', onclick: () => edit(() => { s.el.remove(); selEl = n.el; }) }, 'Remove')),
