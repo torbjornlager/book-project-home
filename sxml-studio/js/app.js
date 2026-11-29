@@ -1396,11 +1396,12 @@ function startChart() {
 
 async function haltChart() {
   if (!run.node) return;
+  const generation = run.generation;
   if (run.pid && !run.busy && !run.done) {
     await runGoal('statechart_halt($Pid, Reply, 1)');
     await new Promise(r => setTimeout(r, 150));
   }
-  stopRun('Chart halted · engine disposed');
+  if (generation === run.generation) stopRun('Chart halted · engine disposed');
 }
 
 function sendTransition(t) {
@@ -1984,9 +1985,9 @@ const initialDocument = selectFile(programs.length - 1);
 /* The tour previews panels without persisting its temporary arrangement. */
 document.addEventListener('DOMContentLoaded', () => {
   if (!TOUR_DEMO) { SXMLTour.launchDemo(); return; }
-  let demoStart = null, demoEvent = null, demoComplete = null, demoRestart = null, demoVersion = 0;
+  let demoStart = null, demoEvent = null, demoComplete = null, demoRestart = null, demoStop = null, demoVersion = 0;
   function resetDemo() {
-    demoVersion++; demoStart = null; demoEvent = null; demoComplete = null; demoRestart = null;
+    demoVersion++; demoStart = null; demoEvent = null; demoComplete = null; demoRestart = null; demoStop = null;
     if (run.node) { disposeNode(); runControls(); }
   }
   function startDemo() {
@@ -2035,6 +2036,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return demoRestart;
   }
+  function stopDemo() {
+    if (!demoStop) {
+      const version = demoVersion;
+      demoStop = restartDemo().then(async () => {
+        if (version !== demoVersion) throw new Error('Tour stop changed');
+        await haltChart();
+        if (version !== demoVersion || run.node || run.pid) throw new Error('Tour example did not stop');
+      });
+    }
+    return demoStop;
+  }
   let layoutPreview = null;
   function closeLayoutPreview() {
     if (!layoutPreview) return;
@@ -2071,8 +2083,9 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     async show(step, isCurrent) {
       closeLayoutPreview();
-      if ((!step.runDemo && !step.sendDemo && !step.completeDemo && !step.restartDemo && !step.keepDemo) ||
-          ((step.runDemo || step.sendDemo) && demoComplete) || (step.completeDemo && demoRestart)) resetDemo();
+      if ((!step.runDemo && !step.sendDemo && !step.completeDemo && !step.restartDemo && !step.stopDemo && !step.keepDemo) ||
+          ((step.runDemo || step.sendDemo) && demoComplete) || (step.completeDemo && demoRestart) ||
+          (step.restartDemo && demoStop)) resetDemo();
       if (step.view) setView(step.view, false);
       if (step.side) showSide(step.side, false);
       document.body.dataset.drawer = step.side && matchMedia('(max-width:860px)').matches ? 'inspector' : '';
@@ -2092,6 +2105,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (step.sendDemo) await sendDemo();
       if (step.completeDemo) await completeDemo();
       if (step.restartDemo) await restartDemo();
+      if (step.stopDemo) await stopDemo();
     },
     restore(original) {
       closeLayoutPreview();

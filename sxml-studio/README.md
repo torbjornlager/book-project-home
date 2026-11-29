@@ -197,7 +197,7 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 ## Navigation and debugging
 
 **Tour** at the top starts a guided walkthrough in an isolated copy of the
-Parallel example, so all 15 steps are always available. Use Next/Back or the
+Parallel example, so all 16 steps are always available. Use Next/Back or the
 left/right arrow keys. Skip tour or Escape returns to your chart. Your editor,
 unsaved changes, Undo history, nested charts, runtime, trace and workspace stay
 in the original page. The example never writes recovery data or workspace
@@ -206,7 +206,9 @@ The Runner steps start the temporary example and send `e`, producing real trace
 and printed output. A completion step sends two more events, showing both regions
 finishing, `done(p)` and the transition to the top-level final state. The next step
 restarts the chart, clearing the trace and showing both regions in their initial
-states with event inputs enabled again. Going back to earlier runtime steps
+states with event inputs enabled again. A Stop step then ends that run, removes
+active-state highlights and restores editing controls, keeping the trace visible.
+Going back to earlier runtime steps
 replays their stage; editing steps reset the run, and leaving the
 tour disposes its engine. Demo filters stay visible without changing your choices.
 The floating-toolbar step selects a state, and Region arrangement selects a
