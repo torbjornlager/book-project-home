@@ -999,7 +999,6 @@ function stateActionField(box, n, list, name, title) {
       } else if (it) it.el.remove();
       selEl = n.el;
     }), 2);
-    control.placeholder = name === 'onentry' ? 'No entry actions' : 'No exit actions';
     control.setAttribute('aria-label', name === 'onentry' ? 'Entry actions' : 'Exit actions');
     control.disabled = !!run.pid || run.starting;
     if (it && focusItem === it.key) control.classList.add('focus');
@@ -1020,7 +1019,6 @@ function datamodelField(box, n) {
     selEl = n.el;
   }), 3);
   control.setAttribute('aria-label', 'Datamodel Prolog source');
-  control.placeholder = 'No datamodel';
   box.append(control);
 }
 
