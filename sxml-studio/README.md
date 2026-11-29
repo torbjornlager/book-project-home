@@ -198,6 +198,11 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
   chart edits and layout settings. Clicking a transition while
   the chart runs sends its event.
 
+Single-line text fields use a shared 28px minimum height on desktop and 32px
+on touch devices, with matching adjacent buttons. Inspector text areas share
+the same padding and line spacing, start at two or three lines, and grow with
+their content. Larger interface fonts can increase control heights.
+
 ## Navigation and debugging
 
 On the first visit, a welcome screen introduces SXML Studio as written in

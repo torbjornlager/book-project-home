@@ -1,6 +1,7 @@
 /* Canvas-first workspace. Icons are local SVGs; labels remain available to AT. */
 body.light{--bg:#f4f6f8;--panel:#fff;--raised:#f0f3f6;--editor:#fff;--fg:#25333f;--muted:#65727f;--line:#e0e6eb;--accent:#147e6c;--accent-bg:#e6f3ee;--blue:#456bc2;--state:#fff;--state-compound:#f9fbfc;--stroke:#83949e;--edge:#728896;--note:#fff}
-body{--chrome-shadow:0 2px 8px #152b3b08,0 8px 28px #152b3b05}
+body{--field-height:28px;--field-padding-block:3px;--field-line-height:1.4;--chrome-shadow:0 2px 8px #152b3b08,0 8px 28px #152b3b05}
+@media(pointer:coarse){body{--field-height:32px}}
 button{border-radius:7px;transition:background .12s,border-color .12s;color:var(--fg)}
 button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ui-icon{width:18px;height:18px;flex:none;vertical-align:middle;pointer-events:none}
@@ -94,7 +95,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .transition-source{font-family:inherit;font-size:calc(13px * var(--ui-font-scale,1));font-weight:var(--ui-font-weight,500);overflow-wrap:anywhere;min-width:0}
 .transition-arrow{color:var(--muted);flex:none}
 #inspector.compact-transition .transition-heading input{width:auto;flex:1;min-width:0}
-#inspector.compact-transition input,#inspector.compact-transition select,#inspector.compact-transition textarea{font-size:calc(13px * var(--ui-font-scale,1));padding:5px 8px;border-radius:5px;line-height:1.4;min-height:32px}
+#inspector.compact-transition input,#inspector.compact-transition select,#inspector.compact-transition textarea{font-size:calc(13px * var(--ui-font-scale,1));padding:var(--field-padding-block) 8px;border-radius:5px;line-height:var(--field-line-height);min-height:var(--field-height)}
 #inspector.compact-transition textarea{width:100%;margin-top:0;resize:vertical}
 .compact-transition .field{grid-template-columns:calc(48px * var(--ui-font-scale,1)) minmax(0,1fr);gap:8px;margin-bottom:8px}
 .transition-trigger-controls{display:flex;align-items:center;gap:6px;min-width:0}
@@ -115,7 +116,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .transition-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:calc(11px * var(--ui-font-scale,1));color:var(--muted)}
 .transition-footer .ui-icon{width:14px;height:14px}
 .transition-delete{color:var(--muted)}
-@media(pointer:coarse){.side-tabs button{min-height:44px}.side-tabs{height:48px}.transition-guard-controls button,.transition-footer button{min-height:44px}#inspector.compact-transition input,#inspector.compact-transition select{min-height:44px}}
+@media(pointer:coarse){.side-tabs button{min-height:44px}.side-tabs{height:48px}.transition-guard-controls button,.transition-footer button{min-height:44px}}
 
 .query-pane{container-type:inline-size;container-name:inspector-pane}
 @container inspector-pane (max-width:320px){.compact-transition .field{grid-template-columns:minmax(0,1fr);gap:4px}}
@@ -126,13 +127,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .compact-state .insp-path button{border:0;background:transparent;color:var(--muted);padding:0;font:inherit;white-space:normal}
 .compact-state .field{grid-template-columns:calc(64px * var(--ui-font-scale,1)) minmax(0,1fr);gap:8px;margin-bottom:8px}
 .compact-state .field.block{grid-template-columns:minmax(0,1fr);gap:4px}
-#inspector.compact-state input,#inspector.compact-state select,#inspector.compact-state textarea{font-size:calc(13px * var(--ui-font-scale,1));padding:5px 8px;border-radius:5px;line-height:1.4;min-height:32px}
+#inspector.compact-state input,#inspector.compact-state select,#inspector.compact-state textarea{font-size:calc(13px * var(--ui-font-scale,1));padding:var(--field-padding-block) 8px;border-radius:5px;line-height:var(--field-line-height);min-height:var(--field-height)}
 #inspector.compact-state .state-heading input{font-family:inherit;font-size:calc(13px * var(--ui-font-scale,1));font-weight:var(--ui-font-weight,500)}
 .state-initial-option{display:flex;align-items:center;flex-direction:row-reverse;justify-content:flex-end;gap:7px;margin:0 0 12px;padding-left:calc(64px * var(--ui-font-scale,1) + 8px);font-size:calc(12px * var(--ui-font-scale,1));color:var(--muted)}
 .state-initial-option label{cursor:pointer}
 #inspector.compact-state input[type=radio]{min-height:0;width:16px;height:16px;padding:0;flex:none}
 @container inspector-pane (max-width:320px){.compact-state .field{grid-template-columns:minmax(0,1fr);gap:4px}.state-initial-option{padding-left:0}}
-@media(pointer:coarse){#inspector.compact-state input:not([type=radio]),#inspector.compact-state select{min-height:44px}.state-initial-option{min-height:44px}}
+@media(pointer:coarse){.state-initial-option{min-height:44px}}
 
 #inspector .ui-section-body .card{padding:6px;margin-bottom:4px}
 #inspector .ui-section-body .card-top{margin-bottom:4px}
@@ -151,9 +152,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 #run .hint{font-size:calc(11px * var(--ui-font-scale,1));line-height:1.4;margin:4px 0 6px}
 #run .event-row{padding:2px 0 4px;gap:6px}
 #run input,#run select{font-family:inherit;font-size:calc(12px * var(--ui-font-scale,1));line-height:1.4;padding:5px 8px;min-height:32px}
-#run .event-row input{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:calc(12px * var(--ui-font-scale,1));min-height:24px;padding:2px 8px}
-#run .event-row button{width:32px;min-width:32px;height:24px;min-height:24px;padding:2px 6px!important}
-#run .example-event-buttons button{padding:2px 8px;min-height:24px}
+#run .event-row input{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:calc(12px * var(--ui-font-scale,1));min-height:var(--field-height);padding:var(--field-padding-block) 8px}
+#run .event-row button{width:32px;min-width:32px;height:var(--field-height);min-height:var(--field-height);padding:var(--field-padding-block) 6px!important}
+#run .example-event-buttons button{padding:var(--field-padding-block) 8px;min-height:var(--field-height)}
 #run .log-title{padding:5px 14px;font-family:inherit}
 #run .log-title input{min-height:0;padding:0}
 #run .log{padding:6px 14px;font-family:inherit;line-height:1.4}
@@ -166,14 +167,14 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 #settings p{font-size:calc(11px * var(--ui-font-scale,1));line-height:1.4;margin:5px 0 8px}
 #settings p:empty{display:none}
 #settings input,#settings select,#settings button,#settings output{font-family:inherit;font-size:inherit}
-#settings button{padding:4px 8px;min-height:28px}
-#settings select{min-width:110px;min-height:30px;padding:4px 6px}
+#settings button{padding:var(--field-padding-block) 8px;min-height:var(--field-height)}
+#settings select{min-width:110px;min-height:var(--field-height);padding:var(--field-padding-block) 6px;line-height:var(--field-line-height)}
 #settings .ui-weight-control{margin:6px 0;gap:8px}
 #settings .spacing-control{margin:8px 0;gap:2px 8px;align-items:center}
 #settings .spacing-control input{margin:0;height:18px}
 #settings .appearance-color{margin:6px 0;gap:4px 8px;min-height:28px}
 #settings .appearance-theme{font-size:calc(11px * var(--ui-font-scale,1));gap:5px}
-@media(pointer:coarse){#settings button,#settings select{min-height:44px}#settings .spacing-control input{height:32px}#settings .appearance-color input[type=color]{height:36px}}
+@media(pointer:coarse){#settings button,#settings select{min-height:var(--field-height)}#settings .spacing-control input{height:32px}#settings .appearance-color input[type=color]{height:36px}}
 
 #layout-title{display:flex;align-items:center;gap:7px;cursor:grab;touch-action:none;user-select:none;border-radius:3px}
 #layout-title::before{content:'⠿';color:var(--muted);font-size:16px;line-height:1}
@@ -195,7 +196,7 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 #run .log.hide-trace .trace,#run .log.hide-output .out,#run .log.hide-output .note{display:none}
 
 @media(pointer:coarse){#run button,#run input:not([type=checkbox]),#run select{min-height:44px}#run .event-row button{height:44px;width:44px;min-width:44px}}
-@media(pointer:coarse){#run .example-event-buttons button,#run .event-row input,#run .event-row button{min-height:33px}#run .event-row button{height:33px}}
+@media(pointer:coarse){#run .example-event-buttons button,#run .event-row input,#run .event-row button{min-height:var(--field-height)}#run .event-row button{height:var(--field-height);width:32px;min-width:32px}}
 
 /* Align the Runner controls with the SXML status strip, including on touch devices. */
 .editor-foot,#run .log-filters{box-sizing:border-box;height:calc(15px * var(--ui-font-scale,1) + 15px);min-height:0;flex:none}
@@ -233,17 +234,17 @@ body .editor-content>.source-pane.search-open{min-height:min(380px,65vh)}
 .editor-search{flex:none;padding:8px 14px;background:var(--editor);color:var(--fg);border-bottom:1px solid var(--line);font-size:calc(12px * var(--ui-font-scale,1))}
 .editor-search-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .editor-search h3{font-size:inherit;font-weight:600;margin:0}
-.editor-search-heading button.compact-action{width:24px;min-width:24px;height:24px;padding:3px!important}
+.editor-search-heading button.compact-action{width:var(--field-height);min-width:var(--field-height);height:var(--field-height);padding:var(--field-padding-block)!important}
 .editor-search-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
 .editor-search-row>label{width:48px;flex:none;color:var(--muted)}
-.editor-search-row>input{min-width:60px;width:100%;flex:1;background:var(--editor);border:1px solid var(--line);border-radius:5px;min-height:24px;padding:2px 7px;font:inherit;line-height:1.4;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
-.editor-search-row button{min-height:24px;padding:2px 7px;background:transparent;font-size:inherit;line-height:1.4}
+.editor-search-row>input{min-width:60px;width:100%;flex:1;background:var(--editor);border:1px solid var(--line);border-radius:5px;min-height:var(--field-height);padding:var(--field-padding-block) 8px;font:inherit;line-height:var(--field-line-height);font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.editor-search-row button{min-height:var(--field-height);padding:var(--field-padding-block) 8px;background:transparent;font-size:inherit;line-height:var(--field-line-height)}
 .editor-search-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;color:var(--muted)}
 .editor-search-options label{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .editor-search-options input{accent-color:var(--accent)}
 .CodeMirror .editor-search-match{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .CodeMirror .editor-search-current{background:var(--accent-bg);outline:1px solid var(--accent)}
-@media(pointer:coarse){.editor-search-row button,.editor-search-row>input,.editor-search-heading button.compact-action{min-height:30px}.editor-search-heading button.compact-action{height:30px}.editor-search-options label{min-height:28px}}
+@media(pointer:coarse){.editor-search-options label{min-height:var(--field-height)}}
 @media(max-width:860px){body[data-drawer=inspector] .query-pane{display:flex;position:fixed;right:0;top:58px;bottom:26px;width:min(380px,90vw);z-index:40;border-left:1px solid var(--line);box-shadow:-12px 0 40px #152b3b18}}
 #filename{min-width:0;max-width:min(440px,48vw);flex:0 1 auto;color:var(--fg);cursor:default}
 #parent-document{align-self:flex-start;margin:5px 12px;border:0;background:transparent;color:var(--accent);font-size:12px}
@@ -261,3 +262,7 @@ button#filename{display:block;border:0;border-radius:4px;padding:4px 2px;backgro
 button#filename:hover{background:transparent;text-decoration:underline;text-underline-offset:3px}
 #rename-document{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
 #rename-document input{box-sizing:border-box;min-width:0}
+
+/* Dialog fields and actions use the same dimensions as the side panels. */
+:is(#rename-document,#input-dialog) input{min-height:var(--field-height);padding:var(--field-padding-block) 8px;line-height:var(--field-line-height)}
+:is(#rename-document,#input-dialog) button{min-height:var(--field-height);padding:var(--field-padding-block) 10px;line-height:var(--field-line-height)}
