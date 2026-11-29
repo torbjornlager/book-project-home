@@ -535,6 +535,7 @@ function showProblems(list) {
 }
 
 function updateChrome() {
+  $('source-format').disabled = !!run.pid || run.starting;
   const p = programs[current];
   $('filename').textContent = p.name;
   $('dirty').textContent = p.source != null && editor.getValue() !== p.source ? '*' : '';
@@ -1740,6 +1741,20 @@ $('restore-examples').onclick = () => {
     : 'All original examples are already in the Explorer.';
 };
 
+let formatEditId = 0;
+$('source-format').onclick = () => {
+  if (run.pid || run.starting) return;
+  const source = editor.getValue(), parsed = SXML.parse(source);
+  if (parsed.error) { status('Cannot format: fix the XML syntax first'); return; }
+  try {
+    const formatted = SXMLFormat.format(source, parsed.doc, SXML.locate(source, parsed.doc));
+    if (formatted === source) { status('XML is already formatted'); return; }
+    const cursor = editor.getCursor(), scroll = editor.getScrollInfo();
+    editor.replaceRange(formatted, {line: 0, ch: 0}, editor.posFromIndex(source.length), '*source-format-' + ++formatEditId);
+    editor.setCursor(cursor); editor.scrollTo(scroll.left, scroll.top); editor.focus();
+    status('Formatted XML');
+  } catch (error) { status('Could not format XML: ' + error.message); }
+};
 $('new').onclick = () => {
   let i = 1; while (programs.some(p => p.name === 'untitled-' + i + '.xml')) i++;
   programs.push({ name: 'untitled-' + i + '.xml', source: SXML.blank() });
