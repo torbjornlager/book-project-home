@@ -5,7 +5,7 @@ const document = {activeElement:null, getElementById:id => element(id), querySel
   querySelectorAll:() => [], addEventListener(){}};
 function element(id) {
   if (!elements.has(id)) elements.set(id,{id,style:{},disabled:false,open:false,
-    classList:{toggle(){}},getBoundingClientRect:()=>({width:340,height:280}),
+    querySelector(){return null;},replaceChildren(...children){this.children=children;},classList:{toggle(){}},getBoundingClientRect:()=>({width:340,height:280}),
     addEventListener(type,fn){this[type]=fn;},showModal(){this.open=true;},close(){this.open=false;},
     focus(){document.activeElement=this;},click(){if(!this.disabled)this.onclick();}});
   return elements.get(id);
@@ -14,7 +14,7 @@ const context = {document,innerWidth:1280,innerHeight:800,requestAnimationFrame:
   ResizeObserver:class{observe(){}},addEventListener(type,fn){listeners[type]=fn;}};
 context.window = context;
 vm.runInNewContext(code,context);
-const {placeCard,chooseState,attach,steps} = context.SXMLTour;
+const {placeCard,chooseState,renderDescription,attach,steps} = context.SXMLTour;
 function rect(left,top,width,height){return {left,top,right:left+width,bottom:top+height};}
 for(const viewport of [{width:1280,height:800},{width:768,height:1024},{width:375,height:667},{width:667,height:375}]) {
   const card={width:Math.min(360,viewport.width-24),height:Math.min(300,viewport.height-24)};
@@ -33,6 +33,13 @@ const visible=new Set(['root','compound','nested','final','leaf']);
 assert.equal(chooseState(nodes,visible).key,'leaf','Prefer a visible editable leaf so the state and toolbar fit together.');
 visible.delete('leaf');assert.equal(chooseState(nodes,visible).key,'compound');
 visible.delete('compound');assert.equal(chooseState(nodes,visible),null,'Ignore hidden, nested and final states that lack the described controls.');
+const description=element('description-test');
+const icon={classList:{add(){}},setAttribute(name,value){this[name]=value;}};
+renderDescription(description,'Use {save} Save <xml> & keep your text.',name=>{assert.equal(name,'save');return icon;});
+assert.equal(description.children[1],icon);assert.equal(icon['aria-hidden'],'true');
+assert.equal(description.children[2],' Save <xml> & keep your text.','Description text must never be interpreted as HTML.');
+renderDescription(description,'Use {save} Save.',()=>null);
+assert.equal(description.children.join(''),'Use  Save.','Labels remain available if an icon is missing.');
 const original={view:'split',side:'run',drawer:'',viewport:{tx:123,ty:456,k:1.2}};
 attach({capture:()=>original,show:async (step,isCurrent)=>{shown.push(step.title);pending.push(isCurrent);},restore:saved=>restored.push(saved)});
 const flush=()=>new Promise(resolve=>setImmediate(resolve));

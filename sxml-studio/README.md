@@ -201,7 +201,8 @@ layout, Inspector, Runner and settings. Use Next/Back or the left/right arrow ke
 Skip tour or Escape leaves at any point. The tour previews panels without editing
 the chart or starting execution, then restores the original view, panel, scroll
 positions, selection and diagram viewport. The floating-toolbar step selects a
-visible state to show its controls. It never starts automatically and can be repeated.
+visible state to show its controls; the layout step opens Advanced layout.
+Descriptions include the same icons as the toolbar. It never starts automatically and can be repeated.
 
 The workspace defaults to side-by-side **Split** view, with 38% for source.
 The selected view, split arrangement and sizes, panel width and selected tab

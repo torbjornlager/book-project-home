@@ -1978,36 +1978,62 @@ selectFile(programs.length - 1);
 
 
 /* The tour previews panels without persisting its temporary arrangement. */
-document.addEventListener('DOMContentLoaded', () => SXMLTour.attach({
-  capture() {
-    const original = {view:document.body.dataset.view,
-      side:document.querySelector('.side-tabs [aria-selected="true"]').id.replace('tab-', ''),
-      drawer:document.body.dataset.drawer || '', selection:selKey,
-      viewport:{tx:diagram.tx, ty:diagram.ty, k:diagram.k, userMoved:diagram.userMoved},
-      scrolls:[...document.querySelectorAll('.side-view,.CodeMirror-scroll,#log')].map(el => ({el, top:el.scrollTop, left:el.scrollLeft}))};
-    diagram.userMoved = true;
-    return original;
-  },
-  async show(step, isCurrent) {
-    if (step.view) setView(step.view, false);
-    if (step.side) showSide(step.side, false);
-    document.body.dataset.drawer = step.side && matchMedia('(max-width:860px)').matches ? 'inspector' : '';
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    if (!isCurrent()) return;
-    if (step.view === 'diagram') { diagram.fit(); diagram.userMoved = true; }
-    if (step.selectState && !run.pid && !run.starting) {
-      const state = SXMLTour.chooseState(model?.nodes || [], diagram.nodeEls || new Map());
-      if (state) select(state.key, {scroll:false, preserveCollapsed:true});
-    }
-  },
-  restore(original) {
-    if (model) select(original.selection, {scroll:false, preserveCollapsed:true});
-    setView(original.view, false);
-    showSide(original.side, false);
-    document.body.dataset.drawer = original.drawer;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      Object.assign(diagram, original.viewport); diagram._apply();
-      for (const {el, top, left} of original.scrolls) { el.scrollTop = top; el.scrollLeft = left; }
-    }));
+document.addEventListener('DOMContentLoaded', () => {
+  let layoutPreview = null;
+  function closeLayoutPreview() {
+    if (!layoutPreview) return;
+    const {panel, parent, next, style, inert} = layoutPreview;
+    parent.insertBefore(panel, next);
+    panel.setAttribute('popover', 'auto');
+    panel.classList.remove('tour-layout-preview'); panel.inert = inert;
+    if (style == null) panel.removeAttribute('style'); else panel.setAttribute('style', style);
+    layoutPreview = null;
   }
-}), {once:true});
+  function openLayoutPreview() {
+    const panel = $('layout-popover');
+    layoutPreview = {panel, parent:panel.parentNode, next:panel.nextSibling, style:panel.getAttribute('style'), inert:panel.inert};
+    panel.removeAttribute('popover'); panel.inert = true;
+    panel.classList.add('tour-layout-preview');
+    $('studio-tour').insertBefore(panel, $('tour-card'));
+    syncSpacingControls(); syncRegionArrangement(); syncAppearanceControls(); showLayoutStatus();
+    const rect = panel.getBoundingClientRect(), button = $('layout-toggle').getBoundingClientRect();
+    const left = innerWidth <= 860 ? 12 : Math.min(button.left, innerWidth - rect.width - 12);
+    Object.assign(panel.style, {left:Math.max(12, left)+'px', top:(innerWidth <= 600 ? 12 : Math.max(12, Math.min(button.bottom + 6, innerHeight - rect.height - 12)))+'px'});
+  }
+  SXMLTour.attach({
+    capture() {
+      const original = {view:document.body.dataset.view,
+        side:document.querySelector('.side-tabs [aria-selected="true"]').id.replace('tab-', ''),
+        drawer:document.body.dataset.drawer || '', selection:selKey,
+        viewport:{tx:diagram.tx, ty:diagram.ty, k:diagram.k, userMoved:diagram.userMoved},
+        scrolls:[...document.querySelectorAll('.side-view,.CodeMirror-scroll,#log')].map(el => ({el, top:el.scrollTop, left:el.scrollLeft}))};
+      diagram.userMoved = true;
+      return original;
+    },
+    async show(step, isCurrent) {
+      closeLayoutPreview();
+      if (step.view) setView(step.view, false);
+      if (step.side) showSide(step.side, false);
+      document.body.dataset.drawer = step.side && matchMedia('(max-width:860px)').matches ? 'inspector' : '';
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (!isCurrent()) return;
+      if (step.view === 'diagram') { diagram.fit(); diagram.userMoved = true; }
+      if (step.selectState && !run.pid && !run.starting) {
+        const state = SXMLTour.chooseState(model?.nodes || [], diagram.nodeEls || new Map());
+        if (state) select(state.key, {scroll:false, preserveCollapsed:true});
+      }
+      if (step.layoutPreview) openLayoutPreview();
+    },
+    restore(original) {
+      closeLayoutPreview();
+      if (model) select(original.selection, {scroll:false, preserveCollapsed:true});
+      setView(original.view, false);
+      showSide(original.side, false);
+      document.body.dataset.drawer = original.drawer;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        Object.assign(diagram, original.viewport); diagram._apply();
+        for (const {el, top, left} of original.scrolls) { el.scrollTop = top; el.scrollLeft = left; }
+      }));
+    }
+  });
+}, {once:true});

@@ -3,17 +3,17 @@
   'use strict';
   const steps = [
     {title:'Welcome to SXML Studio', text:'Create, edit and run a statechart in one workspace. This short tour shows you where everything lives. Your chart stays as it is, and your workspace is restored when you finish or skip.'},
-    {title:'Open, create and save', target:'.source-toolbar [aria-label="Document actions"]', view:'source', text:'New starts a blank chart. Open offers your own documents and 17 hosted examples. Save document saves a copy through your device; unsaved work is recovered automatically after a reload.'},
-    {title:'Edit the SXML source', target:'.CodeMirror', view:'source', text:'Edit the XML here and the diagram updates automatically. XML problems appear below the editor. The magnifying glass opens Find and replace; the formatting button tidies XML indentation.'},
-    {title:'Choose your view', target:'.view-switch', view:'source', text:'Source gives the editor more room. Diagram gives the drawing more room. Split shows both; its menu lets you arrange them side by side or one above the other.'},
-    {title:'Work directly in the diagram', target:'.state-bar:not([hidden]), #chart .state.selected', fallback:'#chart', view:'diagram', selectState:true, text:'From left to right, the selected state’s toolbar lets you add a child state, create a transition to a new state, connect to an existing state, or delete the state. Double-click a state name or transition label to edit it.'},
-    {title:'Let the layout do the work', target:'#toolbar-group-layout', view:'diagram', text:'Change direction or adjust horizontal and vertical spacing here. Advanced layout has whole-diagram settings and region arrangements for a selected parallel state. These affect the drawing; transition priority stays unchanged.'},
-    {title:'Move around the chart', target:'#toolbar-group-view', view:'diagram', text:'Drag the background to move the chart, or hold Space and drag anywhere. Use minus and plus to zoom. Fit brings the whole chart back into view. Save SVG, at the left of the toolbar, saves the drawing.'},
+    {title:'Open, create and save', target:'.source-toolbar [aria-label="Document actions"]', view:'source', text:'{new} New starts a blank chart. {open} Open offers your own documents and 17 hosted examples. {save} Save document saves a copy through your device; unsaved work is recovered automatically after a reload.'},
+    {title:'Edit the SXML source', target:'.CodeMirror', view:'source', text:'Edit the XML here and the diagram updates automatically. XML problems appear below the editor. {source-search} Find and replace searches your source; {source-format} Format XML tidies indentation.'},
+    {title:'Choose your view', target:'.view-switch', view:'source', text:'{code} Source gives the editor more room. {diagram} Diagram gives the drawing more room. {split} Split shows both; its menu lets you arrange them side by side or one above the other.'},
+    {title:'Work directly in the diagram', target:'.state-bar:not([hidden]), #chart .state.selected', fallback:'#chart', view:'diagram', selectState:true, text:'From left to right, the selected state’s toolbar lets you {plus} add a child state, {transition} create a transition to a new state, {connect} connect to an existing state, or {trash} delete the state. Double-click a state name or transition label to edit it.'},
+    {title:'Let the layout do the work', target:'#layout-popover', view:'diagram', layoutPreview:true, text:'{direction} Direction and {spacing-h-toggle} {spacing-v-toggle} spacing tune the overall layout. The {layout-toggle} Advanced layout panel shown here has whole-diagram settings and region arrangements for a selected parallel state. These affect the drawing; transition priority stays unchanged.'},
+    {title:'Move around the chart', target:'#toolbar-group-view', view:'diagram', text:'Drag the background to move the chart, or hold Space and drag anywhere. Use {zoom-out} minus and {zoom-in} plus to zoom. {fit} Fit brings the whole chart back into view. {export} Save SVG saves the drawing.'},
     {title:'Inspect and edit a selection', target:'#inspector', view:'diagram', side:'inspector', text:'Inspector shows the selected state or transition. Edit its properties, actions and transitions here. The statechart owns the Datamodel; clicking its note in the diagram opens that section. On a tablet, the panels button opens this side panel.'},
-    {title:'Run and stop', target:'.chart-toolbar [aria-label="Run controls"]', view:'diagram', text:'Run starts the current chart and highlights its active states. Stop ends the run. Chart-editing controls pause during execution. The tour leaves your running chart alone.'},
+    {title:'Run and stop', target:'.chart-toolbar [aria-label="Run controls"]', view:'diagram', text:'{play} Run starts the current chart and highlights its active states. {stop} Stop ends the run. Chart-editing controls pause during execution. The tour leaves your running chart alone.'},
     {title:'Send events in Runner', target:'#debug-tools', view:'diagram', side:'run', text:'The example events in your XML comment appear as buttons here. Send any event accepts a Prolog term. Press Return or the ! button to send it; the field clears and stays ready for the next event.'},
     {title:'Follow trace and output', target:'.trace-output', view:'diagram', side:'run', text:'Watch the chart’s reactions and printed output here. The Trace and Output checkboxes at the bottom filter what you see, and remember your choice. Clear empties the display.'},
-    {title:'Make the workspace yours', target:'#settings', view:'diagram', side:'settings', text:'Settings adjusts colour mode, interface typography and diagram appearance. Your preferences are remembered in this browser. You can start this tour again at any time with the Tour button at the top.'}
+    {title:'Make the workspace yours', target:'#settings', view:'diagram', side:'settings', text:'{settings} Settings adjusts colour mode, interface typography and diagram appearance. Your preferences are remembered in this browser. You can start this tour again at any time with the {help} Tour button at the top.'}
   ];
 
   // Choose a position beside the highlight when possible; on small screens,
@@ -35,6 +35,18 @@
   function chooseState(nodes, visible) {
     const available = nodes.filter(n => !n.scope && ['state', 'parallel'].includes(n.kind) && visible.has(n.key));
     return available.find(n => n.kind === 'state' && !n.children.length) || available[0] || null;
+  }
+
+  // Text stays text; only the app's own SVG icons are inserted.
+  function renderDescription(element, text, iconFactory) {
+    element.replaceChildren(...text.split(/(\{[\w-]+\})/).map(part => {
+      if (!/^\{[\w-]+\}$/.test(part)) return part;
+      const icon = iconFactory?.(part.slice(1, -1));
+      if (!icon) return '';
+      icon.classList.add('tour-inline-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      return icon;
+    }));
   }
 
   function attach(api) {
@@ -64,7 +76,7 @@
     async function showStep() {
       const token = ++generation, step = steps[index];
       byId('tour-title').textContent = step.title;
-      byId('tour-description').textContent = step.text;
+      renderDescription(byId('tour-description'), step.text, name => document.getElementById(name)?.querySelector('svg')?.cloneNode(true) || global.SXMLChrome?.icon(name));
       byId('tour-count').textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
       byId('tour-progress').value = index + 1;
       back.disabled = index === 0;
@@ -101,5 +113,5 @@
     document.addEventListener('scroll', schedulePosition, true);
     new ResizeObserver(schedulePosition).observe(card);
   }
-  global.SXMLTour = {steps, placeCard, chooseState, attach};
+  global.SXMLTour = {steps, placeCard, chooseState, renderDescription, attach};
 })(window);

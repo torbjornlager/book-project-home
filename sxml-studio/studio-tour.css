@@ -16,3 +16,7 @@
 .tour-actions button{min-height:36px;min-width:72px;padding:6px 14px;background:transparent}
 #tour-next{background:var(--accent);border-color:var(--accent);color:var(--panel)}
 @media(pointer:coarse){.tour-actions button,#tour-skip{min-height:42px}}
+
+#tour-description .tour-inline-icon{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin:0 2px;color:var(--accent);pointer-events:none}
+#studio-tour .tour-layout-preview{display:block;pointer-events:none}
+@media(max-width:600px){#studio-tour .tour-layout-preview{max-height:42dvh}}
