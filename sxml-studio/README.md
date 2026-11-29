@@ -24,7 +24,7 @@ your device’s file picker. **Open → Open example** lists the 17 examples hos
 repository. Each example opens as a fresh working copy; saving never modifies
 the hosted original. **New document** starts a blank chart.
 
-**Save document** saves the XML source, and **Save SVG** saves the drawing. Both
+**Save document** saves the XML source, and **Save SVG** saves the diagram. Both
 open a Save As dialog in supported browsers, where you can choose a filename and
 location (including cloud drives provided by your device). Other browsers use
 ordinary downloads; their download settings control the destination. Cancelling
@@ -88,13 +88,13 @@ The Layout tab contains controls for post-compaction to shorten
 edges, space-efficient transition-label placement, and a preference for SXML
 state/transition order. Additional controls adjust self-loop clearance (0–40 px),
 straight versus balanced state placement, and layout effort (1, 7 or 20). Higher
-effort can take longer and does not guarantee a better drawing. Nested-state
+effort can take longer and does not guarantee a better diagram. Nested-state
 padding can be compact, normal or roomy, preserving the heading and action
 compartments. Transition labels can use automatic side selection or a consistent
 side (above/below for horizontal flow, right/left for vertical flow). Defaults retain
 the existing layout behaviour. These
 preferences are remembered separately, and **Reset layout** restores them
-without changing spacing. They change only the drawing, not the source or
+without changing spacing. They change only the diagram, not the source or
 transition priority. If the bundled ELK rejects a combination of layout options,
 Studio retries with the unsupported option disabled and reports the fallback
 in the Advanced layout panel.
@@ -149,7 +149,7 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
   state’s region arrangement are saved in a trailing `<layout>` comment.
   Loading an older diagram discards its saved state, label and note coordinates,
   including those in inline spawned charts, while preserving direction and region
-  arrangements. Use the spacing and Advanced layout controls to tune the drawing.
+  arrangements. Use the spacing and Advanced layout controls to tune the diagram.
 - Parallel states have a **Region arrangement** selector under
   **Advanced layout → Selected parallel state — [name]**:
   Stacked (the default), Side by side, or Follow chart. Each parallel state can be set
@@ -292,7 +292,7 @@ swipl -q -g "load_files(['tests/live-datamodel.pl','tests/studio-runtime.pl']),r
 ## Parts
 
 - `js/sxml-model.js`   parse, validate, edit, serialise
-- `js/sxml-diagram.js` layout (ELK layered, hierarchical) and SVG drawing
+- `js/sxml-diagram.js` layout (ELK layered, hierarchical) and SVG diagram
 - `js/app.js`          documents, recovery, editor, inspector, run panel
 - `js/studio-model.js` metadata and subtree edits
 - `js/studio-tools.js` diagram tools and event palette

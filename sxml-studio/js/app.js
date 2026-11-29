@@ -1822,7 +1822,7 @@ $('export').onclick = async () => {
       doc.querySelector('style').textContent += (await response.text()).replace(/svg\.chart/g, 'svg');
     } catch (error) { console.warn('Saving SVG without the diagram stylesheet:', error); }
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(doc.documentElement);
-  }, 'image/svg+xml', '.svg', 'SVG drawing');
+  }, 'image/svg+xml', '.svg', 'SVG diagram');
 };
 
 $('undo').onclick = () => changeHistory('undo');
