@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   const STORAGE = 'trinity-sxml-studio.workspace.v1';
-  const defaults = {view: 'split', side: 'inspector', focus: false};
+  const defaults = {view: 'split', side: 'inspector', focus: false, files: null};
   const choices = {view: ['source', 'split', 'diagram'], side: ['inspector', 'run', 'settings']};
   function normalize(value, base = defaults) {
     const result = {...base};

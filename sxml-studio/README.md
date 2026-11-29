@@ -207,7 +207,9 @@ source-to-target arrow is reserved for the transition heading.
 The source editor has a document toolbar for New document, Open document and
 Save XML, using the same grouped icon controls as the diagram toolbar and the
 editor’s background colour. Save SVG is in the diagram toolbar. The Files panel
-is reserved for the document list.
+is reserved for the document list. The Files folder button is available at every
+screen size: it hides/reopens the explorer on wide screens and toggles its drawer
+on smaller screens. The visibility choice is remembered in this browser.
 The editor toolbar also has Find and replace, with literal text matching,
 previous/next navigation, Match case, Replace and Replace all. Matches wrap
 around the document. Replace all is a single undo step. Ctrl/Command+F opens

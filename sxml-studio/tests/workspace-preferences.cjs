@@ -9,13 +9,13 @@ function load(value, fail = false) {
   context.window=context; vm.runInNewContext(code,context); return context.SXMLWorkspace;
 }
 const plain = value => JSON.parse(JSON.stringify(value));
-const defaults = {view:'split',side:'inspector',focus:false};
+const defaults = {view:'split',side:'inspector',focus:false,files:null};
 assert.deepEqual(plain(load(null).preferences),defaults);
 assert.deepEqual(plain(load(JSON.stringify({...defaults,consoleOpen:true,timelineOpen:false})).preferences),defaults,'Ignore retired Run-section preferences.');
 assert.deepEqual(plain(load(JSON.stringify({...defaults,section:'structure'})).preferences),defaults,'Ignore the retired Structure selection.');
 const first = load(null);
-first.save({view:'source',side:'run',focus:true});
-assert.deepEqual(plain(load(stored).preferences),{view:'source',side:'run',focus:true});
+first.save({view:'source',side:'run',focus:true,files:null});
+assert.deepEqual(plain(load(stored).preferences),{view:'source',side:'run',focus:true,files:null});
 const second = load(stored); second.save({view:'diagram'});
 assert.equal(load(stored).preferences.view,'diagram');
 assert.equal(load(stored).preferences.side,'run','Changing the view must not discard panel choices.');
@@ -29,3 +29,10 @@ assert(app.includes('setView(SXMLWorkspace.preferences.view);'));
 assert(app.includes('showSide(SXMLWorkspace.preferences.side);'));
 assert(!app.includes("setView('diagram');\nconst wanted"));
 console.log('Checked workspace defaults, all saved choices across reloads, partial updates, invalid/storage failures and restored startup view/panel.');
+
+for (const files of [false,true]) {
+  second.save({files});
+  assert.equal(load(stored).preferences.files,files,'Files visibility must survive reloads.');
+  second.save({view:'source',files:'invalid'});
+  assert.equal(load(stored).preferences.files,files,'Partial updates preserve Files visibility.');
+}
