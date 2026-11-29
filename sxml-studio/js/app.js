@@ -936,7 +936,9 @@ function input(f, value, onchange, extra) {
 }
 function area(f, value, onchange, rows) {
   const lines = String(value || '').split('\n').length;
-  return h('textarea', { class: 'prolog-code', 'data-f': f, value: value || '', rows: Math.max(rows || 1, Math.min(12, lines)), spellcheck: 'false', onchange: ev => onchange(ev.target.value) });
+  return h('textarea', { class: 'prolog-code', 'data-f': f, value: value || '', rows: Math.max(rows || 1, lines), spellcheck: 'false',
+    oninput: ev => { ev.target.rows = Math.max(rows || 1, ev.target.value.split('\n').length); },
+    onchange: ev => onchange(ev.target.value) });
 }
 function selectBox(f, options, value, onchange) {
   const s = h('select', { 'data-f': f, onchange: ev => onchange(ev.target.value) }, options.map(o => h('option', { value: o[0] }, o[1])));
