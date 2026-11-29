@@ -196,7 +196,7 @@ and Focus canvas are remembered in this browser.
 The canvas toolbar uses SVG icons with tooltips and accessible names; **Diagram**
 and **Source** remain available beside the filename. The left panel lists **Files**.
 The transition Inspector puts the target beside the source state and uses one
-trigger selector: Event, After (seconds), or Always. Guard and Actions are
+trigger selector: Event, After (seconds), or Eventless. Guard and Actions are
 optional; existing guards and action bodies stay visible. Multiple transition
 targets remain editable as space-separated IDs. The full priority list stays
 visible above Actions, with arrows for changing the order.

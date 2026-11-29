@@ -1150,7 +1150,7 @@ function transitionInspector(box, t) {
     h('span', {class: 'transition-arrow', 'aria-hidden': 'true'}, '→'), target));
 
   const mode = t.on != null ? 'event' : t.after != null ? 'after' : 'always';
-  const triggerMode = selectBox('trigger-mode', [['event', 'Event'], ['after', 'After'], ['always', 'Always']], mode, next => edit(() => {
+  const triggerMode = selectBox('trigger-mode', [['event', 'Event'], ['after', 'After'], ['always', 'Eventless']], mode, next => edit(() => {
     const value = next === 'event' ? ui.event || uniqueEvent(model.doc) : next === 'after' ? ui.after || '1' : '';
     setTransitionTrigger(t.el, next, value);
   }));
