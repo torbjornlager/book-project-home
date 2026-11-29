@@ -205,8 +205,9 @@ its content. Transition lists show the trigger followed by “· to target”; t
 source-to-target arrow is reserved for the transition heading.
 
 The source editor has a document toolbar for New document, Open document and
-Save XML, using the same grouped icon controls as the diagram toolbar. These
-use the existing file actions, which are also available in Files.
+Save XML, using the same grouped icon controls as the diagram toolbar and the
+editor’s background colour. Save SVG is in the diagram toolbar. The Files panel
+is reserved for the document list.
 
 The Inspector groups data, actions and advanced tools into
 expandable sections. The right panel contains Inspector, Runner and Settings.

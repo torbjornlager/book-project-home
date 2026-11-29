@@ -119,11 +119,8 @@
     const heading=document.createElement('div'); heading.className='workspace-tabs';
     const title=document.createElement('h2'); title.className='workspace-label';
     title.append(icon('folder'),document.createTextNode('Files')); heading.append(title); workspace.prepend(heading);
-    for(const [id,label] of [['new','New chart'],['open','Open'],['save','Save XML'],['export','Save SVG']]) {
+    for(const [id,label] of [['new','New document'],['open','Open document'],['save','Save XML'],['export','Save SVG']]) {
       const b=document.getElementById(id); b.title=b.title || b.textContent; b.textContent=label;
-    }
-    for (const action of ['new', 'open', 'save']) {
-      document.getElementById('source-' + action).onclick = () => document.getElementById(action).click();
     }
     workspace.addEventListener('click',e=>{if(e.target.closest('#files .file-row > button:first-child')){document.body.dataset.drawer='';document.getElementById('toggle-workspace')?.setAttribute('aria-pressed','false');}});
     const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='drawer-dismiss';dismiss.setAttribute('aria-label','Close side panel');
