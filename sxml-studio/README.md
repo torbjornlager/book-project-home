@@ -203,6 +203,11 @@ visible above Actions, with arrows for changing the order.
 
 The Inspector groups data, actions and advanced tools into
 expandable sections. The right panel contains Inspector, Runner and Settings.
+For states and parallel states, the Inspector follows Entry actions, Child
+states, Transitions, then Exit actions. Entry and exit actions are optional:
+their fields start empty, entering actions creates one element, and clearing
+the field removes it. New XML elements follow the same order. Existing repeated
+action blocks or other child ordering remain valid and editable.
 In Runner, example-event buttons and **Send any event** sit above a permanently
 visible **Trace and output** log that fills the remaining panel space. Enter a
 concrete Prolog term and click **!** or press Return to send it. Once the

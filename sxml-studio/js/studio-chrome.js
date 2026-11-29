@@ -92,12 +92,12 @@
   function inspector(root) {
     if (!root || root.querySelector('.ui-section')) { decorate(root); return; }
     const headings = [...root.querySelectorAll(':scope > .section-title')];
-    const names = {'DATAMODEL · PROLOG SOURCE':['Datamodel','code'],'ENTRY ACTIONS':['Entry actions','play'],'EXIT ACTIONS':['Exit actions','stop'],'DEFERRED EVENTS':['Deferred events','clock'],'SPAWNED ACTORS':['Actors','structure'],'SUBCHART':['Subchart tools','copy']};
+    const names = {'DATAMODEL · PROLOG SOURCE':['Datamodel','code'],'ENTRY ACTIONS':['Entry actions','play'],'EXIT ACTIONS':['Exit actions','stop'],'CHILD STATES':['Child states','structure'],'DEFERRED EVENTS':['Deferred events','clock'],'SPAWNED ACTORS':['Actors','structure'],'SUBCHART':['Subchart tools','copy']};
     for (const heading of headings) {
       const key=[...heading.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
       if (!names[key]) continue;
       const elements=[]; for(let e=heading.nextSibling;e && !(e.nodeType===1 && e.classList.contains('section-title'));e=e.nextSibling) if(!(e.nodeType===1 && e.classList.contains('insp-actions'))) elements.push(e);
-      const meaningful=elements.some(e=> e.nodeType===1 && (e.matches('.card,.tools-card') || (e.matches('textarea,input') && e.value.trim()) || e.querySelector('textarea')?.value.trim()));
+      const meaningful=elements.some(e=> e.nodeType===1 && (e.matches('.card,.tools-card') || e.querySelector('.tsum') || (e.matches('textarea,input') && e.value.trim()) || e.querySelector('textarea')?.value.trim()));
       const details=document.createElement('details'); details.className='ui-section';
       const summary=document.createElement('summary'); summary.append(icon(names[key][1]), document.createTextNode(names[key][0]));
       for(const b of [...heading.querySelectorAll('button')]) summary.append(b);

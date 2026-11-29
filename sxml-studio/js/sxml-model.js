@@ -633,8 +633,6 @@
     return base + i;
   }
 
-  const ORDER = ['datamodel', 'spawn', 'onentry', 'defer', 'history', 'state', 'parallel', 'final', 'go', 'onexit'];
-
   /* Insert a new child where SXML authors conventionally put it. */
   function insertChild(parent, child) {
     const name = child.localName;
@@ -642,13 +640,18 @@
     const same = kids.filter(k => k.localName === name || (STATE_TAGS.includes(name) && ['state', 'parallel', 'final'].includes(k.localName) && name !== 'history'));
     if (same.length) { same[same.length - 1].after(child); return; }
     if (name === 'onentry') {
-      const anchor = kids.find(k => !['datamodel', 'spawn'].includes(k.localName));
+      const anchor = kids[0];
       if (anchor) parent.insertBefore(child, anchor); else parent.appendChild(child);
       return;
     }
-    if (name === 'datamodel' || name === 'history') { parent.insertBefore(child, parent.firstElementChild); return; }
+    if (name === 'datamodel') { parent.insertBefore(child, parent.firstElementChild); return; }
+    if (name === 'history') {
+      const anchor = kids.find(k => STATE_TAGS.includes(k.localName) || ['go', 'onexit'].includes(k.localName));
+      if (anchor) parent.insertBefore(child, anchor); else parent.appendChild(child);
+      return;
+    }
     if (name === 'spawn') {
-      const anchor = kids.find(k => k.localName !== 'datamodel');
+      const anchor = kids.find(k => !['datamodel', 'onentry'].includes(k.localName));
       if (anchor) parent.insertBefore(child, anchor); else parent.appendChild(child);
       return;
     }
@@ -699,10 +702,13 @@
   }
 
   function addItem(doc, ownerEl, name) {
+    if (name === 'onentry' || name === 'onexit') {
+      const existing = Array.from(ownerEl.children).find(el => el.localName === name);
+      if (existing) return existing;
+    }
     const el = doc.createElement(name);
     if (name === 'defer') el.setAttribute('on', 'event(_)');
     if (name === 'spawn') { el.setAttribute('type', 'actor'); el.setAttribute('goal', 'worker'); }
-    if (name === 'onentry' || name === 'onexit') el.textContent = 'true';
     insertChild(ownerEl, el);
     return el;
   }

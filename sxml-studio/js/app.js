@@ -988,14 +988,23 @@ function pathOf(n, compact = false) {
   return out;
 }
 
-function scriptCards(box, n, list, name, title) {
-  box.append(h('div', { class: 'section-title' }, title, h('button', { onclick: () => edit(() => { selEl = SXML.addItem(model.doc, n.el, name); }) }, '+ Add')));
-  list.forEach((it, i) => {
-    box.append(h('div', { class: 'card' + (focusItem === it.key ? ' focus' : '') },
-      h('div', { class: 'card-top' }, h('span', {}, '<' + name + '>' + (list.length > 1 ? ' ' + (i + 1) : '')),
-        h('button', { class: 'mini', title: 'Remove', onclick: () => edit(() => { it.el.remove(); selEl = n.el; }) }, '×')),
-      area(it.key, it.body, v => edit(() => SXML.setScript(model.doc, it.el, v)), name === 'datamodel' ? 3 : 1)));
-  });
+function stateActionField(box, n, list, name, title) {
+  box.append(h('div', { class: 'section-title' }, title));
+  // Preserve separately parsed legacy action blocks; the UI never adds a second one.
+  for (const it of list.length ? list : [null]) {
+    const control = area(it ? it.key : n.key + '/' + name, it ? it.body : '', value => edit(() => {
+      if (value.trim()) {
+        const el = it ? it.el : SXML.addItem(model.doc, n.el, name);
+        SXML.setScript(model.doc, el, value);
+      } else if (it) it.el.remove();
+      selEl = n.el;
+    }), 2);
+    control.placeholder = name === 'onentry' ? 'No entry actions' : 'No exit actions';
+    control.setAttribute('aria-label', name === 'onentry' ? 'Entry actions' : 'Exit actions');
+    control.disabled = !!run.pid || run.starting;
+    if (it && focusItem === it.key) control.classList.add('focus');
+    box.append(control);
+  }
 }
 
 function datamodelField(box, n) {
@@ -1053,8 +1062,15 @@ function stateInspector(box, n) {
   }
   const allow = SXML.CHILDREN[n.kind];
   if (allow.includes('datamodel')) datamodelField(box, n);
-  if (allow.includes('onentry')) scriptCards(box, n, n.onentry, 'onentry', 'ENTRY ACTIONS');
-  if (allow.includes('onexit')) scriptCards(box, n, n.onexit, 'onexit', 'EXIT ACTIONS');
+  if (allow.includes('onentry')) stateActionField(box, n, n.onentry, 'onentry', 'ENTRY ACTIONS');
+  if (allow.includes('state')) {
+    box.append(h('div', { class: 'section-title' }, 'CHILD STATES', h('button', {disabled: !!run.pid || run.starting, onclick: () => quickAdd(n)}, '+ Add')));
+    const children = h('div', {class: 'child-state-list'});
+    for (const child of n.children) children.append(h('div', {class: 'trow'},
+      h('button', {class: 'tsum', title: child.kind, onclick: () => select(child.key, {reveal: true})}, child.id || '(no id)')));
+    if (!n.children.length) children.append(h('p', {class: 'hint'}, 'None.'));
+    box.append(children);
+  }
 
   if (allow.includes('go') && n.kind !== 'history') {
     box.append(h('div', { class: 'section-title' }, 'TRANSITIONS · IN PRIORITY ORDER', h('button', { onclick: () => edit(() => { selEl = SXML.addTransition(model.doc, n.el, ''); }) }, '+ Add')));
@@ -1066,6 +1082,8 @@ function stateInspector(box, n) {
     });
     if (!n.transitions.length) box.append(h('p', { class: 'hint' }, 'None. Use the Transition tool to connect states, or use + Add for a reaction that stays in this state.'));
   }
+
+  if (allow.includes('onexit')) stateActionField(box, n, n.onexit, 'onexit', 'EXIT ACTIONS');
 
   if (allow.includes('defer')) {
     box.append(h('div', { class: 'section-title' }, 'DEFERRED EVENTS', h('button', { onclick: () => edit(() => { selEl = SXML.addItem(model.doc, n.el, 'defer'); }) }, '+ Add')));
