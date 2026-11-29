@@ -13,7 +13,7 @@ function setup(picker) {
     editor: {getValue: () => source},
     download: (...args) => calls.push(['download', ...args]),
     status: text => calls.push(['status', text]),
-    updateChrome: () => calls.push(['chrome']), saveExplorer: () => calls.push(['explorer']),
+    updateChrome: () => calls.push(['chrome']), saveRecovery: () => calls.push(['recovery']),
     console: {warn: () => {}},
     getComputedStyle: () => ({getPropertyValue: () => '#fff'}),
     diagram: {geo: {}, svg: {}, exportSVG: css => {calls.push(['snapshot', drawing]); return drawing + css;}},
@@ -41,12 +41,15 @@ function writableHandle(calls, failAt) {
   assert.equal(options.types[0].accept['application/xml'][0], '.xml');
   assert.deepEqual(io, [['create'], ['write', 'application/xml;charset=utf-8', '<edited/>'], ['close']]);
   assert.equal(native.files[0].source, '<edited/>');
+  assert.equal(native.files[0].name, 'chosen.xml', 'Use the filename chosen in Save As.');
+  assert.equal(native.files[0].url, undefined, 'Saved documents are independent of hosted originals.');
+  assert.equal(native.files[0].local, true);
   assert(!native.calls.some(c => c[0] === 'download'));
   for (const name of ['AbortError', 'NotAllowedError']) {
     const cancelled = setup(() => Promise.reject(Object.assign(Error(name), {name})));
     await cancelled.buttons.save.onclick();
     assert.equal(cancelled.files[0].source, '<old/>');
-    assert(!cancelled.calls.some(c => ['download', 'explorer'].includes(c[0])));
+    assert(!cancelled.calls.some(c => ['download', 'recovery'].includes(c[0])));
     await cancelled.buttons.export.onclick();
     assert(!cancelled.calls.some(c => ['fetch', 'download'].includes(c[0])), 'Cancelling SVG saving must not generate or download a file.');
   }
@@ -54,7 +57,7 @@ function writableHandle(calls, failAt) {
     const io = [], failed = setup(() => Promise.resolve(writableHandle(io, failAt)));
     await failed.buttons.save.onclick();
     assert.equal(failed.files[0].source, '<old/>', 'Mark saved only after the file has been closed successfully.');
-    assert(!failed.calls.some(c => ['download', 'explorer'].includes(c[0])));
+    assert(!failed.calls.some(c => ['download', 'recovery'].includes(c[0])));
     if (failAt !== 'create') assert(io.some(c => c[0] === 'abort'));
   }
   for (const name of [null, 'SecurityError', 'NotSupportedError']) {

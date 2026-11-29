@@ -19,18 +19,23 @@ Web Workers need HTTP, so serve this folder with any static server:
 
 `index.html#03` opens example 03 directly.
 
-The filename dropdown lists Documents, Drafts, Nested charts and Examples. It
-remembers filenames, removed entries and local edits across reloads in this
-browser. Choose Rename document or Remove document under Document actions;
-Enter saves a rename and Escape cancels. F2 also starts renaming.
-These changes apply to this browser and site address. **Save XML** saves a source
-file, and **Save SVG** saves the drawing. Both open a Save As dialog to choose a
-filename and folder in supported browsers. Otherwise they use ordinary downloads;
-the browser’s download settings control the destination and whether to ask each
-time. Cancelling a Save As dialog leaves the document unsaved. Unchanged bundled examples are loaded
-afresh so updates to them remain available.
-Use **Settings → Restore missing examples** to bring removed bundled examples back.
-Existing files, renamed examples and edits are preserved.
+Use **Open document** for a local file or a cloud-drive location available through
+your device’s file picker. **Open example** lists the 17 examples hosted in this
+repository. Each example opens as a fresh working copy; saving never modifies
+the hosted original. **New document** starts a blank chart.
+
+**Save document** saves the XML source, and **Save SVG** saves the drawing. Both
+open a Save As dialog in supported browsers, where you can choose a filename and
+location (including cloud drives provided by your device). Other browsers use
+ordinary downloads; their download settings control the destination. Cancelling
+a save leaves the document unsaved.
+
+The current document is recovered automatically after a reload, including
+unsaved or unfinished XML and nested-chart edits. Recovery is stored only in this
+browser and site address; it is not a substitute for saving a file. New/Open asks
+before discarding unsaved work. **Back to parent chart** returns from a nested
+chart, whose changes remain part of the parent document. Existing browser data
+is used once to recover the previously selected document and its parent chain.
 
 Light mode is the default. **Settings → Colour mode** switches between light and
 dark, and remembers the choice. **Settings → UI typography** adjusts interface
@@ -195,7 +200,7 @@ The workspace defaults to side-by-side **Split** view, with 38% for source.
 The selected view, split arrangement and sizes, panel widths and selected tabs,
 and Focus canvas are remembered in this browser.
 The canvas toolbar uses SVG icons with tooltips and accessible names; **Diagram**
-and **Source** remain available beside the filename dropdown.
+and **Source** remain available beside the filename.
 The transition Inspector puts the target beside the source state and uses one
 trigger selector: Event, After (seconds), or Eventless. Guard and Actions are
 optional; existing guards and action bodies stay visible. Multiple transition
@@ -205,11 +210,10 @@ Guard uses a separate addition button and a two-line text area that grows with
 its content. Transition lists show the trigger followed by “· to target”; the
 source-to-target arrow is reserved for the transition heading.
 
-The source editor has a document toolbar for New document, Open document and
-Save XML, using the same grouped icon controls as the diagram toolbar and the
-editor’s background colour. Save SVG is in the diagram toolbar. The filename
-dropdown replaces the Explorer panel and gives access to browser-saved drafts
-and all 17 examples. Open document loads files from the device.
+The source editor has a toolbar for New document, Open document, Open example
+and Save document, using the same grouped icon controls as the diagram toolbar
+and the editor’s background colour. Save SVG is in the diagram toolbar. The
+filename and unsaved-change asterisk appear in the header.
 The editor toolbar also has Find and replace, with literal text matching,
 previous/next navigation, Match case, Replace and Replace all. Matches wrap
 around the document. Replace all is a single undo step. Ctrl/Command+F opens
@@ -279,7 +283,7 @@ swipl -q -g "load_files(['tests/live-datamodel.pl','tests/studio-runtime.pl']),r
 
 - `js/sxml-model.js`   parse, validate, edit, serialise
 - `js/sxml-diagram.js` layout (ELK layered, hierarchical) and SVG drawing
-- `js/app.js`          explorer, editor, inspector, run panel
+- `js/app.js`          documents, recovery, editor, inspector, run panel
 - `js/studio-model.js` metadata and subtree edits
 - `js/studio-tools.js` diagram tools and event palette
 - `runtime/`           swi-wasm-node at 82aac08 (worker, host, statechart

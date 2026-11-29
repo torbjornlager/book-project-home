@@ -31,7 +31,7 @@ Object.assign(context,{run:{pid:'same-chart@localhost',source:before},programs:[
   entryFor:()=>null,entryByKey:()=>null,selEl:null,selKey:'#root',syncSplitOrientation(){},
   $:id=>id==='log'?traceLog:({classList:{remove(){}},dataset:{},setAttribute(){},parentNode:{}}),
   showProblems(){},diagram:{setModel:()=>Promise.resolve(),select(){}},renderSuggestions(){},
-  markSelection(){},updateChrome(){},stopRun(){stopped++;context.run.pid=null;},status(){},saveExplorer(){}});
+  markSelection(){},updateChrome(){},stopRun(){stopped++;context.run.pid=null;},status(){},saveRecovery(){}});
 context.file=context.programs[0];
 vm.runInContext(tools.match(/  function adopt\(\) \{[\s\S]*?\n  \}/)[0].replace('function adopt()', 'function adoptTools()'),context);
 context.studioTools={adopt:context.adoptTools};

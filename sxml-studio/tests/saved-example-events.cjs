@@ -40,7 +40,7 @@ async function open(file) {
   let shown;
   const sandbox = {programs:[file],current:0,loadedIndex:0,run:{},window:{},SXML:S,SXMLWorkspace:{preferences:{side:'inspector'},save(){}},parseTimer:null,clearTimeout(){},
     editor:{getValue:()=>file.draft ?? file.source, setValue:value=>shown=value, clearHistory(){}},
-    updateFileSelection(){},diagram:{},$:()=>({replaceChildren(){}}),reparse(){},showSide(){},runControls(){},saveExplorer(){}};
+    writeBack(){},updateFileSelection(){},diagram:{},$:()=>({replaceChildren(){}}),reparse(){},showSide(){},runControls(){},saveRecovery(){}};
   vm.createContext(sandbox); vm.runInContext(selectFile, sandbox);
   await sandbox.selectFile(0); return shown;
 }

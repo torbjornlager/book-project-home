@@ -18,6 +18,7 @@
     palette: 'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 1-2h2a4 4 0 0 0 4-4c0-4-4-8-9-8z M7 10h.01 M10 7h.01 M15 7h.01 M18 10h.01',
     file: 'M14 3H5v18h14V8z M14 3v5h5 M8 12h8 M8 16h5',
     'file-new': 'M14 3H5v18h14V8z M14 3v5h5 M8 14h8 M12 10v8',
+    book: 'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3z M12 6v16',
     save: 'M4 3h13l4 4v14H3V3z M7 3v6h10V3 M7 21v-8h10v8 M14 5v2',
     search: 'M16 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0 M14.5 14.5L21 21',
     format: 'M4 4h16 M10 9h10 M10 14h10 M4 20h16 M3 9l3 2.5L3 14',
@@ -120,7 +121,7 @@
       document.getElementById('toggle-inspector')?.setAttribute('aria-pressed', String(document.body.dataset.drawer === 'inspector'));
     }
     function closeDrawer() { document.body.dataset.drawer = ''; syncPanels(); }
-    for(const [id,label] of [['new','New document'],['open','Open document'],['save','Save XML'],['export','Save SVG']]) {
+    for(const [id,label] of [['new','New document'],['open','Open document'],['save','Save document'],['export','Save SVG']]) {
       const b=document.getElementById(id); b.title=b.title || b.textContent; b.textContent=label;
     }
     const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='drawer-dismiss';dismiss.setAttribute('aria-label','Close side panel');

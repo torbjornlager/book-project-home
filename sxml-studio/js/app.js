@@ -1,4 +1,4 @@
-/* SXML Studio — application: explorer, source editor, inspector, live run. */
+/* SXML Studio — application: documents, source editor, inspector, live run. */
 'use strict';
 const $ = id => document.getElementById(id);
 const EXAMPLES = [
@@ -6,50 +6,57 @@ const EXAMPLES = [
   '07 deferred-events', '08 closure', '09 gcd', '10 shared-database', '11 boxshop-1', '12 boxshop-2',
   '13 spawn-actor', '14 spawn-toplevel', '15 spawn-server', '16 spawn-supervisor', '17 spawn-statechart'
 ];
-const EXPLORER_STORAGE = 'trinity-sxml-studio.explorer.v1';
+const RECOVERY_STORAGE = 'trinity-sxml-studio.recovery.v1';
+const LEGACY_STORAGE = 'trinity-sxml-studio.explorer.v1';
 const examplePrograms = () => EXAMPLES.map(name => ({ name: name + '.xml', url: 'examples/' + encodeURIComponent(name + '.xml'), source: null }));
 
-function restoreExplorer() {
+// Keep only the current document and its parent chain, never a browser file library.
+function restoreRecovery() {
   try {
-    const saved = JSON.parse(localStorage.getItem(EXPLORER_STORAGE));
+    const saved = JSON.parse(localStorage.getItem(RECOVERY_STORAGE) || localStorage.getItem(LEGACY_STORAGE));
     if (!saved || !Array.isArray(saved.files) || !saved.files.length) return null;
     const urls = new Set(examplePrograms().map(p => p.url));
-    const files = saved.files.map(p => {
-      if (!p || typeof p.name !== 'string' || (p.url != null && !urls.has(p.url)) ||
+    const selected = Number.isInteger(saved.selected) && saved.files[saved.selected] ? saved.selected : 0;
+    const chain = [], seen = new Set();
+    let index = selected;
+    while (index != null) {
+      if (!Number.isInteger(index) || index < 0 || !saved.files[index] || seen.has(index)) throw new Error('Invalid recovery chain');
+      seen.add(index);
+      const p = saved.files[index];
+      if (typeof p.name !== 'string' || (p.url != null && !urls.has(p.url)) ||
           (p.source != null && typeof p.source !== 'string') ||
-          (p.draft != null && typeof p.draft !== 'string') || (!p.url && p.source == null)) throw new Error('Invalid Explorer data');
-      return { name: p.name, url: p.url, source: p.source ?? null, draft: p.draft ?? null, spawnIndex: p.spawnIndex, workspaceId: p.workspaceId, local: !!p.local };
-    });
-    saved.files.forEach((p, i) => {
-      if (p.parentIndex == null) return;
-      if (!Number.isInteger(p.parentIndex) || p.parentIndex < 0 || p.parentIndex >= i || !Number.isInteger(p.spawnIndex)) throw new Error('Invalid nested document');
-      files[i].parent = files[p.parentIndex];
-    });
-    return { files, selected: Number.isInteger(saved.selected) && files[saved.selected] ? saved.selected : 0 };
+          (p.draft != null && typeof p.draft !== 'string') || (!p.url && p.source == null) ||
+          (p.parentIndex != null && !Number.isInteger(p.spawnIndex))) throw new Error('Invalid recovery document');
+      chain.unshift({name:p.name, url:p.url, source:p.source ?? null, draft:p.draft ?? null,
+        spawnIndex:p.spawnIndex, workspaceId:p.workspaceId, local:!!p.local});
+      index = p.parentIndex;
+    }
+    chain.forEach((p, i) => { if (i) p.parent = chain[i - 1]; });
+    return chain;
   } catch (e) {
-    console.warn('Could not restore the Explorer:', e);
+    console.warn('Could not restore the document:', e);
     return null;
   }
 }
+const recoveredDocuments = restoreRecovery();
+const programs = recoveredDocuments || [{name:'untitled.xml', source:null}];
 
-const restoredExplorer = restoreExplorer();
-const programs = restoredExplorer ? restoredExplorer.files : examplePrograms();
-
-function saveExplorer() {
+function saveRecovery() {
   try {
-    const files = programs.map((p, i) => {
-      const draft = i === current && loadedIndex === current ? editor.getValue() : p.draft;
-      // Reload unchanged bundled sources from the server so example updates stay visible.
+    const chain = [];
+    for (let p = programs[current]; p; p = p.parent) chain.unshift(p);
+    const files = chain.map((p, i) => {
+      const draft = p === programs[current] && loadedIndex === current ? editor.getValue() : p.draft;
       const modified = draft != null && draft !== p.source;
-      return { name: p.name, url: p.url, source: p.url && !modified && !p.local ? null : p.source,
-        draft: modified ? draft : null, parentIndex: p.parent ? programs.indexOf(p.parent) : null,
-        spawnIndex: p.spawnIndex, workspaceId: p.workspaceId, local: !!p.local };
+      return {name:p.name, url:p.url, source:p.url && !modified && !p.local ? null : p.source,
+        draft:modified ? draft : null, parentIndex:i ? i - 1 : null,
+        spawnIndex:p.spawnIndex, workspaceId:p.workspaceId, local:!!p.local};
     });
-    localStorage.setItem(EXPLORER_STORAGE, JSON.stringify({ files, selected: Math.max(0, current) }));
+    localStorage.setItem(RECOVERY_STORAGE, JSON.stringify({files, selected:files.length - 1}));
     return true;
   } catch (e) {
-    console.warn('Could not save the Explorer:', e);
-    status('Browser storage unavailable · Document changes will not survive reload');
+    console.warn('Could not save recovery data:', e);
+    status('Automatic recovery unavailable · Save your document before leaving');
     return false;
   }
 }
@@ -498,7 +505,7 @@ function adopt(doc, text, opts) {
   updateChrome();
   if (wasRunning) stopRun('Source changed · run the chart again to apply');
   else if (!run.pid) status(model.problems.some(p => p.severity === 'error') ? 'Problems found · see the list below the source editor' : 'Ready · ' + programs[current].name);
-  saveExplorer();
+  saveRecovery();
 }
 
 /* Write the (edited) DOM back to the editor and refresh the views. */
@@ -560,7 +567,7 @@ editor.on('change', () => {
   clearTimeout(parseTimer);
   parseTimer = setTimeout(() => reparse(), 280);
   updateChrome();
-  saveExplorer();
+  saveRecovery();
 });
 
 /* ---------- selection ---------- */
@@ -1573,119 +1580,43 @@ $('tab-inspector').onclick = () => showSide('inspector');
 $('tab-run').onclick = () => showSide('run');
 $('tab-settings').onclick = () => showSide('settings');
 
-function documentChoices() {
-  return programs.map((p, i) => {
-    const draft = i === current && loadedIndex === current ? editor.getValue() : p.draft;
-    const modified = p.source != null && draft != null && draft !== p.source;
-    const group = p.parent ? 'Nested charts' : modified ? 'Drafts' : !p.url || p.local ? 'Documents' : 'Examples';
-    return {value: String(i), group, label: p.name.replace(/^↳ /, '') + (p.parent ? ' · in ' + p.parent.name : '')};
-  });
+function updateFileSelection() {
+  const p = programs[current];
+  $('filename').textContent = p.name.replace(/^↳ /, '') + (p.parent ? ' · in ' + p.parent.name.replace(/^↳ /, '') : '');
+  $('parent-document').hidden = !p.parent;
 }
-function renderFiles() {
-  const control = $('filename'), choices = documentChoices();
-  const signature = JSON.stringify(choices);
-  if (control.dataset.choices !== signature) {
-    control.replaceChildren();
-    for (const name of ['Documents', 'Drafts', 'Nested charts', 'Examples']) {
-      const group = h('optgroup', {label: name});
-      for (const choice of choices.filter(choice => choice.group === name)) group.append(h('option', {value: choice.value}, choice.label));
-      if (group.children.length) control.append(group);
-    }
-    control.append(h('optgroup', {label: 'Document actions'},
-      h('option', {value: '@rename'}, 'Rename document…'), h('option', {value: '@remove'}, 'Remove document…')));
-    control.dataset.choices = signature;
-  }
-  control.value = String(current);
-}
-$('filename').onchange = event => {
-  const value = event.target.value;
-  event.target.value = String(current);
-  if (value === '@rename') renameFile(programs[current], $('filename'));
-  else if (value === '@remove') removeFile(programs[current]);
-  else if (programs[Number(value)] && Number(value) !== current) selectFile(Number(value));
-};
-$('filename').onkeydown = event => {
-  if (event.key === 'F2') { event.preventDefault(); renameFile(programs[current], $('filename')); }
+$('parent-document').onclick = () => {
+  const parent = programs[current].parent;
+  if (parent) selectFile(programs.indexOf(parent));
 };
 
-function renameFile(file, button) {
-  const prefix = file.parent ? '↳ ' : '';
-  const control = h('input', {
-    class: 'file-name-input', 'aria-label': 'Rename SXML file',
-    value: file.name.replace(/^↳ /, ''), spellcheck: 'false'
-  });
-  let finished = false;
-  function finish(cancel) {
-    if (finished) return;
-    if (!cancel) {
-      let name = control.value.trim();
-      if (!name || /[\\/\x00-\x1f]/.test(name)) {
-        control.setCustomValidity('Enter a filename without slashes.');
-        control.reportValidity();
-        control.focus();
-        return;
-      }
-      if (!/\.xml$/i.test(name)) name += '.xml';
-      if (programs.some(p => p !== file && p.name === prefix + name)) {
-        control.setCustomValidity('A document with this name is already open.');
-        control.reportValidity();
-        control.focus();
-        return;
-      }
-      file.name = prefix + name;
-    }
-    finished = true;
-    saveExplorer();
-    renderFiles();
-    updateChrome();
-    control.remove(); button.hidden = false; button.focus();
+function hasUnsavedChanges() {
+  for (let p = programs[current]; p; p = p.parent) {
+    const text = p === programs[current] && loadedIndex === current ? editor.getValue() : p.draft ?? p.source;
+    if (p.source != null && text !== p.source) return true;
   }
-  control.oninput = () => control.setCustomValidity('');
-  control.onkeydown = e => {
-    if (e.key === 'Enter' || e.key === 'Escape') {
-      e.preventDefault();
-      finish(e.key === 'Escape');
-    }
-  };
-  control.onblur = () => finish(false);
-  button.hidden = true; button.before(control);
-  control.focus();
-  control.setSelectionRange(0, control.value.replace(/\.xml$/i, '').length);
+  return false;
 }
-
-function updateFileSelection() { renderFiles(); }
-
-function removeFile(file) {
-  const active = programs[current];
-  const removed = new Set([file]);
-  // Nested documents are views into their parent, so close those views too.
-  for (const p of programs) if (removed.has(p.parent)) removed.add(p);
-  const unsaved = [...removed].some(p => p.source != null &&
-    (p === active && loadedIndex === current ? editor.getValue() : p.draft != null ? p.draft : p.source) !== p.source);
-  if (unsaved && !confirm('Remove “' + file.name + '” from the document list and discard unsaved edits' + (removed.size > 1 ? ' in it and its nested charts' : '') + '?')) return;
-  const oldIndex = current;
-  const activeRemoved = removed.has(active);
-  if (activeRemoved) {
-    clearTimeout(parseTimer);
-    if (run.node) stopRun('Engine stopped.');
-    loadedIndex = -1;
-  }
-  for (let i = programs.length - 1; i >= 0; i--) if (removed.has(programs[i])) programs.splice(i, 1);
-  if (!programs.length) programs.push({ name: 'untitled-1.xml', source: SXML.blank() });
-  if (activeRemoved) {
-    current = -1;
-    selectFile(Math.min(oldIndex, programs.length - 1));
-  } else {
-    const wasLoaded = loadedIndex === oldIndex;
-    current = programs.indexOf(active);
-    if (wasLoaded) loadedIndex = current;
-    saveExplorer();
-    renderFiles();
-  }
+function replaceDocument(document) {
+  if (hasUnsavedChanges() && !confirm('Discard unsaved changes and open “' + document.name + '”?')) return false;
+  clearTimeout(parseTimer);
+  if (run.node) stopRun('Engine stopped.');
+  loadedIndex = -1;
+  // A previous example link must not override this document on the next reload.
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  programs.splice(0, programs.length, document);
+  current = 0;
+  selectFile(0);
+  return true;
 }
 
 async function selectFile(index) {
-  if (programs[current] && programs[current].source != null && loadedIndex === current) programs[current].draft = editor.getValue();
+  if (programs[current] && programs[current].source != null && loadedIndex === current) {
+    const previous = programs[current];
+    previous.draft = editor.getValue();
+    // Flush pending edits before leaving a nested view, including before the parse debounce.
+    for (let p = previous; p.parent; p = p.parent) writeBack(p, p.draft ?? p.source);
+  }
   if (run.node) stopRun('Engine stopped.');
   current = index;
   const p = programs[index];
@@ -1717,25 +1648,17 @@ async function selectFile(index) {
   reparse({ fit: true });
   showSide(SXMLWorkspace.preferences.side);
   runControls();
-  saveExplorer();
+  saveRecovery();
 }
 
-$('restore-examples').onclick = () => {
-  const present = new Set(programs.filter(p => !p.parent).map(p => p.url));
-  const missing = examplePrograms().filter(p => !present.has(p.url));
-  for (const p of missing) {
-    // Keep user-created or renamed files even if they use an example's original name.
-    const original = p.name.replace(/\.xml$/, '');
-    let suffix = 1;
-    while (programs.some(other => other.name === p.name)) p.name = original + ' (restored ' + suffix++ + ').xml';
-    programs.push(p);
-  }
-  renderFiles();
-  const saved = saveExplorer();
-  $('restore-examples-status').textContent = missing.length
-    ? 'Restored ' + missing.length + ' example' + (missing.length === 1 ? '.' : 's.') + (saved ? '' : ' Browser storage is unavailable; this change may not survive reload.')
-    : 'All original examples are already in the document list.';
-};
+const exampleDialog = $('examples-dialog');
+for (const example of examplePrograms()) {
+  const button = h('button', {type:'button'}, example.name.replace(/\.xml$/, ''));
+  button.onclick = () => { if (replaceDocument({...example})) exampleDialog.close(); };
+  $('example-list').append(button);
+}
+$('open-example').onclick = () => exampleDialog.showModal();
+$('close-examples').onclick = () => exampleDialog.close();
 
 let formatEditId = 0;
 $('source-format').onclick = () => {
@@ -1751,17 +1674,15 @@ $('source-format').onclick = () => {
     status('Formatted XML');
   } catch (error) { status('Could not format XML: ' + error.message); }
 };
-$('new').onclick = () => {
-  let i = 1; while (programs.some(p => p.name === 'untitled-' + i + '.xml')) i++;
-  programs.push({ name: 'untitled-' + i + '.xml', source: SXML.blank() });
-  selectFile(programs.length - 1);
-};
+$('new').onclick = () => replaceDocument({name:'untitled.xml', source:SXML.blank()});
 $('open').onclick = () => $('file-input').click();
 $('file-input').onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
-  programs.push({ name: file.name, source: (await file.text()).replace(/\r\n?/g, '\n') });
-  selectFile(programs.length - 1);
+  try {
+    const source = (await file.text()).replace(/\r\n?/g, '\n');
+    replaceDocument({name:file.name, source});
+  } catch (error) { status('Could not open the document: ' + error.message); }
   e.target.value = '';
 };
 function download(name, text, type) {
@@ -1800,7 +1721,7 @@ async function saveFile(name, content, type, extension, description) {
       download(name, text, type);
       status('Download started · ' + name);
     }
-    return true;
+    return handle?.name || name;
   } catch (error) {
     try { await writable?.abort(); } catch (_) { /* The stream may already be closed. */ }
     console.warn('Could not save the file:', error);
@@ -1810,11 +1731,14 @@ async function saveFile(name, content, type, extension, description) {
 }
 $('save').onclick = async () => {
   const p = programs[current], source = editor.getValue();
-  if (!await saveFile(p.name.replace(/^↳ /, ''), source, 'application/xml;charset=utf-8', '.xml', 'SXML source')) return;
-  p.local = !!p.local || p.source !== source;
+  const name = await saveFile(p.name.replace(/^↳ /, ''), source, 'application/xml;charset=utf-8', '.xml', 'SXML source');
+  if (!name) return;
+  p.name = (p.parent ? '↳ ' : '') + name;
+  p.local = true;
+  delete p.url;
   p.source = source;
   updateChrome();
-  saveExplorer();
+  saveRecovery();
 };
 
 $('export').onclick = async () => {
@@ -1976,9 +1900,15 @@ for (const [id, property, direction, min, max] of [['right-divider', '--right', 
 
 new ResizeObserver(() => { if (!diagram.userMoved) diagram.fit(); }).observe($('chart'));
 window.addEventListener('pagehide', disposeNode);
-window.addEventListener('beforeunload', e => { if (programs.some(p => p.source != null && (p === programs[current] ? editor.getValue() : p.draft != null ? p.draft : p.source) !== p.source)) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('pagehide', saveRecovery);
+window.addEventListener('beforeunload', e => {
+  if (!saveRecovery() && hasUnsavedChanges()) { e.preventDefault(); e.returnValue = ''; }
+});
 
 setView(SXMLWorkspace.preferences.view);
 const wanted = examplePrograms().find(p => decodeURIComponent(location.hash.slice(1)).startsWith(p.name.slice(0, 2)) && location.hash.length > 2);
-const wantedIndex = wanted ? programs.findIndex(p => p.url === wanted.url) : -1;
-selectFile(wantedIndex >= 0 ? wantedIndex : restoredExplorer ? restoredExplorer.selected : 0);
+const recoveredEdits = recoveredDocuments?.some(p => p.draft != null && p.draft !== p.source);
+if (!recoveredDocuments || (wanted && !recoveredEdits)) {
+  programs.splice(0, programs.length, wanted || {name:'untitled.xml', source:SXML.blank()});
+}
+selectFile(programs.length - 1);
