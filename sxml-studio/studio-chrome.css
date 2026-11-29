@@ -233,17 +233,17 @@ body .editor-content>.source-pane.search-open{min-height:min(380px,65vh)}
 .editor-search{flex:none;padding:8px 14px;background:var(--editor);color:var(--fg);border-bottom:1px solid var(--line);font-size:calc(12px * var(--ui-font-scale,1))}
 .editor-search-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .editor-search h3{font-size:inherit;font-weight:600;margin:0}
-.editor-search-heading button.compact-action{width:28px;min-width:28px;height:28px;padding:5px!important}
+.editor-search-heading button.compact-action{width:24px;min-width:24px;height:24px;padding:3px!important}
 .editor-search-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
 .editor-search-row>label{width:48px;flex:none;color:var(--muted)}
-.editor-search-row>input{min-width:60px;width:100%;flex:1;background:var(--editor);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font:inherit;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
-.editor-search-row button{min-height:28px;padding:4px 7px;background:transparent;font-size:inherit}
+.editor-search-row>input{min-width:60px;width:100%;flex:1;background:var(--editor);border:1px solid var(--line);border-radius:5px;min-height:24px;padding:2px 7px;font:inherit;line-height:1.4;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.editor-search-row button{min-height:24px;padding:2px 7px;background:transparent;font-size:inherit;line-height:1.4}
 .editor-search-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;color:var(--muted)}
 .editor-search-options label{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .editor-search-options input{accent-color:var(--accent)}
 .CodeMirror .editor-search-match{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .CodeMirror .editor-search-current{background:var(--accent-bg);outline:1px solid var(--accent)}
-@media(pointer:coarse){.editor-search-row button,.editor-search-row>input,.editor-search-heading button.compact-action{min-height:40px}.editor-search-options label{min-height:36px}}
+@media(pointer:coarse){.editor-search-row button,.editor-search-row>input,.editor-search-heading button.compact-action{min-height:30px}.editor-search-heading button.compact-action{height:30px}.editor-search-options label{min-height:28px}}
 @media(max-width:860px){body[data-drawer=inspector] .query-pane{display:flex;position:fixed;right:0;top:58px;bottom:26px;width:min(380px,90vw);z-index:40;border-left:1px solid var(--line);box-shadow:-12px 0 40px #152b3b18}}
 #filename{min-width:0;max-width:min(440px,48vw);flex:0 1 auto;color:var(--fg);cursor:default}
 #parent-document{align-self:flex-start;margin:5px 12px;border:0;background:transparent;color:var(--accent);font-size:12px}
