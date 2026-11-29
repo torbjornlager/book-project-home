@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
 const code = fs.readFileSync(path.join(__dirname,'../js/studio-tour.js'),'utf8');
-const elements = new Map(), listeners = {}, shown = [], restored = [];
+const elements = new Map(), listeners = {}, shown = [], restored = [], pending = [];
 const document = {activeElement:null, getElementById:id => element(id), querySelector:() => null,
   querySelectorAll:() => [], addEventListener(){}};
 function element(id) {
@@ -14,7 +14,7 @@ const context = {document,innerWidth:1280,innerHeight:800,requestAnimationFrame:
   ResizeObserver:class{observe(){}},addEventListener(type,fn){listeners[type]=fn;}};
 context.window = context;
 vm.runInNewContext(code,context);
-const {placeCard,attach,steps} = context.SXMLTour;
+const {placeCard,chooseState,attach,steps} = context.SXMLTour;
 function rect(left,top,width,height){return {left,top,right:left+width,bottom:top+height};}
 for(const viewport of [{width:1280,height:800},{width:768,height:1024},{width:375,height:667},{width:667,height:375}]) {
   const card={width:Math.min(360,viewport.width-24),height:Math.min(300,viewport.height-24)};
@@ -26,8 +26,15 @@ for(const viewport of [{width:1280,height:800},{width:768,height:1024},{width:37
 }
 const target=rect(10,100,400,500), point=placeCard(target,{width:340,height:280},{width:1280,height:800});
 assert(point.left>=target.right,'Put the card beside the highlighted area when there is room.');
+const nodes=[{key:'root',kind:'statechart',children:[]},{key:'compound',kind:'state',children:[{}]},
+  {key:'hidden',kind:'state',children:[]},{key:'nested',kind:'state',children:[],scope:'child'},
+  {key:'final',kind:'final',children:[]},{key:'leaf',kind:'state',children:[]}];
+const visible=new Set(['root','compound','nested','final','leaf']);
+assert.equal(chooseState(nodes,visible).key,'leaf','Prefer a visible editable leaf so the state and toolbar fit together.');
+visible.delete('leaf');assert.equal(chooseState(nodes,visible).key,'compound');
+visible.delete('compound');assert.equal(chooseState(nodes,visible),null,'Ignore hidden, nested and final states that lack the described controls.');
 const original={view:'split',side:'run',drawer:'',viewport:{tx:123,ty:456,k:1.2}};
-attach({capture:()=>original,show:async step=>shown.push(step.title),restore:saved=>restored.push(saved)});
+attach({capture:()=>original,show:async (step,isCurrent)=>{shown.push(step.title);pending.push(isCurrent);},restore:saved=>restored.push(saved)});
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
   element('start-tour').click();await flush();
@@ -47,6 +54,7 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   let prevented=false;element('studio-tour').cancel({preventDefault(){prevented=true;}});
   assert(prevented);assert.equal(restored[2],original,'Escape uses the same restoration path.');
   element('start-tour').click();element('tour-skip').click();await flush();
+  assert.equal(pending.at(-1)(),false,'An abandoned step must not change the selection after restoration.');
   assert(!element('studio-tour').open,'Skipping while a step is preparing must not reopen the tour.');
   assert.equal(restored.length,4);
   console.log('Checked tour placement on desktop/tablet/phone, navigation, restart, finish, skip, Escape and skipping during an asynchronous step.');

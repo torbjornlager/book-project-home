@@ -6,7 +6,7 @@
     {title:'Open, create and save', target:'.source-toolbar [aria-label="Document actions"]', view:'source', text:'New starts a blank chart. Open offers your own documents and 17 hosted examples. Save document saves a copy through your device; unsaved work is recovered automatically after a reload.'},
     {title:'Edit the SXML source', target:'.CodeMirror', view:'source', text:'Edit the XML here and the diagram updates automatically. XML problems appear below the editor. The magnifying glass opens Find and replace; the formatting button tidies XML indentation.'},
     {title:'Choose your view', target:'.view-switch', view:'source', text:'Source gives the editor more room. Diagram gives the drawing more room. Split shows both; its menu lets you arrange them side by side or one above the other.'},
-    {title:'Work directly in the diagram', target:'#chart', view:'diagram', text:'Select a state to see its editing toolbar. Add a child, create a transition to a new state, or connect to an existing state. Double-click a state name or transition label to edit it.'},
+    {title:'Work directly in the diagram', target:'.state-bar:not([hidden]), #chart .state.selected', fallback:'#chart', view:'diagram', selectState:true, text:'From left to right, the selected state’s toolbar lets you add a child state, create a transition to a new state, connect to an existing state, or delete the state. Double-click a state name or transition label to edit it.'},
     {title:'Let the layout do the work', target:'#toolbar-group-layout', view:'diagram', text:'Change direction or adjust horizontal and vertical spacing here. Advanced layout has whole-diagram settings and region arrangements for a selected parallel state. These affect the drawing; transition priority stays unchanged.'},
     {title:'Move around the chart', target:'#toolbar-group-view', view:'diagram', text:'Drag the background to move the chart, or hold Space and drag anywhere. Use minus and plus to zoom. Fit brings the whole chart back into view. Save SVG, at the left of the toolbar, saves the drawing.'},
     {title:'Inspect and edit a selection', target:'#inspector', view:'diagram', side:'inspector', text:'Inspector shows the selected state or transition. Edit its properties, actions and transitions here. The statechart owns the Datamodel; clicking its note in the diagram opens that section. On a tablet, the panels button opens this side panel.'},
@@ -32,6 +32,11 @@
     return candidates.reduce((best, p) => overlap(p) < overlap(best) ? p : best);
   }
 
+  function chooseState(nodes, visible) {
+    const available = nodes.filter(n => !n.scope && ['state', 'parallel'].includes(n.kind) && visible.has(n.key));
+    return available.find(n => n.kind === 'state' && !n.children.length) || available[0] || null;
+  }
+
   function attach(api) {
     const byId = id => document.getElementById(id);
     const dialog = byId('studio-tour'), card = byId('tour-card'), ring = byId('tour-highlight');
@@ -40,9 +45,13 @@
     let index = 0, saved = null, generation = 0, frame = 0;
     function position() {
       if (!dialog.open) return;
-      const target = steps[index].target && document.querySelector(steps[index].target);
-      const rect = target?.getBoundingClientRect();
-      const visible = rect && rect.width > 0 && rect.height > 0;
+      const step = steps[index];
+      let targets = step.target ? [...document.querySelectorAll(step.target)] : [];
+      if (!targets.length && step.fallback) targets = [...document.querySelectorAll(step.fallback)];
+      const rectangles = targets.map(target => target.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
+      const rect = rectangles.length ? {left:Math.min(...rectangles.map(r => r.left)), top:Math.min(...rectangles.map(r => r.top)),
+        right:Math.max(...rectangles.map(r => r.right)), bottom:Math.max(...rectangles.map(r => r.bottom))} : null;
+      const visible = !!rect;
       const highlight = visible ? {left:Math.max(4, rect.left - 5), top:Math.max(4, rect.top - 5),
         right:Math.min(innerWidth - 4, rect.right + 5), bottom:Math.min(innerHeight - 4, rect.bottom + 5)} : null;
       ring.hidden = !highlight;
@@ -60,7 +69,7 @@
       byId('tour-progress').value = index + 1;
       back.disabled = index === 0;
       next.textContent = index === steps.length - 1 ? 'Finish' : 'Next';
-      await api.show(step);
+      await api.show(step, () => dialog.open && token === generation);
       if (!dialog.open || token !== generation) return;
       position();
       next.focus();
@@ -92,5 +101,5 @@
     document.addEventListener('scroll', schedulePosition, true);
     new ResizeObserver(schedulePosition).observe(card);
   }
-  global.SXMLTour = {steps, placeCard, attach};
+  global.SXMLTour = {steps, placeCard, chooseState, attach};
 })(window);

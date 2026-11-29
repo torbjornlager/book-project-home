@@ -577,7 +577,7 @@ function select(key, opts) {
   selEl = entry.el; selKey = entry.key;
   focusItem = entry.owner && entry.kind !== 'go' ? entry.key : null;
   diagram.select(selKey);
-  window.studioTools?.selection(entry);
+  if (!opts?.preserveCollapsed) window.studioTools?.selection(entry);
   if (opts && opts.reveal) diagram.reveal(ownerNode(entry).key);
   renderInspector();
   markSelection(!opts || opts.scroll !== false);
@@ -1982,20 +1982,26 @@ document.addEventListener('DOMContentLoaded', () => SXMLTour.attach({
   capture() {
     const original = {view:document.body.dataset.view,
       side:document.querySelector('.side-tabs [aria-selected="true"]').id.replace('tab-', ''),
-      drawer:document.body.dataset.drawer || '',
+      drawer:document.body.dataset.drawer || '', selection:selKey,
       viewport:{tx:diagram.tx, ty:diagram.ty, k:diagram.k, userMoved:diagram.userMoved},
       scrolls:[...document.querySelectorAll('.side-view,.CodeMirror-scroll,#log')].map(el => ({el, top:el.scrollTop, left:el.scrollLeft}))};
     diagram.userMoved = true;
     return original;
   },
-  async show(step) {
+  async show(step, isCurrent) {
     if (step.view) setView(step.view, false);
     if (step.side) showSide(step.side, false);
     document.body.dataset.drawer = step.side && matchMedia('(max-width:860px)').matches ? 'inspector' : '';
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (!isCurrent()) return;
     if (step.view === 'diagram') { diagram.fit(); diagram.userMoved = true; }
+    if (step.selectState && !run.pid && !run.starting) {
+      const state = SXMLTour.chooseState(model?.nodes || [], diagram.nodeEls || new Map());
+      if (state) select(state.key, {scroll:false, preserveCollapsed:true});
+    }
   },
   restore(original) {
+    if (model) select(original.selection, {scroll:false, preserveCollapsed:true});
     setView(original.view, false);
     showSide(original.side, false);
     document.body.dataset.drawer = original.drawer;
