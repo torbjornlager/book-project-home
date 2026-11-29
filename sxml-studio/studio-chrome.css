@@ -256,3 +256,7 @@ body .editor-content>.source-pane.search-open{min-height:min(380px,65vh)}
 #example-list button{text-align:left;border:0;background:transparent;padding:8px 10px}
 #example-list button:hover{background:var(--accent-bg);color:var(--accent)}
 #parent-document{align-self:flex-start;margin:5px 12px;border:0;background:transparent;color:var(--accent);font-size:12px}
+
+.source-toolbar #open.icon-only{width:40px;min-width:40px;gap:4px}
+.source-toolbar #open::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);flex:none}
+.source-toolbar #open[aria-expanded=true]{background:var(--accent-bg);color:var(--accent)}

@@ -19,8 +19,8 @@ Web Workers need HTTP, so serve this folder with any static server:
 
 `index.html#03` opens example 03 directly.
 
-Use **Open document** for a local file or a cloud-drive location available through
-your device’s file picker. **Open example** lists the 17 examples hosted in this
+Use **Open → Open document…** for a local file or a cloud-drive location available through
+your device’s file picker. **Open → Open example…** lists the 17 examples hosted in this
 repository. Each example opens as a fresh working copy; saving never modifies
 the hosted original. **New document** starts a blank chart.
 
@@ -210,9 +210,9 @@ Guard uses a separate addition button and a two-line text area that grows with
 its content. Transition lists show the trigger followed by “· to target”; the
 source-to-target arrow is reserved for the transition heading.
 
-The source editor has a toolbar for New document, Open document, Open example
-and Save document, using the same grouped icon controls as the diagram toolbar
-and the editor’s background colour. Save SVG is in the diagram toolbar. The
+The source editor has a toolbar for New document, Open and Save document. Open
+offers Open document… and Open example… in a small menu. The toolbar uses the same
+grouped icon controls as the diagram toolbar and the editor’s background colour. Save SVG is in the diagram toolbar. The
 filename and unsaved-change asterisk appear in the header.
 The editor toolbar also has Find and replace, with literal text matching,
 previous/next navigation, Match case, Replace and Replace all. Matches wrap

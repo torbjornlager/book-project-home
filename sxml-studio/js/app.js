@@ -1657,7 +1657,7 @@ for (const example of examplePrograms()) {
   button.onclick = () => { if (replaceDocument({...example})) exampleDialog.close(); };
   $('example-list').append(button);
 }
-$('open-example').onclick = () => exampleDialog.showModal();
+$('open-example').onclick = () => { $('open-menu').hidePopover(); exampleDialog.showModal(); };
 $('close-examples').onclick = () => exampleDialog.close();
 
 let formatEditId = 0;
@@ -1675,7 +1675,36 @@ $('source-format').onclick = () => {
   } catch (error) { status('Could not format XML: ' + error.message); }
 };
 $('new').onclick = () => replaceDocument({name:'untitled.xml', source:SXML.blank()});
-$('open').onclick = () => $('file-input').click();
+const openMenu = $('open-menu'), openButton = $('open');
+function showOpenMenu(last = false) {
+  openMenu.showPopover();
+  const button = openButton.getBoundingClientRect(), menu = openMenu.getBoundingClientRect();
+  openMenu.style.left = Math.max(8, Math.min(button.left, innerWidth - menu.width - 8)) + 'px';
+  openMenu.style.top = Math.max(8, Math.min(button.bottom + 6, innerHeight - menu.height - 8)) + 'px';
+  const items = openMenu.querySelectorAll('button');
+  items[last ? items.length - 1 : 0].focus();
+}
+openButton.onclick = event => {
+  event.preventDefault();
+  openMenu.matches(':popover-open') ? openMenu.hidePopover() : showOpenMenu();
+};
+openButton.onkeydown = event => {
+  if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+  event.preventDefault(); showOpenMenu(event.key === 'ArrowUp');
+};
+openMenu.addEventListener('toggle', () => openButton.setAttribute('aria-expanded', String(openMenu.matches(':popover-open'))));
+openMenu.onkeydown = event => {
+  if (event.key === 'Escape') {
+    event.preventDefault(); event.stopPropagation(); openMenu.hidePopover(); openButton.focus(); return;
+  }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const items = [...openMenu.querySelectorAll('button')], index = items.indexOf(document.activeElement);
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+    : (index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+  items[next].focus();
+};
+$('open-document').onclick = () => { openMenu.hidePopover(); $('file-input').click(); };
 $('file-input').onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
