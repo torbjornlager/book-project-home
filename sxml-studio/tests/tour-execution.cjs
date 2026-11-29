@@ -24,6 +24,20 @@ function setup(start,send) {
   assert.equal(completion.state.run.done,true);
   assert.deepEqual(completion.counts(),{starts:1,sends:3,stops:0},'Exactly three events complete both regions and the chart.');
   await completion.state.completeDemo();assert.equal(completion.counts().sends,3,'Revisiting completion must not send another event.');
+  const restarted=completion.state.restartDemo();
+  assert.equal(completion.state.restartDemo(),restarted);await restarted;
+  assert.equal(completion.state.run.done,false);
+  assert.deepEqual(completion.counts(),{starts:2,sends:3,stops:0},'Restart starts a fresh run after completion without sending events.');
+  await completion.state.restartDemo();
+  assert.equal(completion.counts().starts,2,'Resize and revisiting must not restart again.');
+  completion.state.resetDemo();await completion.state.restartDemo();
+  assert.deepEqual(completion.counts(),{starts:4,sends:6,stops:1},'After reset, replay completion before restarting.');
+  let releaseRestart;
+  const restarting=setup(()=>restarting.counts().starts===2 ? new Promise(resolve=>releaseRestart=resolve) : undefined);
+  await restarting.state.completeDemo();const restartPending=restarting.state.restartDemo();
+  await new Promise(resolve=>setImmediate(resolve));
+  const cancelledRestart=assert.rejects(restartPending,/did not restart/);
+  restarting.state.resetDemo();releaseRestart();await cancelledRestart;
   let releaseCompletion, eventCount=0;
   const interrupted=setup(null,()=>{eventCount++;if(eventCount===2)return new Promise(resolve=>releaseCompletion=resolve);});
   await interrupted.state.sendDemo();const completing=interrupted.state.completeDemo();
@@ -42,5 +56,5 @@ function setup(start,send) {
   await new Promise(resolve=>setImmediate(resolve));
   const cancelled=assert.rejects(waiting,/event failed/);sending.state.resetDemo();acknowledge();await cancelled;
   assert.equal(sending.counts().stops,1,'Leaving during event execution disposes the demo engine.');
-  console.log('Checked tour startup/event deduplication, restart after editing, cancellation during startup and cancellation during event execution.');
+  console.log('Checked tour startup, events, completion, restart deduplication and cancellation during startup, events and restart.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

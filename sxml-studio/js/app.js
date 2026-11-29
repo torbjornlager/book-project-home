@@ -1984,9 +1984,9 @@ const initialDocument = selectFile(programs.length - 1);
 /* The tour previews panels without persisting its temporary arrangement. */
 document.addEventListener('DOMContentLoaded', () => {
   if (!TOUR_DEMO) { SXMLTour.launchDemo(); return; }
-  let demoStart = null, demoEvent = null, demoComplete = null, demoVersion = 0;
+  let demoStart = null, demoEvent = null, demoComplete = null, demoRestart = null, demoVersion = 0;
   function resetDemo() {
-    demoVersion++; demoStart = null; demoEvent = null; demoComplete = null;
+    demoVersion++; demoStart = null; demoEvent = null; demoComplete = null; demoRestart = null;
     if (run.node) { disposeNode(); runControls(); }
   }
   function startDemo() {
@@ -2024,6 +2024,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return demoComplete;
   }
+  function restartDemo() {
+    if (!demoRestart) {
+      const version = demoVersion;
+      demoRestart = completeDemo().then(async () => {
+        if (version !== demoVersion) throw new Error('Tour restart changed');
+        await startChart();
+        if (version !== demoVersion || !run.pid || run.done) throw new Error('Tour example did not restart');
+      });
+    }
+    return demoRestart;
+  }
   let layoutPreview = null;
   function closeLayoutPreview() {
     if (!layoutPreview) return;
@@ -2060,8 +2071,8 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     async show(step, isCurrent) {
       closeLayoutPreview();
-      if ((!step.runDemo && !step.sendDemo && !step.completeDemo && !step.keepDemo) ||
-          ((step.runDemo || step.sendDemo) && demoComplete)) resetDemo();
+      if ((!step.runDemo && !step.sendDemo && !step.completeDemo && !step.restartDemo && !step.keepDemo) ||
+          ((step.runDemo || step.sendDemo) && demoComplete) || (step.completeDemo && demoRestart)) resetDemo();
       if (step.view) setView(step.view, false);
       if (step.side) showSide(step.side, false);
       document.body.dataset.drawer = step.side && matchMedia('(max-width:860px)').matches ? 'inspector' : '';
@@ -2080,6 +2091,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (step.runDemo) await startDemo();
       if (step.sendDemo) await sendDemo();
       if (step.completeDemo) await completeDemo();
+      if (step.restartDemo) await restartDemo();
     },
     restore(original) {
       closeLayoutPreview();

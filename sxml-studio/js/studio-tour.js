@@ -14,7 +14,8 @@
     {title:'Run and stop', target:'.chart-toolbar [aria-label="Run controls"]', view:'diagram', runDemo:true, text:'{play} Run starts the current chart and highlights its active states. {stop} Stop ends the run. This temporary example is now running. Chart-editing controls pause during execution; your own chart stays untouched.'},
     {title:'Send events in Runner', target:'#debug-tools', view:'diagram', side:'run', sendDemo:true, text:'The tour has sent the example event e. Both regions advance, and an action prints a message. Example events from the XML comment appear as buttons here. Send any event accepts a Prolog term. Press Return or the ! button to send it; the field clears and stays ready for the next event.'},
     {title:'Follow trace and output', target:'.trace-output', view:'diagram', side:'run', sendDemo:true, text:'Here are the real trace and printed output from event e. ON shows the event, GO the transitions, DO the action, and IN the active states. The Trace and Output checkboxes at the bottom filter what you see, and remember your choice. Clear empties the display.'},
-    {title:'Watch the chart complete', target:'.trace-output', view:'diagram', side:'run', completeDemo:true, text:'The tour sent two more e events. Both regions reached their final states, which raised done(p). That triggered the transition from p to the top-level final state f. The trace shows the completion event and final configuration; event inputs are now disabled. {restart} Restart can run the chart again.'},
+    {title:'Watch the chart complete', target:'.trace-output', view:'diagram', side:'run', completeDemo:true, text:'The tour sent two more e events. Both regions reached their final states, which raised done(p). That triggered the transition from p to the top-level final state f. The trace shows the completion event and final configuration; event inputs are now disabled.'},
+    {title:'Restart the completed chart', target:'.chart-toolbar [aria-label="Run controls"]', view:'diagram', side:'run', restartDemo:true, text:'{restart} Restart starts a fresh run of the same chart. The tour has restarted it: both regions are back in their initial states, the previous trace is cleared, and event inputs are enabled again. You can run the chart as many times as you like.'},
     {title:'Make the workspace yours', target:'#settings', view:'diagram', side:'settings', keepDemo:true, text:'{settings} Settings adjusts colour mode, interface typography and diagram appearance. Your preferences are remembered in this browser. You can start this tour again at any time with the {help} Tour button at the top.'}
   ];
 
@@ -95,7 +96,7 @@
       byId('tour-progress').value = index + 1;
       back.disabled = index === 0;
       next.disabled = true;
-      next.textContent = step.runDemo ? 'Starting…' : step.completeDemo ? 'Completing…' : step.sendDemo ? 'Sending…' : index === steps.length - 1 ? 'Finish' : 'Next';
+      next.textContent = step.runDemo ? 'Starting…' : step.restartDemo ? 'Restarting…' : step.completeDemo ? 'Completing…' : step.sendDemo ? 'Sending…' : index === steps.length - 1 ? 'Finish' : 'Next';
       position();
       try { await api.show(step, () => dialog.open && token === generation); }
       catch (error) {
