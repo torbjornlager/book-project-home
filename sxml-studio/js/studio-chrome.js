@@ -17,6 +17,8 @@
     extras: 'M6.5 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0 M13.5 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0 M20.5 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0',
     palette: 'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 1-2h2a4 4 0 0 0 4-4c0-4-4-8-9-8z M7 10h.01 M10 7h.01 M15 7h.01 M18 10h.01',
     file: 'M14 3H5v18h14V8z M14 3v5h5 M8 12h8 M8 16h5',
+    'file-new': 'M14 3H5v18h14V8z M14 3v5h5 M8 14h8 M12 10v8',
+    save: 'M4 3h13l4 4v14H3V3z M7 3v6h10V3 M7 21v-8h10v8 M14 5v2',
     folder: 'M3 7V5h7l2 3h9v12H3z',
     download: 'M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4',
     image: 'M3 3h18v18H3z M3 16l5-5 5 5 3-3 5 5 M16 7h.01',
@@ -82,7 +84,7 @@
       }
       b.classList.add('ui-button');
       if (!b.title) b.title = b.getAttribute('aria-label') || label;
-      if (b.closest('.chart-toolbar') || b.classList.contains('compact-action')) {
+      if (b.closest('.chart-toolbar, .source-toolbar') || b.classList.contains('compact-action')) {
         if (!b.hasAttribute('data-original-aria')) b.dataset.originalAria = b.getAttribute('aria-label') || '';
         b.setAttribute('aria-label', b.dataset.originalAria || label);
         b.classList.add('icon-only');
@@ -119,6 +121,9 @@
     title.append(icon('folder'),document.createTextNode('Files')); heading.append(title); workspace.prepend(heading);
     for(const [id,label] of [['new','New chart'],['open','Open'],['save','Save XML'],['export','Save SVG']]) {
       const b=document.getElementById(id); b.title=b.title || b.textContent; b.textContent=label;
+    }
+    for (const action of ['new', 'open', 'save']) {
+      document.getElementById('source-' + action).onclick = () => document.getElementById(action).click();
     }
     workspace.addEventListener('click',e=>{if(e.target.closest('#files .file-row > button:first-child')){document.body.dataset.drawer='';document.getElementById('toggle-workspace')?.setAttribute('aria-pressed','false');}});
     const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='drawer-dismiss';dismiss.setAttribute('aria-label','Close side panel');

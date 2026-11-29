@@ -204,6 +204,10 @@ Guard uses a separate addition button and a two-line text area that grows with
 its content. Transition lists show the trigger followed by “· to target”; the
 source-to-target arrow is reserved for the transition heading.
 
+The source editor has a document toolbar for New document, Open document and
+Save XML, using the same grouped icon controls as the diagram toolbar. These
+use the existing file actions, which are also available in Files.
+
 The Inspector groups data, actions and advanced tools into
 expandable sections. The right panel contains Inspector, Runner and Settings.
 Inspector and Runner share sentence-case section headings and compact form

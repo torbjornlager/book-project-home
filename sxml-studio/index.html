@@ -17,11 +17,11 @@
 <script defer src="js/sxml-diagram.js?v=20261129-eventless-labels"></script>
 <script defer src="js/studio-model.js?v=20261126-inspector-cog"></script>
 <script defer src="js/studio-workspace.js?v=20261128-files-only"></script>
-<script defer src="js/studio-chrome.js?v=20261129-compact-additions"></script>
+<script defer src="js/studio-chrome.js?v=20261129-document-toolbar"></script>
 <script defer src="js/app.js?v=20261129-eventless-labels"></script>
 <script defer src="js/studio-tools.js?v=20261128-files-only"></script>
 <link rel="stylesheet" href="studio-tools.css?v=20261128-files-only">
-<link rel="stylesheet" href="studio-chrome.css?v=20261129-guard-field">
+<link rel="stylesheet" href="studio-chrome.css?v=20261129-document-toolbar">
 </head>
 <body class="light" data-view="split" data-layout="vertical">
 <script src="js/ui-preferences.js"></script>
@@ -32,7 +32,9 @@
 <section class="editor-pane" aria-label="Statechart editor">
 <div class="editor-tabs"><span class="file-icon">SXML</span><span id="filename">untitled.xml</span><span id="dirty" aria-label="Unsaved changes" title="Unsaved changes"></span><div class="view-switch" role="group" aria-label="View"><button data-view="source">Source</button><button data-view="split" aria-haspopup="menu" aria-controls="split-menu" title="Split view: choose stacked or side by side">Split</button><button data-view="diagram">Diagram</button></div></div>
 <div class="editor-content">
-<div class="source-pane"><div class="code-wrap"><textarea id="source" aria-label="SXML source"></textarea></div><div id="problems" class="problems" role="region" aria-label="XML problems" hidden></div></div>
+<div class="source-pane">
+<div class="source-toolbar" role="toolbar" aria-label="Document tools"><div class="toolbar-group" role="group" aria-label="Document actions"><button id="source-new" type="button" data-icon="file-new" aria-label="New document" title="New document">New document</button><button id="source-open" type="button" data-icon="folder" aria-label="Open document" title="Open document">Open document</button><button id="source-save" type="button" data-icon="save" aria-label="Save XML" title="Save XML">Save XML</button></div></div>
+<div class="code-wrap"><textarea id="source" aria-label="SXML source"></textarea></div><div id="problems" class="problems" role="region" aria-label="XML problems" hidden></div></div>
 <div class="hdivider" id="source-divider" role="separator" aria-label="Resize source editor" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36" tabindex="0"></div>
 <div class="chart-pane">
 <div class="chart-toolbar" role="toolbar" aria-label="Diagram tools"><div class="toolbar-group" id="toolbar-group-edit" role="group" aria-label="Undo and redo edits"><button id="undo" class="icon-button" aria-label="Undo" title="Undo edit (Ctrl or Command + Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a6 6 0 0 1 0 12h-3 M3 9l6-6 M3 9l6 6"/></svg></button><button id="redo" class="icon-button" aria-label="Redo" title="Redo edit (Ctrl or Command + Shift + Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 9H10a6 6 0 0 0 0 12h3 M21 9l-6-6 M21 9l-6 6"/></svg></button></div><div class="toolbar-group" id="toolbar-group-layout" role="group" aria-label="Layout"><button id="direction" data-icon="flow-down" aria-label="Arrange the diagram vertically" title="Arrange the diagram vertically">Direction</button><button id="spacing-h-toggle" data-icon="hspace" popovertarget="spacing-h-popover" aria-label="Horizontal spacing" title="Horizontal spacing">Horizontal spacing</button><button id="spacing-v-toggle" data-icon="vspace" popovertarget="spacing-v-popover" aria-label="Vertical spacing" title="Vertical spacing">Vertical spacing</button><button id="layout-toggle" class="icon-button" popovertarget="layout-popover" data-icon="extras" aria-label="Advanced layout" title="Advanced layout">Advanced layout</button></div><div class="toolbar-group" id="toolbar-group-view" role="group" aria-label="Zoom and focus"><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><span id="zoom">100%</span><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button id="fit" title="Fit the chart to the pane">Fit</button></div></div>
