@@ -1,0 +1,53 @@
+const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
+const code = fs.readFileSync(path.join(__dirname,'../js/studio-tour.js'),'utf8');
+const elements = new Map(), listeners = {}, shown = [], restored = [];
+const document = {activeElement:null, getElementById:id => element(id), querySelector:() => null,
+  querySelectorAll:() => [], addEventListener(){}};
+function element(id) {
+  if (!elements.has(id)) elements.set(id,{id,style:{},disabled:false,open:false,
+    classList:{toggle(){}},getBoundingClientRect:()=>({width:340,height:280}),
+    addEventListener(type,fn){this[type]=fn;},showModal(){this.open=true;},close(){this.open=false;},
+    focus(){document.activeElement=this;},click(){if(!this.disabled)this.onclick();}});
+  return elements.get(id);
+}
+const context = {document,innerWidth:1280,innerHeight:800,requestAnimationFrame:fn=>{fn();return 1;},cancelAnimationFrame(){},
+  ResizeObserver:class{observe(){}},addEventListener(type,fn){listeners[type]=fn;}};
+context.window = context;
+vm.runInNewContext(code,context);
+const {placeCard,attach,steps} = context.SXMLTour;
+function rect(left,top,width,height){return {left,top,right:left+width,bottom:top+height};}
+for(const viewport of [{width:1280,height:800},{width:768,height:1024},{width:375,height:667},{width:667,height:375}]) {
+  const card={width:Math.min(360,viewport.width-24),height:Math.min(300,viewport.height-24)};
+  for(const target of [null,rect(0,0,viewport.width,viewport.height),rect(0,0,40,40),rect(viewport.width-40,viewport.height-40,40,40),rect(100,150,100,100)]) {
+    const p=placeCard(target,card,viewport);
+    assert(p.left>=12 && p.top>=12);
+    assert(p.left+card.width<=viewport.width-12 && p.top+card.height<=viewport.height-12,'Tour buttons must remain within the viewport.');
+  }
+}
+const target=rect(10,100,400,500), point=placeCard(target,{width:340,height:280},{width:1280,height:800});
+assert(point.left>=target.right,'Put the card beside the highlighted area when there is room.');
+const original={view:'split',side:'run',drawer:'',viewport:{tx:123,ty:456,k:1.2}};
+attach({capture:()=>original,show:async step=>shown.push(step.title),restore:saved=>restored.push(saved)});
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+(async()=>{
+  element('start-tour').click();await flush();
+  assert(element('studio-tour').open);
+  assert.equal(element('tour-title').textContent,steps[0].title);
+  assert(element('tour-back').disabled);
+  element('tour-next').click();await flush();
+  element('tour-back').click();await flush();
+  assert.equal(element('tour-title').textContent,steps[0].title);
+  element('tour-skip').click();assert(!element('studio-tour').open);
+  assert.equal(restored[0],original,'Skip restores the captured workspace.');
+  element('start-tour').click();await flush();
+  for(let i=0;i<steps.length-1;i++){element('tour-next').click();await flush();}
+  assert.equal(element('tour-next').textContent,'Finish');
+  element('tour-next').click();assert.equal(restored[1],original);
+  element('start-tour').click();await flush();
+  let prevented=false;element('studio-tour').cancel({preventDefault(){prevented=true;}});
+  assert(prevented);assert.equal(restored[2],original,'Escape uses the same restoration path.');
+  element('start-tour').click();element('tour-skip').click();await flush();
+  assert(!element('studio-tour').open,'Skipping while a step is preparing must not reopen the tour.');
+  assert.equal(restored.length,4);
+  console.log('Checked tour placement on desktop/tablet/phone, navigation, restart, finish, skip, Escape and skipping during an asynchronous step.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

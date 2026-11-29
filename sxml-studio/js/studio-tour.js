@@ -1,0 +1,96 @@
+/* Optional, read-only introduction to the Studio. No dependencies. */
+(function (global) {
+  'use strict';
+  const steps = [
+    {title:'Welcome to SXML Studio', text:'Create, edit and run a statechart in one workspace. This short tour shows you where everything lives. Your chart stays as it is, and your workspace is restored when you finish or skip.'},
+    {title:'Open, create and save', target:'.source-toolbar [aria-label="Document actions"]', view:'source', text:'New starts a blank chart. Open offers your own documents and 17 hosted examples. Save document saves a copy through your device; unsaved work is recovered automatically after a reload.'},
+    {title:'Edit the SXML source', target:'.CodeMirror', view:'source', text:'Edit the XML here and the diagram updates automatically. XML problems appear below the editor. The magnifying glass opens Find and replace; the formatting button tidies XML indentation.'},
+    {title:'Choose your view', target:'.view-switch', view:'source', text:'Source gives the editor more room. Diagram gives the drawing more room. Split shows both; its menu lets you arrange them side by side or one above the other.'},
+    {title:'Work directly in the diagram', target:'#chart', view:'diagram', text:'Select a state to see its editing toolbar. Add a child, create a transition to a new state, or connect to an existing state. Double-click a state name or transition label to edit it.'},
+    {title:'Let the layout do the work', target:'#toolbar-group-layout', view:'diagram', text:'Change direction or adjust horizontal and vertical spacing here. Advanced layout has whole-diagram settings and region arrangements for a selected parallel state. These affect the drawing; transition priority stays unchanged.'},
+    {title:'Move around the chart', target:'#toolbar-group-view', view:'diagram', text:'Drag the background to move the chart, or hold Space and drag anywhere. Use minus and plus to zoom. Fit brings the whole chart back into view. Save SVG, at the left of the toolbar, saves the drawing.'},
+    {title:'Inspect and edit a selection', target:'#inspector', view:'diagram', side:'inspector', text:'Inspector shows the selected state or transition. Edit its properties, actions and transitions here. The statechart owns the Datamodel; clicking its note in the diagram opens that section. On a tablet, the panels button opens this side panel.'},
+    {title:'Run and stop', target:'.chart-toolbar [aria-label="Run controls"]', view:'diagram', text:'Run starts the current chart and highlights its active states. Stop ends the run. Chart-editing controls pause during execution. The tour leaves your running chart alone.'},
+    {title:'Send events in Runner', target:'#debug-tools', view:'diagram', side:'run', text:'The example events in your XML comment appear as buttons here. Send any event accepts a Prolog term. Press Return or the ! button to send it; the field clears and stays ready for the next event.'},
+    {title:'Follow trace and output', target:'.trace-output', view:'diagram', side:'run', text:'Watch the chart’s reactions and printed output here. The Trace and Output checkboxes at the bottom filter what you see, and remember your choice. Clear empties the display.'},
+    {title:'Make the workspace yours', target:'#settings', view:'diagram', side:'settings', text:'Settings adjusts colour mode, interface typography and diagram appearance. Your preferences are remembered in this browser. You can start this tour again at any time with the Tour button at the top.'}
+  ];
+
+  // Choose a position beside the highlight when possible; on small screens,
+  // use the corner with the least overlap. Always keep the controls on screen.
+  function placeCard(target, card, viewport) {
+    const margin = 12, gap = 14, maxX = Math.max(margin, viewport.width - card.width - margin), maxY = Math.max(margin, viewport.height - card.height - margin);
+    const clamp = (v, max) => Math.max(margin, Math.min(v, max));
+    if (!target) return {left:clamp((viewport.width - card.width) / 2, maxX), top:clamp((viewport.height - card.height) / 2, maxY)};
+    const candidates = [
+      {left:target.right + gap, top:target.top}, {left:target.left - card.width - gap, top:target.top},
+      {left:target.left, top:target.bottom + gap}, {left:target.left, top:target.top - card.height - gap},
+      {left:margin, top:maxY}, {left:maxX, top:maxY}, {left:margin, top:margin}, {left:maxX, top:margin}
+    ].map(p => ({left:clamp(p.left, maxX), top:clamp(p.top, maxY)}));
+    const overlap = p => Math.max(0, Math.min(p.left + card.width, target.right) - Math.max(p.left, target.left)) *
+      Math.max(0, Math.min(p.top + card.height, target.bottom) - Math.max(p.top, target.top));
+    return candidates.reduce((best, p) => overlap(p) < overlap(best) ? p : best);
+  }
+
+  function attach(api) {
+    const byId = id => document.getElementById(id);
+    const dialog = byId('studio-tour'), card = byId('tour-card'), ring = byId('tour-highlight');
+    const next = byId('tour-next'), back = byId('tour-back'), start = byId('start-tour');
+    byId('tour-progress').max = steps.length;
+    let index = 0, saved = null, generation = 0, frame = 0;
+    function position() {
+      if (!dialog.open) return;
+      const target = steps[index].target && document.querySelector(steps[index].target);
+      const rect = target?.getBoundingClientRect();
+      const visible = rect && rect.width > 0 && rect.height > 0;
+      const highlight = visible ? {left:Math.max(4, rect.left - 5), top:Math.max(4, rect.top - 5),
+        right:Math.min(innerWidth - 4, rect.right + 5), bottom:Math.min(innerHeight - 4, rect.bottom + 5)} : null;
+      ring.hidden = !highlight;
+      dialog.classList.toggle('tour-overview', !highlight);
+      if (highlight) Object.assign(ring.style, {left:highlight.left+'px', top:highlight.top+'px', width:(highlight.right-highlight.left)+'px', height:(highlight.bottom-highlight.top)+'px'});
+      const size = card.getBoundingClientRect(), point = placeCard(highlight, size, {width:innerWidth, height:innerHeight});
+      Object.assign(card.style, {left:point.left+'px', top:point.top+'px'});
+    }
+    function schedulePosition() { cancelAnimationFrame(frame); frame = requestAnimationFrame(position); }
+    async function showStep() {
+      const token = ++generation, step = steps[index];
+      byId('tour-title').textContent = step.title;
+      byId('tour-description').textContent = step.text;
+      byId('tour-count').textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
+      byId('tour-progress').value = index + 1;
+      back.disabled = index === 0;
+      next.textContent = index === steps.length - 1 ? 'Finish' : 'Next';
+      await api.show(step);
+      if (!dialog.open || token !== generation) return;
+      position();
+      next.focus();
+    }
+    function finish() {
+      if (!saved) return;
+      ++generation; cancelAnimationFrame(frame);
+      dialog.close();
+      const original = saved; saved = null;
+      api.restore(original);
+      start.focus();
+    }
+    start.onclick = () => {
+      if (dialog.open) return;
+      saved = api.capture();
+      for (const popover of document.querySelectorAll(':popover-open')) popover.hidePopover();
+      index = 0; dialog.showModal(); showStep();
+    };
+    next.onclick = () => { if (index === steps.length - 1) finish(); else { index++; showStep(); } };
+    back.onclick = () => { if (index > 0) { index--; showStep(); } };
+    byId('tour-skip').onclick = finish;
+    dialog.addEventListener('cancel', event => { event.preventDefault(); finish(); });
+    dialog.addEventListener('keydown', event => {
+      event.stopPropagation();
+      if (event.key === 'ArrowRight') { event.preventDefault(); next.click(); }
+      if (event.key === 'ArrowLeft' && index > 0) { event.preventDefault(); back.click(); }
+    });
+    window.addEventListener('resize', () => { if (dialog.open) showStep(); });
+    document.addEventListener('scroll', schedulePosition, true);
+    new ResizeObserver(schedulePosition).observe(card);
+  }
+  global.SXMLTour = {steps, placeCard, attach};
+})(window);

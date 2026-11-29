@@ -196,6 +196,12 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 
 ## Navigation and debugging
 
+**Tour** at the top starts an optional guided walkthrough of documents, editing,
+layout, Inspector, Runner and settings. Use Next/Back or the left/right arrow keys.
+Skip tour or Escape leaves at any point. The tour previews panels without editing
+the chart or starting execution, then restores the original view, panel, scroll
+positions and diagram viewport. It never starts automatically and can be repeated.
+
 The workspace defaults to side-by-side **Split** view, with 38% for source.
 The selected view, split arrangement and sizes, panel width and selected tab
 are remembered in this browser.

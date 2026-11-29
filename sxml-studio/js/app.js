@@ -1568,8 +1568,8 @@ function play(item) {
 
 /* ---------- side panel, files, chrome ---------- */
 
-function showSide(name) {
-  SXMLWorkspace.save({side: name});
+function showSide(name, remember = true) {
+  if (remember) SXMLWorkspace.save({side: name});
   for (const v of ['inspector', 'run', 'settings']) {
     $(v).hidden = v !== name;
     $('tab-' + v).setAttribute('aria-selected', String(v === name));
@@ -1889,12 +1889,12 @@ $('split-menu').onkeydown = e => {
   items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
 };
 
-function setView(view) {
-  SXMLWorkspace.save({view});
+function setView(view, remember = true) {
+  if (remember) SXMLWorkspace.save({view});
   document.body.dataset.view = view;
   for (const b of document.querySelectorAll('.view-switch button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
   editor.refresh();
-  requestAnimationFrame(() => diagram.fit());
+  if (remember) requestAnimationFrame(() => diagram.fit());
 }
 for (const b of document.querySelectorAll('.view-switch button')) b.onclick = () => b.dataset.view === 'split' ? openSplitMenu(b) : setView(b.dataset.view);
 
@@ -1975,3 +1975,33 @@ if (!recoveredDocuments || (wanted && !recoveredEdits)) {
   programs.splice(0, programs.length, wanted || {name:'untitled.xml', source:SXML.blank()});
 }
 selectFile(programs.length - 1);
+
+
+/* The tour previews panels without persisting its temporary arrangement. */
+document.addEventListener('DOMContentLoaded', () => SXMLTour.attach({
+  capture() {
+    const original = {view:document.body.dataset.view,
+      side:document.querySelector('.side-tabs [aria-selected="true"]').id.replace('tab-', ''),
+      drawer:document.body.dataset.drawer || '',
+      viewport:{tx:diagram.tx, ty:diagram.ty, k:diagram.k, userMoved:diagram.userMoved},
+      scrolls:[...document.querySelectorAll('.side-view,.CodeMirror-scroll,#log')].map(el => ({el, top:el.scrollTop, left:el.scrollLeft}))};
+    diagram.userMoved = true;
+    return original;
+  },
+  async show(step) {
+    if (step.view) setView(step.view, false);
+    if (step.side) showSide(step.side, false);
+    document.body.dataset.drawer = step.side && matchMedia('(max-width:860px)').matches ? 'inspector' : '';
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (step.view === 'diagram') { diagram.fit(); diagram.userMoved = true; }
+  },
+  restore(original) {
+    setView(original.view, false);
+    showSide(original.side, false);
+    document.body.dataset.drawer = original.drawer;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      Object.assign(diagram, original.viewport); diagram._apply();
+      for (const {el, top, left} of original.scrolls) { el.scrollTop = top; el.scrollLeft = left; }
+    }));
+  }
+}), {once:true});

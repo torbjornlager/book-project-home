@@ -16,18 +16,20 @@
 <script defer src="js/sxml-model.js?v=20261129-state-action-fields"></script>
 <script defer src="js/sxml-diagram.js?v=20261129-eventless-labels"></script>
 <script defer src="js/studio-model.js?v=20261126-inspector-cog"></script>
-<script defer src="js/studio-workspace.js?v=20261129-remove-focus"></script>
-<script defer src="js/studio-chrome.js?v=20261129-remove-focus"></script>
+<script defer src="js/studio-workspace.js?v=20261129-guided-tour"></script>
+<script defer src="js/studio-chrome.js?v=20261129-guided-tour"></script>
 <script defer src="js/editor-format.js?v=20261129-format-xml"></script>
 <script defer src="js/editor-search.js?v=20261129-find-replace"></script>
-<script defer src="js/app.js?v=20261129-remove-focus"></script>
+<script defer src="js/studio-tour.js?v=20261129-guided-tour"></script>
+<script defer src="js/app.js?v=20261129-guided-tour"></script>
 <script defer src="js/studio-tools.js?v=20261128-files-only"></script>
 <link rel="stylesheet" href="studio-tools.css?v=20261128-files-only">
-<link rel="stylesheet" href="studio-chrome.css?v=20261129-remove-focus">
+<link rel="stylesheet" href="studio-chrome.css?v=20261129-guided-tour">
+<link rel="stylesheet" href="studio-tour.css?v=20261129-guided-tour">
 </head>
 <body class="light" data-view="split" data-layout="vertical">
 <script src="js/ui-preferences.js"></script>
-<header class="topbar"><div class="brand"><a class="brand-home" href="https://trinity.elfenbenstornet.se" aria-label="Trinity homepage" title="Trinity homepage"><img class="brand-mark" src="img/spider-agent.png" width="42" height="42" alt=""></a><span>Trinity <strong>SXML Studio</strong></span></div><span class="experiment">STATECHART EDITOR</span><div class="top-actions"><span class="engine"><i></i> SWI-Prolog · WASM</span></div></header>
+<header class="topbar"><div class="brand"><a class="brand-home" href="https://trinity.elfenbenstornet.se" aria-label="Trinity homepage" title="Trinity homepage"><img class="brand-mark" src="img/spider-agent.png" width="42" height="42" alt=""></a><span>Trinity <strong>SXML Studio</strong></span></div><span class="experiment">STATECHART EDITOR</span><div class="top-actions"><button id="start-tour" type="button" data-icon="help" aria-haspopup="dialog" aria-controls="studio-tour" title="Take a guided tour">Tour</button><span class="engine"><i></i> SWI-Prolog · WASM</span></div></header>
 <main class="studio">
 <section class="editor-pane" aria-label="Statechart editor">
 <div class="editor-tabs"><span class="file-icon">SXML</span><span id="filename"></span><span id="dirty" aria-label="Unsaved changes" title="Unsaved changes"></span><div class="view-switch" role="group" aria-label="View"><button data-view="source">Source</button><button data-view="split" aria-haspopup="menu" aria-controls="split-menu" title="Split view: choose stacked or side by side">Split</button><button data-view="diagram">Diagram</button></div></div>
@@ -92,6 +94,7 @@
 
 
 </div>
+<dialog id="studio-tour" aria-labelledby="tour-title" aria-describedby="tour-description"><div id="tour-highlight" aria-hidden="true" hidden></div><section id="tour-card"><div class="tour-top"><span id="tour-count"></span><button id="tour-skip" type="button">Skip tour</button></div><div aria-live="polite" aria-atomic="true"><h2 id="tour-title"></h2><p id="tour-description"></p></div><progress id="tour-progress" max="12" value="1" aria-label="Tour progress"></progress><div class="tour-actions"><button id="tour-back" type="button">Back</button><button id="tour-next" type="button">Next</button></div></section></dialog>
 <dialog id="input-dialog"><form method="dialog"><h2>Input requested by Prolog</h2><p id="input-prompt"></p><label for="input-value">Response (include a full stop when reading a Prolog term)</label><input id="input-value" autocomplete="off"><div><button value="cancel">Abort query</button><button value="send" class="primary">Send response</button></div></form></dialog>
 </body>
 </html>

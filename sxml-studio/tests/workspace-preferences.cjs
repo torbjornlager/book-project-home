@@ -34,3 +34,18 @@ console.log('Checked workspace defaults, all saved choices across reloads, parti
 assert.deepEqual(plain(load(JSON.stringify({...defaults,files:false})).preferences),defaults,'Ignore the retired explorer visibility preference.');
 
 assert.deepEqual(plain(load(JSON.stringify({...defaults,focus:true})).preferences),defaults,'Ignore the retired Focus canvas preference, including an active saved setting.');
+
+// Tour previews use these same controls without changing saved preferences.
+const nodes = new Map(), changes = [];let fits=0;
+const node=id=>{if(!nodes.has(id))nodes.set(id,{setAttribute(){},dataset:{view:id}});return nodes.get(id);};
+const preview={SXMLWorkspace:{save:value=>changes.push(value)},document:{body:{dataset:{}},querySelectorAll:()=>['source','split','diagram'].map(node)},
+  $:node,editor:{refresh(){}},requestAnimationFrame:fn=>fn(),diagram:{fit(){fits++;}}};
+vm.createContext(preview);
+vm.runInContext(app.match(/function setView\(view, remember = true\) \{[\s\S]*?\n\}/)[0],preview);
+vm.runInContext(app.match(/function showSide\(name, remember = true\) \{[\s\S]*?\n\}/)[0],preview);
+preview.setView('source',false);preview.showSide('run',false);
+assert.equal(changes.length,0);assert.equal(fits,0);
+assert.equal(preview.document.body.dataset.view,'source');assert.equal(node('run').hidden,false);
+preview.setView('diagram');preview.showSide('inspector');
+assert.equal(changes.length,2);assert.equal(fits,1);
+console.log('Checked temporary tour views/panels preserve saved preferences and normal controls still save.');
