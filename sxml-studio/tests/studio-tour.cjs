@@ -14,7 +14,7 @@ const context = {document,innerWidth:1280,innerHeight:800,requestAnimationFrame:
   ResizeObserver:class{observe(){}},addEventListener(type,fn){listeners[type]=fn;}};
 context.window = context;
 vm.runInNewContext(code,context);
-const {placeCard,chooseState,renderDescription,attach,steps} = context.SXMLTour;
+const {placeCard,chooseState,chooseParallel,renderDescription,attach,steps} = context.SXMLTour;
 function rect(left,top,width,height){return {left,top,right:left+width,bottom:top+height};}
 for(const viewport of [{width:1280,height:800},{width:768,height:1024},{width:375,height:667},{width:667,height:375}]) {
   const card={width:Math.min(360,viewport.width-24),height:Math.min(300,viewport.height-24)};
@@ -33,6 +33,10 @@ const visible=new Set(['root','compound','nested','final','leaf']);
 assert.equal(chooseState(nodes,visible).key,'leaf','Prefer a visible editable leaf so the state and toolbar fit together.');
 visible.delete('leaf');assert.equal(chooseState(nodes,visible).key,'compound');
 visible.delete('compound');assert.equal(chooseState(nodes,visible),null,'Ignore hidden, nested and final states that lack the described controls.');
+const parallelNodes=[{key:'nested',kind:'parallel',scope:'child'},{key:'hidden',kind:'parallel'},{key:'visible',kind:'parallel'}];
+assert.equal(chooseParallel(parallelNodes,new Set(['visible'])).key,'visible');
+assert.equal(chooseParallel(parallelNodes,new Set()).key,'hidden');
+assert.equal(chooseParallel(nodes,visible),null);
 const description=element('description-test');
 const icon={classList:{add(){}},setAttribute(name,value){this[name]=value;}};
 renderDescription(description,'Use {save} Save <xml> & keep your text.',name=>{assert.equal(name,'save');return icon;});
@@ -64,5 +68,13 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(pending.at(-1)(),false,'An abandoned step must not change the selection after restoration.');
   assert(!element('studio-tour').open,'Skipping while a step is preparing must not reopen the tour.');
   assert.equal(restored.length,4);
+  attach({hasParallel:()=>false,capture:()=>original,show:async()=>{},restore(){}});
+  element('start-tour').click();await flush();
+  assert.equal(element('tour-progress').max,steps.length-1,'Skip the region step when there is no parallel state.');
+  for(let i=0;i<5;i++){element('tour-next').click();await flush();}
+  assert.equal(element('tour-title').textContent,'Let the layout do the work');
+  element('tour-next').click();await flush();
+  assert.equal(element('tour-title').textContent,'Move around the chart');
+  element('tour-skip').click();
   console.log('Checked tour placement on desktop/tablet/phone, navigation, restart, finish, skip, Escape and skipping during an asynchronous step.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

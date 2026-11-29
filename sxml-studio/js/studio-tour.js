@@ -7,7 +7,8 @@
     {title:'Edit the SXML source', target:'.CodeMirror', view:'source', text:'Edit the XML here and the diagram updates automatically. XML problems appear below the editor. {source-search} Find and replace searches your source; {source-format} Format XML tidies indentation.'},
     {title:'Choose your view', target:'.view-switch', view:'source', text:'{code} Source gives the editor more room. {diagram} Diagram gives the drawing more room. {split} Split shows both; its menu lets you arrange them side by side or one above the other.'},
     {title:'Work directly in the diagram', target:'.state-bar:not([hidden]), #chart .state.selected', fallback:'#chart', view:'diagram', selectState:true, text:'From left to right, the selected state’s toolbar lets you {plus} add a child state, {transition} create a transition to a new state, {connect} connect to an existing state, or {trash} delete the state. Double-click a state name or transition label to edit it.'},
-    {title:'Let the layout do the work', target:'#layout-popover', view:'diagram', layoutPreview:true, text:'{direction} Direction and {spacing-h-toggle} {spacing-v-toggle} spacing tune the overall layout. The {layout-toggle} Advanced layout panel shown here has whole-diagram settings and region arrangements for a selected parallel state. These affect the drawing; transition priority stays unchanged.'},
+    {title:'Let the layout do the work', target:'#layout-popover', view:'diagram', layoutPreview:true, text:'{direction} Direction and {spacing-h-toggle} {spacing-v-toggle} spacing tune the overall layout. The {layout-toggle} Advanced layout panel shown here has settings for the whole diagram. These affect the drawing; transition priority stays unchanged.'},
+    {title:'Arrange a parallel state', target:'#layout-popover', view:'diagram', layoutPreview:true, selectParallel:true, text:'A parallel state is selected so its Region arrangement control is visible. Choose Stacked, Side by side, or Follow chart to arrange its regions. This setting is saved with the diagram and affects the drawing only.'},
     {title:'Move around the chart', target:'#toolbar-group-view', view:'diagram', text:'Drag the background to move the chart, or hold Space and drag anywhere. Use {zoom-out} minus and {zoom-in} plus to zoom. {fit} Fit brings the whole chart back into view. {export} Save SVG saves the drawing.'},
     {title:'Inspect and edit a selection', target:'#inspector', view:'diagram', side:'inspector', text:'Inspector shows the selected state or transition. Edit its properties, actions and transitions here. The statechart owns the Datamodel; clicking its note in the diagram opens that section. On a tablet, the panels button opens this side panel.'},
     {title:'Run and stop', target:'.chart-toolbar [aria-label="Run controls"]', view:'diagram', text:'{play} Run starts the current chart and highlights its active states. {stop} Stop ends the run. Chart-editing controls pause during execution. The tour leaves your running chart alone.'},
@@ -37,6 +38,11 @@
     return available.find(n => n.kind === 'state' && !n.children.length) || available[0] || null;
   }
 
+  function chooseParallel(nodes, visible) {
+    const available = nodes.filter(n => !n.scope && n.kind === 'parallel');
+    return available.find(n => visible.has(n.key)) || available[0] || null;
+  }
+
   // Text stays text; only the app's own SVG icons are inserted.
   function renderDescription(element, text, iconFactory) {
     element.replaceChildren(...text.split(/(\{[\w-]+\})/).map(part => {
@@ -53,11 +59,11 @@
     const byId = id => document.getElementById(id);
     const dialog = byId('studio-tour'), card = byId('tour-card'), ring = byId('tour-highlight');
     const next = byId('tour-next'), back = byId('tour-back'), start = byId('start-tour');
-    byId('tour-progress').max = steps.length;
+    let activeSteps = steps;
     let index = 0, saved = null, generation = 0, frame = 0;
     function position() {
       if (!dialog.open) return;
-      const step = steps[index];
+      const step = activeSteps[index];
       let targets = step.target ? [...document.querySelectorAll(step.target)] : [];
       if (!targets.length && step.fallback) targets = [...document.querySelectorAll(step.fallback)];
       const rectangles = targets.map(target => target.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
@@ -74,13 +80,13 @@
     }
     function schedulePosition() { cancelAnimationFrame(frame); frame = requestAnimationFrame(position); }
     async function showStep() {
-      const token = ++generation, step = steps[index];
+      const token = ++generation, step = activeSteps[index];
       byId('tour-title').textContent = step.title;
       renderDescription(byId('tour-description'), step.text, name => document.getElementById(name)?.querySelector('svg')?.cloneNode(true) || global.SXMLChrome?.icon(name));
-      byId('tour-count').textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
+      byId('tour-count').textContent = 'Step ' + (index + 1) + ' of ' + activeSteps.length;
       byId('tour-progress').value = index + 1;
       back.disabled = index === 0;
-      next.textContent = index === steps.length - 1 ? 'Finish' : 'Next';
+      next.textContent = index === activeSteps.length - 1 ? 'Finish' : 'Next';
       await api.show(step, () => dialog.open && token === generation);
       if (!dialog.open || token !== generation) return;
       position();
@@ -96,11 +102,13 @@
     }
     start.onclick = () => {
       if (dialog.open) return;
+      activeSteps = steps.filter(step => !step.selectParallel || (api.hasParallel?.() ?? true));
+      byId('tour-progress').max = activeSteps.length;
       saved = api.capture();
       for (const popover of document.querySelectorAll(':popover-open')) popover.hidePopover();
       index = 0; dialog.showModal(); showStep();
     };
-    next.onclick = () => { if (index === steps.length - 1) finish(); else { index++; showStep(); } };
+    next.onclick = () => { if (index === activeSteps.length - 1) finish(); else { index++; showStep(); } };
     back.onclick = () => { if (index > 0) { index--; showStep(); } };
     byId('tour-skip').onclick = finish;
     dialog.addEventListener('cancel', event => { event.preventDefault(); finish(); });
@@ -113,5 +121,5 @@
     document.addEventListener('scroll', schedulePosition, true);
     new ResizeObserver(schedulePosition).observe(card);
   }
-  global.SXMLTour = {steps, placeCard, chooseState, renderDescription, attach};
+  global.SXMLTour = {steps, placeCard, chooseState, chooseParallel, renderDescription, attach};
 })(window);

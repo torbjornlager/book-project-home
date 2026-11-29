@@ -1982,25 +1982,28 @@ document.addEventListener('DOMContentLoaded', () => {
   let layoutPreview = null;
   function closeLayoutPreview() {
     if (!layoutPreview) return;
-    const {panel, parent, next, style, inert} = layoutPreview;
+    const {panel, parent, next, style, inert, scroll} = layoutPreview;
     parent.insertBefore(panel, next);
     panel.setAttribute('popover', 'auto');
     panel.classList.remove('tour-layout-preview'); panel.inert = inert;
     if (style == null) panel.removeAttribute('style'); else panel.setAttribute('style', style);
+    panel.scrollTop = scroll;
     layoutPreview = null;
   }
-  function openLayoutPreview() {
+  function openLayoutPreview(regions = false) {
     const panel = $('layout-popover');
-    layoutPreview = {panel, parent:panel.parentNode, next:panel.nextSibling, style:panel.getAttribute('style'), inert:panel.inert};
+    layoutPreview = {panel, parent:panel.parentNode, next:panel.nextSibling, style:panel.getAttribute('style'), inert:panel.inert, scroll:panel.scrollTop};
     panel.removeAttribute('popover'); panel.inert = true;
     panel.classList.add('tour-layout-preview');
     $('studio-tour').insertBefore(panel, $('tour-card'));
     syncSpacingControls(); syncRegionArrangement(); syncAppearanceControls(); showLayoutStatus();
+    panel.scrollTop = regions ? panel.scrollHeight : 0;
     const rect = panel.getBoundingClientRect(), button = $('layout-toggle').getBoundingClientRect();
     const left = innerWidth <= 860 ? 12 : Math.min(button.left, innerWidth - rect.width - 12);
     Object.assign(panel.style, {left:Math.max(12, left)+'px', top:(innerWidth <= 600 ? 12 : Math.max(12, Math.min(button.bottom + 6, innerHeight - rect.height - 12)))+'px'});
   }
   SXMLTour.attach({
+    hasParallel() { return !!SXMLTour.chooseParallel(model?.nodes || [], diagram.nodeEls || new Map()); },
     capture() {
       const original = {view:document.body.dataset.view,
         side:document.querySelector('.side-tabs [aria-selected="true"]').id.replace('tab-', ''),
@@ -2022,7 +2025,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const state = SXMLTour.chooseState(model?.nodes || [], diagram.nodeEls || new Map());
         if (state) select(state.key, {scroll:false, preserveCollapsed:true});
       }
-      if (step.layoutPreview) openLayoutPreview();
+      if (step.selectParallel) {
+        const state = SXMLTour.chooseParallel(model?.nodes || [], diagram.nodeEls || new Map());
+        if (state) select(state.key, {scroll:false, preserveCollapsed:true});
+      }
+      if (step.layoutPreview) openLayoutPreview(step.selectParallel);
     },
     restore(original) {
       closeLayoutPreview();
