@@ -22,7 +22,11 @@ Web Workers need HTTP, so serve this folder with any static server:
 Use **Open → Open document…** for a local file or a cloud-drive location available through
 your device’s file picker. **Open → Open example** lists the 17 examples hosted in this
 repository. Each example opens as a fresh working copy; saving never modifies
-the hosted original. **New document** starts a blank chart.
+the hosted original. **New document** starts a blank chart. Click or tap the
+filename above the editor to rename the working document. Enter confirms and
+Escape cancels. Names without an extension get `.xml`; the name is remembered
+in recovery and used by Save document and Save SVG. Renaming in the app does
+not rename an existing file on your device.
 
 **Save document** saves the XML source, and **Save SVG** saves the diagram. Both
 open a Save As dialog in supported browsers, where you can choose a filename and

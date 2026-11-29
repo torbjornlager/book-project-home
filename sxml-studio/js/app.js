@@ -1589,6 +1589,36 @@ function updateFileSelection() {
   $('filename').textContent = p.name.replace(/^↳ /, '') + (p.parent ? ' · in ' + p.parent.name.replace(/^↳ /, '') : '');
   $('parent-document').hidden = !p.parent;
 }
+/* Renaming changes the download name, without changing source or the run. */
+function documentName(value) {
+  const name = value.trim();
+  if (!name || name === '.' || name === '..' || /[/\\:*?"<>|\x00-\x1f]/.test(name)) return null;
+  return /\.[^.]+$/.test(name) ? name : name + '.xml';
+}
+let renamingDocument = null;
+$('filename').onclick = () => {
+  renamingDocument = programs[current];
+  const input = $('document-name');
+  input.value = renamingDocument.name.replace(/^↳ /, '');
+  input.setCustomValidity('');
+  $('rename-document').showModal();
+  input.focus();
+  input.setSelectionRange(0, input.value.lastIndexOf('.') > 0 ? input.value.lastIndexOf('.') : input.value.length);
+};
+$('document-name').oninput = () => $('document-name').setCustomValidity('');
+$('rename-document-form').onsubmit = event => {
+  event.preventDefault();
+  const input = $('document-name'), name = documentName(input.value);
+  if (!name) { input.setCustomValidity('Enter a filename without / \\ : * ? " < > or |.'); input.reportValidity(); return; }
+  const p = renamingDocument;
+  p.name = (p.parent ? '↳ ' : '') + name;
+  updateChrome();
+  saveRecovery();
+  $('rename-document').close();
+  status('Document named ' + name);
+};
+$('rename-document-cancel').onclick = () => $('rename-document').close();
+$('rename-document').addEventListener('close', () => { renamingDocument = null; $('filename').focus(); });
 $('parent-document').onclick = () => {
   const parent = programs[current].parent;
   if (parent) selectFile(programs.indexOf(parent));

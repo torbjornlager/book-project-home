@@ -16,25 +16,25 @@
 <script defer src="js/sxml-model.js?v=20261129-state-action-fields"></script>
 <script defer src="js/sxml-diagram.js?v=20261129-eventless-labels"></script>
 <script defer src="js/studio-model.js?v=20261126-inspector-cog"></script>
-<script defer src="js/studio-workspace.js?v=20261129-welcome-settings"></script>
-<script defer src="js/studio-chrome.js?v=20261129-welcome-settings"></script>
+<script defer src="js/studio-workspace.js?v=20261130-document-name"></script>
+<script defer src="js/studio-chrome.js?v=20261130-document-name"></script>
 <script defer src="js/editor-format.js?v=20261129-format-xml"></script>
 <script defer src="js/editor-search.js?v=20261129-find-replace"></script>
-<script defer src="js/studio-tour.js?v=20261129-welcome-settings"></script>
-<script defer src="js/studio-welcome.js?v=20261129-welcome-settings"></script>
-<script defer src="js/app.js?v=20261129-welcome-settings"></script>
+<script defer src="js/studio-tour.js?v=20261130-document-name"></script>
+<script defer src="js/studio-welcome.js?v=20261130-document-name"></script>
+<script defer src="js/app.js?v=20261130-document-name"></script>
 <script defer src="js/studio-tools.js?v=20261128-files-only"></script>
 <link rel="stylesheet" href="studio-tools.css?v=20261128-files-only">
-<link rel="stylesheet" href="studio-chrome.css?v=20261129-welcome-settings">
-<link rel="stylesheet" href="studio-tour.css?v=20261129-welcome-settings">
-<link rel="stylesheet" href="studio-welcome.css?v=20261129-welcome-settings">
+<link rel="stylesheet" href="studio-chrome.css?v=20261130-document-name">
+<link rel="stylesheet" href="studio-tour.css?v=20261130-document-name">
+<link rel="stylesheet" href="studio-welcome.css?v=20261130-document-name">
 </head>
 <body class="light" data-view="split" data-layout="vertical">
 <script src="js/ui-preferences.js"></script>
 <header class="topbar"><div class="brand"><a class="brand-home" href="https://trinity.elfenbenstornet.se" aria-label="Trinity homepage" title="Trinity homepage"><img class="brand-mark" src="img/spider-agent.png" width="42" height="42" alt=""></a><span>Trinity <strong>SXML Studio</strong></span></div><span class="experiment">STATECHART EDITOR</span><div class="top-actions"><button id="start-tour" type="button" data-icon="help" aria-haspopup="dialog" aria-controls="studio-tour" title="Take a guided tour">Tour</button><span class="engine"><i></i> SWI-Prolog · WASM</span></div></header>
 <main class="studio">
 <section class="editor-pane" aria-label="Statechart editor">
-<div class="editor-tabs"><span class="file-icon">SXML</span><span id="filename"></span><span id="dirty" aria-label="Unsaved changes" title="Unsaved changes"></span><div class="view-switch" role="group" aria-label="View"><button data-view="source">Source</button><button data-view="split" aria-haspopup="menu" aria-controls="split-menu" title="Split view: choose stacked or side by side">Split</button><button data-view="diagram">Diagram</button></div></div>
+<div class="editor-tabs"><span class="file-icon">SXML</span><button id="filename" type="button" aria-haspopup="dialog" aria-controls="rename-document" title="Rename document"></button><span id="dirty" aria-label="Unsaved changes" title="Unsaved changes"></span><div class="view-switch" role="group" aria-label="View"><button data-view="source">Source</button><button data-view="split" aria-haspopup="menu" aria-controls="split-menu" title="Split view: choose stacked or side by side">Split</button><button data-view="diagram">Diagram</button></div></div>
 <div class="editor-content">
 <div class="source-pane">
 <input id="file-input" type="file" accept=".xml,.sxml,.statechart,.txt" hidden>
@@ -102,6 +102,7 @@
 </dialog>
 <dialog id="tour-demo-shell" aria-label="Guided tour"><div id="tour-demo-loading"><p id="tour-demo-status" role="status">Loading the tour example…</p><button id="tour-demo-retry" type="button" hidden>Retry</button><button id="tour-demo-close" type="button">Close tour</button></div></dialog>
 <dialog id="studio-tour" aria-labelledby="tour-title" aria-describedby="tour-description"><div id="tour-highlight" aria-hidden="true" hidden></div><section id="tour-card"><div class="tour-top"><span id="tour-count"></span><button id="tour-skip" type="button">Skip tour</button></div><div aria-live="polite" aria-atomic="true"><h2 id="tour-title"></h2><p id="tour-description"></p></div><progress id="tour-progress" max="16" value="1" aria-label="Tour progress"></progress><div class="tour-actions"><button id="tour-back" type="button">Back</button><button id="tour-next" type="button">Next</button></div></section></dialog>
+<dialog id="rename-document" aria-labelledby="rename-document-title"><form id="rename-document-form"><h2 id="rename-document-title">Rename document</h2><label for="document-name">Filename</label><input id="document-name" type="text" required maxlength="250" autocomplete="off" autocapitalize="off" spellcheck="false"><div><button id="rename-document-cancel" type="button">Cancel</button><button type="submit" class="primary">Rename</button></div></form></dialog>
 <dialog id="input-dialog"><form method="dialog"><h2>Input requested by Prolog</h2><p id="input-prompt"></p><label for="input-value">Response (include a full stop when reading a Prolog term)</label><input id="input-value" autocomplete="off"><div><button value="cancel">Abort query</button><button value="send" class="primary">Send response</button></div></form></dialog>
 </body>
 </html>

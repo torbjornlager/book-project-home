@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
+const code=app.slice(app.indexOf('function documentName('),app.indexOf("$('parent-document').onclick"));
+const elements={},file={name:'untitled.xml',source:'<statechart/>',draft:'<unfinished',url:'examples/original.xml'};
+let recovery=0,chrome=0;
+function element(id){return elements[id] ||= {value:'',open:false,focus(){this.focused=true;},setCustomValidity(value){this.validation=value;},reportValidity(){this.reported=true;},setSelectionRange(from,to){this.selection=[from,to];},showModal(){this.open=true;},close(){this.open=false;this.onclose?.();},addEventListener(type,fn){this['on'+type]=fn;}};}
+const context={$:element,programs:[file],current:0,updateChrome(){chrome++;},saveRecovery(){recovery++;},status(){}};
+vm.createContext(context);vm.runInContext(code,context);
+for(const name of ['', '  ','.','..','a/b','a\\b','a:b','a?b','a\u0000b']) assert.equal(context.documentName(name),null);
+assert.equal(context.documentName(' My chart '),'My chart.xml');assert.equal(context.documentName('chart.sxml'),'chart.sxml');
+element('filename').onclick();assert.equal(element('document-name').value,'untitled.xml');assert.deepEqual(element('document-name').selection,[0,8]);
+element('document-name').value='renamed';element('rename-document-form').onsubmit({preventDefault(){}});
+assert.equal(file.name,'renamed.xml');assert.equal(recovery,1);assert.equal(chrome,1);
+assert.equal(file.source,'<statechart/>');assert.equal(file.draft,'<unfinished');assert.equal(file.url,'examples/original.xml');
+assert.equal(element('rename-document').open,false);assert(element('filename').focused);
+element('filename').onclick();element('document-name').value='discard.xml';element('rename-document-cancel').onclick();
+assert.equal(file.name,'renamed.xml');assert.equal(recovery,1);
+element('filename').onclick();element('document-name').value='a/b';element('rename-document-form').onsubmit({preventDefault(){}});
+assert(element('rename-document').open);assert(element('document-name').validation);assert.equal(file.name,'renamed.xml');
+element('document-name').oninput();assert.equal(element('document-name').validation,'');element('rename-document-cancel').onclick();
+file.parent={name:'parent.xml'};file.name='↳ child.xml';element('filename').onclick();
+assert.equal(element('document-name').value,'child.xml');element('document-name').value='nested.xml';element('rename-document-form').onsubmit({preventDefault(){}});
+assert.equal(file.name,'↳ nested.xml');assert.equal(file.parent.name,'parent.xml');
+console.log('Checked document renaming, extension handling, validation, cancellation, recovery, nested names and unchanged source.');
