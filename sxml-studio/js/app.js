@@ -1120,7 +1120,7 @@ function transitionInspector(box, t) {
   const n = t.source, readOnly = !!run.pid || run.starting;
   let ui = transitionInspectorState.get(t.el);
   if (!ui) {
-    ui = {event: t.on || '', after: t.after || '', guard: t.cond != null, actions: !!t.body.trim(), priority: false};
+    ui = {event: t.on || '', after: t.after || '', guard: t.cond != null, actions: !!t.body.trim()};
     transitionInspectorState.set(t.el, ui);
   }
   const path = pathOf(n.parent, true);
@@ -1166,12 +1166,9 @@ function transitionInspector(box, t) {
   action.setAttribute('aria-label', 'Transition actions'); action.placeholder = 'Prolog goals'; action.disabled = readOnly;
   const actions = h('details', {class: 'transition-section', open: ui.actions,
     ontoggle: event => { ui.actions = event.target.open; }}, h('summary', {}, 'Actions'), action);
-  box.append(actions);
-
-  if (n.kind !== 'history' && n.transitions.length > 1) {
-    const priority = h('details', {class: 'transition-section', open: ui.priority,
-      ontoggle: event => { ui.priority = event.target.open; }},
-      h('summary', {}, 'Priority ' + (t.index + 1) + ' of ' + n.transitions.length));
+  if (n.kind !== 'history' && n.transitions.length) {
+    const priority = h('section', {class: 'transition-section transition-priorities', 'aria-label': 'Transition priorities'},
+      h('h3', {class: 'transition-priority-title'}, 'Priorities · ' + (t.index + 1) + ' of ' + n.transitions.length));
     n.transitions.forEach((x, i) => {
       priority.append(h('div', {class: 'trow'},
         h('button', {class: 'tsum', 'aria-current': x === t ? 'true' : null, onclick: () => select(x.key, {reveal: false})}, (i + 1) + '.', summary(x)),
@@ -1180,6 +1177,7 @@ function transitionInspector(box, t) {
     });
     box.append(priority);
   }
+  box.append(actions);
   const explanation = 'Earlier matching handlers in a state have priority; child handlers precede ancestor handlers.';
   box.append(h('div', {class: 'transition-footer'},
     h('span', {title: explanation}, n.transitions.length > 1 && n.kind !== 'history' ? 'Transition' : 'Transition · Priority ' + (t.index + 1) + ' of ' + n.transitions.length),

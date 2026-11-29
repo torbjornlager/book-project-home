@@ -194,12 +194,12 @@ The workspace defaults to side-by-side **Split** view, with 38% for source.
 The selected view, split arrangement and sizes, panel widths and selected tabs,
 and Focus canvas are remembered in this browser.
 The canvas toolbar uses SVG icons with tooltips and accessible names; **Diagram**
-and **Source** remain available beside the filename. **Files** and **Structure** are separate tabs in the left panel.
+and **Source** remain available beside the filename. The left panel lists **Files**.
 The transition Inspector puts the target beside the source state and uses one
 trigger selector: Event, After (seconds), or Always. Guard and Actions are
 optional; existing guards and action bodies stay visible. Multiple transition
-targets remain editable as space-separated IDs. Priority ordering is available
-in an expandable section.
+targets remain editable as space-separated IDs. The full priority list stays
+visible above Actions, with arrows for changing the order.
 
 The Inspector groups data, actions and advanced tools into
 expandable sections. The right panel contains Inspector, Runner and Settings.

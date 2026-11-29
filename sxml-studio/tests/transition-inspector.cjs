@@ -20,3 +20,29 @@ assert.equal(el.attrs.to, 'a b', 'Mode changes must preserve multiple targets.')
 assert.equal(el.attrs.if, 'ready(X)', 'Mode changes must preserve guards.');
 assert.equal(el.textContent, 'writeln(done)', 'Mode changes must preserve action bodies.');
 console.log('Checked exclusive trigger modes, fractional/zero delays, and preservation of guards, actions and multiple targets.');
+
+// Priorities stay visible above Actions, with every sibling listed.
+function element(tag,attrs={},...children) {
+  return {tag,attrs,children:children.flat(),append(...items){this.children.push(...items);},setAttribute(name,value){this.attrs[name]=value;}};
+}
+const inspector={run:{pid:null,starting:false},transitionInspectorState:new WeakMap(),model:{nodes:[]},
+  h:element,pathOf:()=>({childElementCount:0}),input:()=>element('input'),selectBox:()=>element('select'),area:()=>element('textarea'),
+  summary:t=>t.key,removeSelected(){}};
+vm.runInNewContext(app.match(/function transitionInspector\(box, t\) \{[\s\S]*?\n\}/)[0],inspector);
+for(const count of [1,3]) for(const running of [false,true]) {
+  inspector.run.pid=running?'live':null;
+  const state={id:'s',kind:'state',transitions:[]};
+  for(let i=0;i<count;i++)state.transitions.push({key:'go'+i,index:i,source:state,el:{},to:['target'],on:'event',body:''});
+  const box=element('div');inspector.transitionInspector(box,state.transitions[0]);
+  const priority=box.children.find(e=>e.attrs?.class?.includes('transition-priorities'));
+  const actions=box.children.find(e=>e.tag==='details');
+  assert(priority&&priority.tag==='section','Priorities must be a permanently visible section.');
+  assert(box.children.indexOf(priority)<box.children.indexOf(actions),'Priorities precedes Actions.');
+  const rows=priority.children.filter(e=>e.attrs?.class==='trow');
+  assert.equal(rows.length,count,'Show all sibling transitions.');
+  assert.equal(rows[0].children[0].attrs['aria-current'],'true');
+  assert.equal(rows[0].children[1].attrs.disabled,true,'First transition cannot move up.');
+  assert.equal(rows.at(-1).children[2].attrs.disabled,true,'Last transition cannot move down.');
+  if(running)assert(rows.every(row=>row.children[1].attrs.disabled&&row.children[2].attrs.disabled));
+}
+console.log('Checked always-visible priority lists before Actions, single/multiple transitions, selection and disabled ordering controls during runs.');

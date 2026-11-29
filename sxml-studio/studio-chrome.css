@@ -124,6 +124,7 @@ body[data-focus=true] .workspace,body[data-focus=true] .query-pane,body[data-foc
 .transition-option-row{margin:0 0 8px}
 .transition-optional,.transition-delete{border:0;background:transparent;padding:2px 0;font-size:calc(12px * var(--ui-font-scale,1));color:var(--accent)}
 .transition-section{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.transition-priority-title{margin:0 0 8px;font-size:inherit;font-weight:600}
 .transition-section>summary{font-size:calc(12px * var(--ui-font-scale,1));color:var(--muted);cursor:pointer}
 .transition-section[open]>summary{margin-bottom:8px}
 .transition-section .tsum[aria-current=true]{border-color:var(--accent)}
