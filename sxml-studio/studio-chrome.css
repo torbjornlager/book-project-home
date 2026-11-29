@@ -236,7 +236,7 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 #run .example-event-buttons{margin:0 0 6px}
 #run .debug-heading{margin:0 0 6px}
 #run .log-title{margin:0;padding:0 14px}
-#inspector button.panel-add{width:28px;min-width:28px;height:28px;padding:0;font-size:calc(20px * var(--ui-font-scale,1));font-weight:400;line-height:1}
+#inspector button.panel-add{width:28px;min-width:28px;height:28px;padding:0;font-size:calc(28px * var(--ui-font-scale,1));font-weight:500;line-height:1}
 #inspector summary>.editor-expand{margin-left:auto;border:0;background:transparent;min-height:28px;padding:4px 8px;font-size:var(--panel-heading-size);font-weight:var(--ui-font-weight,500)}
 @media(pointer:coarse){#inspector .ui-section>summary,#inspector .transition-section>summary,#inspector .tools-card>summary,#inspector .section-title>button,#inspector .ui-section>summary>button,#inspector .card-top button,#inspector .insp-actions button,#inspector .transition-delete,#inspector .transition-optional,#inspector .tools-card button,#inspector .ui-section-body>button{min-height:44px}}
 @media(pointer:coarse){#inspector button.panel-add,#inspector summary>.editor-expand{width:auto;min-width:44px;min-height:44px;height:44px}}
