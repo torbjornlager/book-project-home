@@ -9,18 +9,19 @@ function load(value, fail = false) {
   context.window=context; vm.runInNewContext(code,context); return context.SXMLWorkspace;
 }
 const plain = value => JSON.parse(JSON.stringify(value));
-const defaults = {view:'split',side:'inspector',focus:false};
+const defaults = {view:'split',side:'inspector'};
 assert.deepEqual(plain(load(null).preferences),defaults);
 assert.deepEqual(plain(load(JSON.stringify({...defaults,consoleOpen:true,timelineOpen:false})).preferences),defaults,'Ignore retired Run-section preferences.');
 assert.deepEqual(plain(load(JSON.stringify({...defaults,section:'structure'})).preferences),defaults,'Ignore the retired Structure selection.');
 const first = load(null);
-first.save({view:'source',side:'run',focus:true});
-assert.deepEqual(plain(load(stored).preferences),{view:'source',side:'run',focus:true});
+first.save({view:'source',side:'run'});
+assert.deepEqual(plain(load(stored).preferences),{view:'source',side:'run'});
 const second = load(stored); second.save({view:'diagram'});
 assert.equal(load(stored).preferences.view,'diagram');
 assert.equal(load(stored).preferences.side,'run','Changing the view must not discard panel choices.');
 second.save({view:'bad',side:[],focus:'yes'});
-assert.equal(load(stored).preferences.view,'diagram');assert.equal(load(stored).preferences.focus,true);
+assert.equal(load(stored).preferences.view,'diagram');
+assert(!('focus' in load(stored).preferences));
 assert.deepEqual(plain(load('{invalid').preferences),defaults);
 assert.deepEqual(plain(load('null').preferences),defaults);
 const blocked=load(null,true);blocked.save({view:'source'});assert.equal(blocked.preferences.view,'source');
@@ -31,3 +32,5 @@ assert(!app.includes("setView('diagram');\nconst wanted"));
 console.log('Checked workspace defaults, all saved choices across reloads, partial updates, invalid/storage failures and restored startup view/panel.');
 
 assert.deepEqual(plain(load(JSON.stringify({...defaults,files:false})).preferences),defaults,'Ignore the retired explorer visibility preference.');
+
+assert.deepEqual(plain(load(JSON.stringify({...defaults,focus:true})).preferences),defaults,'Ignore the retired Focus canvas preference, including an active saved setting.');

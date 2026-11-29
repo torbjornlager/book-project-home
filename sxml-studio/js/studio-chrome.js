@@ -13,7 +13,6 @@
     redo: 'M21 9H10a6 6 0 0 0 0 12h3 M21 9l-6-6 M21 9l-6 6',
     plus: 'M12 5v14 M5 12h14', minus: 'M5 12h14',
     fit: 'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5 M8 8h8v8H8z',
-    focus: 'M8 3H3v5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5',
     extras: 'M6.5 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0 M13.5 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0 M20.5 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0',
     palette: 'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 1-2h2a4 4 0 0 0 4-4c0-4-4-8-9-8z M7 10h.01 M10 7h.01 M15 7h.01 M18 10h.01',
     file: 'M14 3H5v18h14V8z M14 3v5h5 M8 12h8 M8 16h5',
@@ -61,7 +60,7 @@
     }
     return svg;
   }
-  const ids = {'new':'plus','open':'folder','save':'download','export':'download','undo':'undo','redo':'redo','layout-toggle':'extras','zoom-in':'plus','zoom-out':'minus','fit':'fit','tab-settings':'settings','canvas-focus':'focus'};
+  const ids = {'new':'plus','open':'folder','save':'download','export':'download','undo':'undo','redo':'redo','layout-toggle':'extras','zoom-in':'plus','zoom-out':'minus','fit':'fit','tab-settings':'settings'};
   const labels = {'Edit':'edit','Remove':'trash','Send':'play','Duplicate subtree':'copy','Apply move':'move','Delete state':'trash','Delete transition':'trash','+ Add':'plus','×':'close','↑':'up','↓':'down','Collapse children':'minus','Expand children':'plus'};
   function decorate(root) {
     if (!root) return;
@@ -140,11 +139,8 @@
     inspectorToggle.setAttribute('aria-label','Inspector panels'); inspectorToggle.setAttribute('aria-pressed','false');
     inspectorToggle.onclick=()=>{document.body.dataset.drawer=document.body.dataset.drawer==='inspector'?'':'inspector';syncPanels();};
     actions.append(inspectorToggle);
-    const focus=document.createElement('button'); focus.id='canvas-focus'; focus.type='button'; focus.textContent='Focus canvas'; document.body.dataset.focus=String(SXMLWorkspace.preferences.focus);focus.setAttribute('aria-pressed',String(SXMLWorkspace.preferences.focus));
-    focus.onclick=()=>{const active=document.body.dataset.focus!=='true';document.body.dataset.focus=String(active);SXMLWorkspace.save({focus:active});document.body.dataset.drawer='';focus.setAttribute('aria-pressed',String(active));window.dispatchEvent(new Event('resize'));};
-    document.getElementById('toolbar-group-view').append(focus);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape') closeDrawer(); if((e.metaKey||e.ctrlKey)&&e.key==='.'){e.preventDefault();focus.click();}});
-    new MutationObserver(syncPanels).observe(document.body, {attributes: true, attributeFilter: ['data-drawer', 'data-focus']});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape') closeDrawer();});
+    new MutationObserver(syncPanels).observe(document.body, {attributes: true, attributeFilter: ['data-drawer']});
     syncPanels();
     decorate(document); inspector(document.getElementById('inspector')); syncRun();
   }

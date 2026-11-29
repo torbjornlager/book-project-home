@@ -64,8 +64,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .run-view .log{flex:1;min-height:0;font-size:calc(10px * var(--ui-font-scale,1));background:var(--panel);padding:8px 16px}
 .statusbar{background:var(--panel);border-top:1px solid var(--line);color:var(--muted);height:26px;font-size:calc(10px * var(--ui-font-scale,1))}
 .statusbar>span:last-child{display:none}
-body[data-focus=true] .studio{grid-template-columns:minmax(0,1fr)}
-body[data-focus=true] .query-pane,body[data-focus=true] .divider{display:none}
 @media(min-width:1101px){#toggle-inspector{display:none}}
 @media(max-width:1100px){.studio{grid-template-columns:minmax(260px,1fr) 5px var(--right)}.engine{display:none}}
 @media(max-width:860px){.studio{display:grid;grid-template-columns:minmax(0,1fr)}.query-pane,#right-divider{display:none}#toggle-inspector{display:inline-flex}.topbar{height:58px}.brand{font-size:calc(15px * var(--ui-font-scale,1))}.editor-tabs{height:50px}.view-switch .ui-button-label{display:none}.view-switch button{width:32px;height:32px;padding:7px}:is(.chart-toolbar,.source-toolbar){padding-inline:10px;gap:2px}:is(.chart-toolbar,.source-toolbar) .icon-only{width:34px;min-width:34px;height:36px;padding:7px!important}.tool-sep{margin:0 3px}.tool-space{min-width:4px}.top-actions{gap:4px}}

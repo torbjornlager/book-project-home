@@ -197,8 +197,8 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 ## Navigation and debugging
 
 The workspace defaults to side-by-side **Split** view, with 38% for source.
-The selected view, split arrangement and sizes, panel widths and selected tabs,
-and Focus canvas are remembered in this browser.
+The selected view, split arrangement and sizes, panel width and selected tab
+are remembered in this browser.
 The canvas toolbar uses SVG icons with tooltips and accessible names; **Diagram**
 and **Source** remain available beside the filename.
 The transition Inspector puts the target beside the source state and uses one
@@ -247,8 +247,7 @@ Guard results are shown only for transitions with an explicit guard. It
 follows new entries while scrolled to the bottom; **Clear** empties the log.
 
 In portrait tablet layouts the inspector button opens the right-hand panels. Tap outside a panel
-or press Escape to close it. Touch devices use larger tool targets. The
-**Focus canvas** icon, or Command/Ctrl + period, hides Inspector/Runner.
+or press Escape to close it. Touch devices use larger tool targets.
 
 Compound states can be collapsed from the Inspector. Boundary transitions connect to the collapsed box;
 internal transitions are hidden. An active descendant highlights the collapsed
