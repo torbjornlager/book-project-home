@@ -1026,7 +1026,7 @@ function datamodelField(box, n) {
 
 function summary(t) {
   const trig = SXMLDiagram.trigger(t) || 'always';
-  return [h('b', {}, trig), t.to.length ? ' → ' + t.to.join(' ') : ' (stay)'];
+  return [h('b', {}, trig), t.to.length ? ' · to ' + t.to.join(' ') : ' · stay'];
 }
 
 function stateInspector(box, n) {
@@ -1167,18 +1167,21 @@ function transitionInspector(box, t) {
     if (mode === 'after') triggerControls.append(h('span', {class: 'transition-unit'}, 's'));
   }
   box.append(h('div', {class: 'field transition-trigger'}, h('label', {for: 'transition-trigger-mode'}, 'Trigger'), triggerControls));
-  if (ui.guard || t.cond != null) {
-    const condition = input('if', t.cond, value => edit(() => SXML.setAttr(t.el, 'if', value)),
-      {id: 'transition-guard', class: 'prolog-code', placeholder: 'Prolog goal', 'aria-label': 'Guard condition', disabled: readOnly});
-    box.append(h('div', {class: 'field'}, h('label', {for: 'transition-guard'}, 'Guard'), condition));
-  }
   const guardVisible = ui.guard || t.cond != null;
-  box.append(h('div', {class: 'transition-option-row'}, h('button', {type: 'button', class: 'transition-optional',
-    disabled: readOnly, 'aria-label': guardVisible ? 'Remove guard' : 'Add guard', 'aria-expanded': String(guardVisible),
+  const guardControls = h('div', {class: 'transition-guard-controls'});
+  if (guardVisible) {
+    const condition = area('if', t.cond, value => edit(() => SXML.setAttr(t.el, 'if', value)), 2);
+    condition.id = 'transition-guard'; condition.placeholder = 'Prolog goal';
+    condition.setAttribute('aria-label', 'Guard condition'); condition.disabled = readOnly;
+    guardControls.append(condition);
+  }
+  guardControls.append(h('button', {type: 'button', id: 'transition-guard-toggle', class: 'panel-add',
+    disabled: readOnly, title: guardVisible ? 'Remove guard' : 'Add guard', 'aria-label': guardVisible ? 'Remove guard' : 'Add guard', 'aria-expanded': String(guardVisible),
     onclick: () => {
       if (guardVisible) edit(() => { ui.guard = false; SXML.setAttr(t.el, 'if', ''); });
       else { ui.guard = true; renderInspector(); $('transition-guard')?.focus(); }
-    }}, guardVisible ? '− Guard' : '+ Guard')));
+    }}, guardVisible ? '−' : '+'));
+  box.append(h('div', {class: 'field transition-guard-row'}, h('label', {for: guardVisible ? 'transition-guard' : 'transition-guard-toggle'}, 'Guard'), guardControls));
 
   const action = area('body', t.body, value => edit(() => SXML.setScript(model.doc, t.el, value)), 2);
   action.setAttribute('aria-label', 'Transition actions'); action.placeholder = 'Prolog goals'; action.disabled = readOnly;
@@ -1189,7 +1192,7 @@ function transitionInspector(box, t) {
       h('h3', {class: 'transition-priority-title'}, 'Priorities · ' + (t.index + 1) + ' of ' + n.transitions.length));
     n.transitions.forEach((x, i) => {
       priority.append(h('div', {class: 'trow'},
-        h('button', {class: 'tsum', 'aria-current': x === t ? 'true' : null, onclick: () => select(x.key, {reveal: false})}, (i + 1) + '.', summary(x)),
+        h('button', {class: 'tsum', 'aria-current': x === t ? 'true' : null, onclick: () => select(x.key, {reveal: false})}, (i + 1) + '. ', summary(x)),
         h('button', {class: 'mini', title: 'Higher priority', 'aria-label': 'Higher priority', disabled: readOnly || i === 0, onclick: () => edit(() => SXML.move(x.el, -1))}, '↑'),
         h('button', {class: 'mini', title: 'Lower priority', 'aria-label': 'Lower priority', disabled: readOnly || i === n.transitions.length - 1, onclick: () => edit(() => SXML.move(x.el, 1))}, '↓')));
     });

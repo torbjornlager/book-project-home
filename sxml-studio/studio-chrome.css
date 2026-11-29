@@ -117,8 +117,12 @@ body[data-focus=true] .workspace,body[data-focus=true] .query-pane,body[data-foc
 #inspector.compact-transition .transition-trigger-controls select{width:auto;flex:none}
 #inspector.compact-transition .transition-trigger-controls input{min-width:0;flex:1}
 .transition-unit{color:var(--muted);font-size:calc(12px * var(--ui-font-scale,1))}
-.transition-option-row{margin:0 0 8px}
-.transition-optional,.transition-delete{border:0;background:transparent;padding:2px 0;font-size:calc(12px * var(--ui-font-scale,1));color:var(--accent)}
+.transition-guard-row{align-items:start}
+.transition-guard-row>label{padding-top:6px}
+.transition-guard-controls{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.transition-guard-controls textarea{flex:1;min-width:0}
+.transition-guard-controls button{flex:none;border:0;background:transparent;color:var(--fg)}
+.transition-delete{border:0;background:transparent;padding:2px 0;font-size:calc(12px * var(--ui-font-scale,1));color:var(--accent)}
 .transition-section{border-top:1px solid var(--line);padding-top:4px;margin-top:10px}
 .transition-priority-title{margin:0}
 .transition-section>summary{cursor:pointer}
@@ -127,7 +131,7 @@ body[data-focus=true] .workspace,body[data-focus=true] .query-pane,body[data-foc
 .transition-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:calc(11px * var(--ui-font-scale,1));color:var(--muted)}
 .transition-footer .ui-icon{width:14px;height:14px}
 .transition-delete{color:var(--muted)}
-@media(pointer:coarse){.side-tabs button{min-height:44px}.side-tabs{height:48px}.transition-option-row button,.transition-footer button{min-height:44px}#inspector.compact-transition input,#inspector.compact-transition select{min-height:44px}}
+@media(pointer:coarse){.side-tabs button{min-height:44px}.side-tabs{height:48px}.transition-guard-controls button,.transition-footer button{min-height:44px}#inspector.compact-transition input,#inspector.compact-transition select{min-height:44px}}
 
 .query-pane{container-type:inline-size;container-name:inspector-pane}
 @container inspector-pane (max-width:320px){.compact-transition .field{grid-template-columns:minmax(0,1fr);gap:4px}}
@@ -225,7 +229,7 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 #inspector .ui-section>summary::before,#inspector .transition-section>summary::before,#inspector .tools-card>summary::before{content:'';width:6px;height:6px;flex:none;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);margin:0 4px 0 2px}
 #inspector details[open]>summary::before{transform:rotate(45deg)}
 #inspector .section-title>button,#inspector .ui-section>summary>button{margin-left:auto;font-size:var(--panel-heading-size);font-weight:var(--ui-font-weight,500);min-height:28px;padding:4px 8px;background:transparent;border:0}
-#inspector .card-top button,#inspector .insp-actions button,#inspector .transition-delete,#inspector .transition-optional,#inspector .tools-card button,#inspector .ui-section-body>button{font-size:var(--panel-heading-size);padding:4px 8px;min-height:28px;border:0;background:transparent}
+#inspector .card-top button,#inspector .insp-actions button,#inspector .transition-delete,#inspector .tools-card button,#inspector .ui-section-body>button{font-size:var(--panel-heading-size);padding:4px 8px;min-height:28px;border:0;background:transparent}
 #inspector .card-top button:hover:enabled,#inspector .insp-actions button:hover:enabled,#inspector .transition-delete:hover:enabled{color:var(--error)}
 #inspector .tools-card{border:0;border-top:1px solid var(--line);padding:4px 0 0;margin:10px 0;background:transparent;border-radius:0}
 #inspector .tools-card[open]>summary{margin-bottom:6px}
@@ -237,5 +241,5 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 #run .debug-heading{margin:0 0 6px}
 #run .log-title{margin:4px 0 0;padding:4px 14px}
 #inspector button.panel-add,#inspector summary>button.panel-add{width:28px;min-width:28px;height:28px;padding:0;font-size:calc(20px * var(--ui-font-scale,1));font-weight:400;line-height:1}
-@media(pointer:coarse){#inspector .ui-section>summary,#inspector .transition-section>summary,#inspector .tools-card>summary,#inspector .section-title>button,#inspector .ui-section>summary>button,#inspector .card-top button,#inspector .insp-actions button,#inspector .transition-delete,#inspector .transition-optional,#inspector .tools-card button,#inspector .ui-section-body>button{min-height:44px}}
+@media(pointer:coarse){#inspector .ui-section>summary,#inspector .transition-section>summary,#inspector .tools-card>summary,#inspector .section-title>button,#inspector .ui-section>summary>button,#inspector .card-top button,#inspector .insp-actions button,#inspector .transition-delete,#inspector .tools-card button,#inspector .ui-section-body>button{min-height:44px}}
 @media(pointer:coarse){#inspector button.panel-add,#inspector summary>button.panel-add{width:auto;min-width:44px;min-height:44px;height:44px}}

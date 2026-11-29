@@ -200,6 +200,9 @@ trigger selector: Event, After (seconds), or Always. Guard and Actions are
 optional; existing guards and action bodies stay visible. Multiple transition
 targets remain editable as space-separated IDs. The full priority list stays
 visible above Actions, with arrows for changing the order.
+Guard uses a separate addition button and a two-line text area that grows with
+its content. Transition lists show the trigger followed by “· to target”; the
+source-to-target arrow is reserved for the transition heading.
 
 The Inspector groups data, actions and advanced tools into
 expandable sections. The right panel contains Inspector, Runner and Settings.
