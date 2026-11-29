@@ -206,9 +206,8 @@ expandable sections. The right panel contains Inspector, Runner and Settings.
 Inspector and Runner share sentence-case section headings and compact form
 styling. Collapsible sections use a chevron on the left; action buttons use
 text labels, with a lone plus for additions. Prolog fields and event buttons
-share one monospace type style. Datamodel and action sections have an
-Expand/Collapse control to enlarge their editors within the Inspector; the
-fields also retain their vertical resize handles.
+share one monospace type style. Text areas use native vertical resizing where
+the browser supports it.
 For states and parallel states, the Inspector follows Entry actions, Child
 states, Transitions, then Exit actions. Entry and exit actions are optional:
 their fields start empty, entering actions creates one element, and clearing

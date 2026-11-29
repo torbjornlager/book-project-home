@@ -91,36 +91,8 @@
     }
   }
   const sectionState = new Map();
-  const expandedEditors = new Set();
-  function expandableEditors(root) {
-    const selector = 'textarea[aria-label="Datamodel Prolog source"],textarea[aria-label="Entry actions"],textarea[aria-label="Exit actions"],textarea[aria-label="Transition actions"]';
-    for (const section of root.querySelectorAll('details.ui-section,details.transition-section')) {
-      const fields = [...section.querySelectorAll(selector)];
-      if (!fields.length || section.querySelector('.editor-expand')) continue;
-      const summary = section.querySelector(':scope > summary');
-      const key = fields[0].getAttribute('aria-label');
-      const button = document.createElement('button');
-      button.type = 'button'; button.className = 'editor-expand';
-      const originalHeights = fields.map(field => field.style.height);
-      function sync() {
-        const expanded = expandedEditors.has(key);
-        button.textContent = expanded ? 'Collapse' : 'Expand';
-        button.title = (expanded ? 'Collapse ' : 'Expand ') + summary.firstChild.textContent.trim().toLowerCase();
-        button.setAttribute('aria-label', button.title);
-        button.setAttribute('aria-expanded', String(expanded));
-        fields.forEach((field, i) => { field.style.height = expanded ? 'min(60vh, 600px)' : originalHeights[i]; });
-      }
-      button.onclick = event => {
-        event.preventDefault(); event.stopPropagation();
-        if (expandedEditors.has(key)) expandedEditors.delete(key);
-        else { expandedEditors.add(key); section.open = true; }
-        sync();
-      };
-      summary.append(button); sync();
-    }
-  }
   function inspector(root) {
-    if (!root || root.querySelector('.ui-section')) { if (root) expandableEditors(root); decorate(root); return; }
+    if (!root || root.querySelector('.ui-section')) { decorate(root); return; }
     const headings = [...root.querySelectorAll(':scope > .section-title')];
     const names = {'DATAMODEL · PROLOG SOURCE':'Datamodel','ENTRY ACTIONS':'Entry actions','EXIT ACTIONS':'Exit actions','CHILD STATES':'Child states','DEFERRED EVENTS':'Deferred events','SPAWNED ACTORS':'Actors','SUBCHART':'Subchart tools'};
     for (const heading of headings) {
@@ -138,7 +110,6 @@
       summary.addEventListener('click',e=>{if(!e.target.closest('button')) setTimeout(()=>sectionState.set(key,details.open),0);});
     }
     for(const actions of root.querySelectorAll(':scope > .insp-actions')) root.append(actions);
-    expandableEditors(root);
     decorate(root);
   }
   function initialise() {
