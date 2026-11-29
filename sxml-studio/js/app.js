@@ -1049,7 +1049,7 @@ function stateInspector(box, n) {
   if ((root || n.kind === 'state') && (kids.length || n.initial)) {
     const opts = kids.map(c => [c.id, c.id]);
     if (!kids.some(c => c.id === n.initial)) opts.unshift([n.initial, n.initial ? n.initial + ' (missing)' : '(choose)']);
-    box.append(field('Starts in', selectBox('initial', opts, n.initial, v => edit(() => SXML.setAttr(n.el, 'initial', v)))));
+    box.append(field('Initial', selectBox('initial', opts, n.initial, v => edit(() => SXML.setAttr(n.el, 'initial', v)))));
   }
   if (n.kind === 'history') {
     box.append(field('History', selectBox('htype', [['shallow', 'shallow — immediate children'], ['deep', 'deep — full configuration']], n.htype,
