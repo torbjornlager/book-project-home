@@ -1,0 +1,19 @@
+#studio-welcome{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;overflow:auto;border:1px solid var(--line);border-radius:20px;background:var(--editor);color:var(--fg);box-shadow:0 24px 90px #10232e30}
+#studio-welcome::backdrop{background:rgb(18 32 42 / .28)}
+.welcome-art{position:relative;display:grid;place-items:center;padding:28px 32px 20px;background:radial-gradient(ellipse at center,var(--accent-bg),transparent 75%);border-bottom:1px solid var(--line)}
+.welcome-art svg{width:min(320px,100%);height:auto;overflow:visible;color:var(--accent)}
+.welcome-art .welcome-state{fill:var(--editor);stroke:currentColor;stroke-width:1.5}
+.welcome-art .welcome-active{fill:var(--accent-bg)}
+.welcome-art text{fill:var(--fg);font:500 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle}
+.welcome-content{padding:28px 36px 32px}
+.welcome-brand{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:calc(12px * var(--ui-font-scale,1));margin-bottom:16px}
+.welcome-brand img{width:28px;height:28px}
+#studio-welcome h1{margin:0 0 12px;font-size:calc(28px * var(--ui-font-scale,1));font-weight:600;line-height:1.2;letter-spacing:-.6px}
+#studio-welcome p{margin:0 0 12px;font-size:calc(14px * var(--ui-font-scale,1));line-height:1.65}
+#studio-welcome .welcome-credit{color:var(--muted);font-size:calc(12px * var(--ui-font-scale,1));margin-bottom:24px}
+.welcome-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.welcome-actions button{min-height:42px;padding:9px 16px}
+#welcome-tour{background:var(--accent);border-color:var(--accent);color:var(--editor)}
+#welcome-tour:hover{filter:brightness(.94);background:var(--accent)}
+#studio-welcome .welcome-later{margin:14px 0 0;color:var(--muted);font-size:calc(12px * var(--ui-font-scale,1))}
+@media(max-width:600px){.welcome-content{padding:24px}.welcome-art{padding:20px 24px 16px}#studio-welcome h1{font-size:calc(24px * var(--ui-font-scale,1))}}

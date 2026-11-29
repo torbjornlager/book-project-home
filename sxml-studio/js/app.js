@@ -1984,7 +1984,7 @@ const initialDocument = selectFile(programs.length - 1);
 
 /* The tour previews panels without persisting its temporary arrangement. */
 document.addEventListener('DOMContentLoaded', () => {
-  if (!TOUR_DEMO) { SXMLTour.launchDemo(); return; }
+  if (!TOUR_DEMO) { SXMLTour.launchDemo(); SXMLWelcome.show(); return; }
   let demoStart = null, demoEvent = null, demoComplete = null, demoRestart = null, demoStop = null, demoVersion = 0;
   function resetDemo() {
     demoVersion++; demoStart = null; demoEvent = null; demoComplete = null; demoRestart = null; demoStop = null;

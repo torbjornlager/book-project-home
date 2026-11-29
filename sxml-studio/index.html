@@ -16,16 +16,18 @@
 <script defer src="js/sxml-model.js?v=20261129-state-action-fields"></script>
 <script defer src="js/sxml-diagram.js?v=20261129-eventless-labels"></script>
 <script defer src="js/studio-model.js?v=20261126-inspector-cog"></script>
-<script defer src="js/studio-workspace.js?v=20261129-tour-stop"></script>
-<script defer src="js/studio-chrome.js?v=20261129-tour-stop"></script>
+<script defer src="js/studio-workspace.js?v=20261129-welcome"></script>
+<script defer src="js/studio-chrome.js?v=20261129-welcome"></script>
 <script defer src="js/editor-format.js?v=20261129-format-xml"></script>
 <script defer src="js/editor-search.js?v=20261129-find-replace"></script>
-<script defer src="js/studio-tour.js?v=20261129-tour-stop"></script>
-<script defer src="js/app.js?v=20261129-tour-stop"></script>
+<script defer src="js/studio-tour.js?v=20261129-welcome"></script>
+<script defer src="js/studio-welcome.js?v=20261129-welcome"></script>
+<script defer src="js/app.js?v=20261129-welcome"></script>
 <script defer src="js/studio-tools.js?v=20261128-files-only"></script>
 <link rel="stylesheet" href="studio-tools.css?v=20261128-files-only">
-<link rel="stylesheet" href="studio-chrome.css?v=20261129-tour-stop">
-<link rel="stylesheet" href="studio-tour.css?v=20261129-tour-stop">
+<link rel="stylesheet" href="studio-chrome.css?v=20261129-welcome">
+<link rel="stylesheet" href="studio-tour.css?v=20261129-welcome">
+<link rel="stylesheet" href="studio-welcome.css?v=20261129-welcome">
 </head>
 <body class="light" data-view="split" data-layout="vertical">
 <script src="js/ui-preferences.js"></script>
@@ -94,6 +96,10 @@
 
 
 </div>
+<dialog id="studio-welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description welcome-credit">
+<div class="welcome-art" aria-hidden="true"><svg viewBox="0 0 320 108" fill="none"><path d="M19 54H48M138 54H182M272 54H300" stroke="currentColor" stroke-width="1.5"/><path d="m42 50 6 4-6 4m134-8 6 4-6 4m112-8 6 4-6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="54" r="5" fill="currentColor"/><rect class="welcome-state welcome-active" x="48" y="28" width="90" height="52" rx="12"/><rect class="welcome-state" x="182" y="28" width="90" height="52" rx="12"/><text x="93" y="59">Ready</text><text x="227" y="59">Exploring</text><circle cx="307" cy="54" r="7" stroke="currentColor" stroke-width="1.5"/><circle cx="307" cy="54" r="4" fill="currentColor"/></svg></div>
+<div class="welcome-content"><div class="welcome-brand"><img src="img/spider-agent.png" alt="" width="28" height="28">Trinity · SXML Studio</div><h1 id="welcome-title">Welcome to SXML Studio</h1><p id="welcome-description">Create, explore and run statecharts in your browser. Edit the XML, work directly in the diagram, and watch your chart respond to events.</p><p class="welcome-credit" id="welcome-credit">Written in SWI-Prolog and JavaScript.</p><p>New here? Start with a guided tour of the editor, diagram and Runner, using a working example.</p><div class="welcome-actions"><button id="welcome-tour" type="button" autofocus>Take the tour</button><button id="welcome-edit" type="button">Start editing</button></div><p class="welcome-later">You can always open the tour from the top of the app.</p></div>
+</dialog>
 <dialog id="tour-demo-shell" aria-label="Guided tour"><div id="tour-demo-loading"><p id="tour-demo-status" role="status">Loading the tour example…</p><button id="tour-demo-retry" type="button" hidden>Retry</button><button id="tour-demo-close" type="button">Close tour</button></div></dialog>
 <dialog id="studio-tour" aria-labelledby="tour-title" aria-describedby="tour-description"><div id="tour-highlight" aria-hidden="true" hidden></div><section id="tour-card"><div class="tour-top"><span id="tour-count"></span><button id="tour-skip" type="button">Skip tour</button></div><div aria-live="polite" aria-atomic="true"><h2 id="tour-title"></h2><p id="tour-description"></p></div><progress id="tour-progress" max="16" value="1" aria-label="Tour progress"></progress><div class="tour-actions"><button id="tour-back" type="button">Back</button><button id="tour-next" type="button">Next</button></div></section></dialog>
 <dialog id="input-dialog"><form method="dialog"><h2>Input requested by Prolog</h2><p id="input-prompt"></p><label for="input-value">Response (include a full stop when reading a Prolog term)</label><input id="input-value" autocomplete="off"><div><button value="cancel">Abort query</button><button value="send" class="primary">Send response</button></div></form></dialog>

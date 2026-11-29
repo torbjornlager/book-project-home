@@ -196,6 +196,12 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 
 ## Navigation and debugging
 
+On the first visit, a welcome screen introduces SXML Studio as written in
+SWI-Prolog and JavaScript and offers **Take the tour** or **Start editing**.
+Dismissing it (including Escape) is remembered in this browser. If storage is
+unavailable, it stays dismissed for the current visit. The tour itself never
+shows the welcome screen or changes this preference.
+
 **Tour** at the top starts a guided walkthrough in an isolated copy of the
 Parallel example, so all 16 steps are always available. Use Next/Back or the
 left/right arrow keys. Skip tour or Escape returns to your chart. Your editor,
