@@ -77,7 +77,6 @@
       // Panel actions use plain labels and addition symbols.
       if (b.closest('#inspector, #run')) name = null;
       if (b.dataset.view) name = {diagram:'diagram',split:'split',source:'code'}[b.dataset.view];
-      if (b.closest('#files') && !b.classList.contains('file-remove')) name = 'file';
       if (!name) continue;
       const old = b.querySelector('svg');
       if (!old || old.dataset.chromeIcon !== name) { if (old) old.remove(); const svg=icon(name); svg.dataset.chromeIcon=name; b.prepend(svg); }
@@ -117,36 +116,13 @@
     decorate(root);
   }
   function initialise() {
-    const workspace=document.querySelector('.workspace');
-    workspace.id = 'file-explorer';
-    const narrowFiles = matchMedia('(max-width:1100px)');
-    document.body.dataset.files = String(SXMLWorkspace.preferences.files !== false);
-    if (narrowFiles.matches && SXMLWorkspace.preferences.files === true && !SXMLWorkspace.preferences.focus) document.body.dataset.drawer = 'workspace';
-    function saveFiles(visible) {
-      document.body.dataset.files = String(visible);
-      SXMLWorkspace.save({files: visible});
-    }
     function syncPanels() {
-      const files = document.getElementById('toggle-workspace');
-      const visible = narrowFiles.matches ? document.body.dataset.drawer === 'workspace' : document.body.dataset.focus !== 'true' && document.body.dataset.files !== 'false';
-      if (files) {
-        files.setAttribute('aria-pressed', String(visible));
-        files.title = visible ? 'Hide Files' : 'Show Files';
-      }
       document.getElementById('toggle-inspector')?.setAttribute('aria-pressed', String(document.body.dataset.drawer === 'inspector'));
     }
-    function closeDrawer() {
-      if (narrowFiles.matches && document.body.dataset.drawer === 'workspace') saveFiles(false);
-      document.body.dataset.drawer = '';
-      syncPanels();
-    }
-    const heading=document.createElement('div'); heading.className='workspace-tabs';
-    const title=document.createElement('h2'); title.className='workspace-label';
-    title.append(icon('folder'),document.createTextNode('Files')); heading.append(title); workspace.prepend(heading);
+    function closeDrawer() { document.body.dataset.drawer = ''; syncPanels(); }
     for(const [id,label] of [['new','New document'],['open','Open document'],['save','Save XML'],['export','Save SVG']]) {
       const b=document.getElementById(id); b.title=b.title || b.textContent; b.textContent=label;
     }
-    workspace.addEventListener('click',e=>{if(e.target.closest('#files .file-row > button:first-child')) closeDrawer();});
     const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='drawer-dismiss';dismiss.setAttribute('aria-label','Close side panel');
     dismiss.onclick=closeDrawer;document.body.append(dismiss);
     const actions=document.querySelector('.top-actions');
@@ -157,42 +133,17 @@
     const runGroup=document.createElement('div'); runGroup.className='toolbar-group'; runGroup.setAttribute('role','group'); runGroup.setAttribute('aria-label','Run controls');
     runGroup.append(run,stop);
     document.querySelector('.chart-toolbar').append(runGroup);
-    for(const [id,label,name] of [['toggle-workspace','Files','folder'],['toggle-inspector','Inspector panels','inspect']]) {
-      const b=document.createElement('button'); b.id=id; b.type='button'; b.dataset.icon=name; b.textContent=label; b.className='panel-toggle compact-action'; b.setAttribute('aria-pressed','false');
-      b.setAttribute('aria-label', label);
-      if (id === 'toggle-workspace') b.setAttribute('aria-controls', workspace.id);
-      b.onclick=()=>{
-        if (id === 'toggle-workspace') {
-          if (narrowFiles.matches) {
-            const visible = document.body.dataset.drawer !== 'workspace';
-            document.body.dataset.drawer = visible ? 'workspace' : ''; saveFiles(visible);
-          } else {
-            const visible = document.body.dataset.focus === 'true' || document.body.dataset.files === 'false';
-            if (visible && document.body.dataset.focus === 'true') {
-              document.body.dataset.focus = 'false'; SXMLWorkspace.save({focus: false});
-              document.getElementById('canvas-focus').setAttribute('aria-pressed', 'false');
-            }
-            saveFiles(visible);
-          }
-          window.dispatchEvent(new Event('resize'));
-        } else {
-          const visible = document.body.dataset.drawer !== 'inspector';
-          closeDrawer(); document.body.dataset.drawer = visible ? 'inspector' : '';
-        }
-        syncPanels();
-      }; actions.append(b);
-    }
+    const inspectorToggle=document.createElement('button');
+    inspectorToggle.id='toggle-inspector'; inspectorToggle.type='button'; inspectorToggle.dataset.icon='inspect';
+    inspectorToggle.textContent='Inspector panels'; inspectorToggle.className='panel-toggle compact-action';
+    inspectorToggle.setAttribute('aria-label','Inspector panels'); inspectorToggle.setAttribute('aria-pressed','false');
+    inspectorToggle.onclick=()=>{document.body.dataset.drawer=document.body.dataset.drawer==='inspector'?'':'inspector';syncPanels();};
+    actions.append(inspectorToggle);
     const focus=document.createElement('button'); focus.id='canvas-focus'; focus.type='button'; focus.textContent='Focus canvas'; document.body.dataset.focus=String(SXMLWorkspace.preferences.focus);focus.setAttribute('aria-pressed',String(SXMLWorkspace.preferences.focus));
     focus.onclick=()=>{const active=document.body.dataset.focus!=='true';document.body.dataset.focus=String(active);SXMLWorkspace.save({focus:active});document.body.dataset.drawer='';focus.setAttribute('aria-pressed',String(active));window.dispatchEvent(new Event('resize'));};
     document.getElementById('toolbar-group-view').append(focus);
     document.addEventListener('keydown',e=>{if(e.key==='Escape') closeDrawer(); if((e.metaKey||e.ctrlKey)&&e.key==='.'){e.preventDefault();focus.click();}});
-    narrowFiles.addEventListener('change', () => {
-      if (narrowFiles.matches) {
-        if (SXMLWorkspace.preferences.files === true && document.body.dataset.focus !== 'true') document.body.dataset.drawer = 'workspace';
-      } else if (document.body.dataset.drawer === 'workspace') document.body.dataset.drawer = '';
-      syncPanels();
-    });
-    new MutationObserver(syncPanels).observe(document.body, {attributes: true, attributeFilter: ['data-drawer', 'data-focus', 'data-files']});
+    new MutationObserver(syncPanels).observe(document.body, {attributes: true, attributeFilter: ['data-drawer', 'data-focus']});
     syncPanels();
     decorate(document); inspector(document.getElementById('inspector')); syncRun();
   }

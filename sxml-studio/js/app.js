@@ -49,7 +49,7 @@ function saveExplorer() {
     return true;
   } catch (e) {
     console.warn('Could not save the Explorer:', e);
-    status('Browser storage unavailable · Explorer changes will not survive reload');
+    status('Browser storage unavailable · Document changes will not survive reload');
     return false;
   }
 }
@@ -407,7 +407,7 @@ const PANEL_STORAGE = 'trinity-sxml-studio.panels.v1';
 const panelWidths = {};
 try {
   const saved = JSON.parse(localStorage.getItem(PANEL_STORAGE));
-  for (const [name, min, max] of [['left', 240, 340], ['right', 280, 640]]) {
+  for (const [name, min, max] of [['right', 280, 640]]) {
     const value = saved && saved[name];
     if (typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max) panelWidths[name] = value;
   }
@@ -415,17 +415,13 @@ try {
 
 function applyPanelWidths() {
   const root = document.documentElement;
-  root.style.removeProperty('--left'); root.style.removeProperty('--right');
+  root.style.removeProperty('--right');
   const styles = getComputedStyle(root);
-  let left = panelWidths.left ?? parseFloat(styles.getPropertyValue('--left'));
   let right = panelWidths.right ?? parseFloat(styles.getPropertyValue('--right'));
   // Fit a smaller window without overwriting the user's preferred widths.
   const available = root.clientWidth - 280;
-  right = Math.max(280, Math.min(right, available - left));
-  left = Math.max(240, Math.min(left, available - right));
-  if (panelWidths.left != null || left !== parseFloat(styles.getPropertyValue('--left'))) root.style.setProperty('--left', left + 'px');
+  right = Math.max(280, Math.min(right, available));
   if (panelWidths.right != null || right !== parseFloat(styles.getPropertyValue('--right'))) root.style.setProperty('--right', right + 'px');
-  $('left-divider').setAttribute('aria-valuenow', left);
   $('right-divider').setAttribute('aria-valuenow', right);
 }
 function savePanelWidth(property, value) {
@@ -537,9 +533,8 @@ function showProblems(list) {
 function updateChrome() {
   $('source-format').disabled = !!run.pid || run.starting;
   const p = programs[current];
-  $('filename').textContent = p.name;
+  updateFileSelection();
   $('dirty').textContent = p.source != null && editor.getValue() !== p.source ? '*' : '';
-  $('filename').textContent = p.parent ? p.name.replace(/^↳ /, '') + '  ·  in ' + p.parent.name : p.name;
   if (model) {
     const states = model.nodes.filter(n => n.kind !== 'statechart').length;
     $('stats').textContent = 'SXML 0.2 · ' + states + ' state' + (states === 1 ? '' : 's') + ' · ' + model.transitions.length + ' transition' + (model.transitions.length === 1 ? '' : 's');
@@ -1578,28 +1573,40 @@ $('tab-inspector').onclick = () => showSide('inspector');
 $('tab-run').onclick = () => showSide('run');
 $('tab-settings').onclick = () => showSide('settings');
 
-function renderFiles() {
-  $('files').replaceChildren();
-  programs.forEach((p, i) => {
-    const b = document.createElement('button');
-    b.textContent = p.name.replace(/\.xml$/, '');
-    b.title = p.name + ' · double-click to rename';
-    b.className = (i === current ? 'active' : '') + (p.parent ? ' nested' : '');
-    if (p.parent) b.title = 'Nested chart of ' + p.parent.name + ' · edits are stored back into it';
-    b.setAttribute('aria-pressed', String(i === current));
-    b.onclick = () => { if (programs[current] !== p) selectFile(programs.indexOf(p)); };
-    b.ondblclick = () => renameFile(p, b);
-    b.onkeydown = e => { if (e.key === 'F2') { e.preventDefault(); renameFile(p, b); } };
-    const remove = h('button', {
-      class: 'file-remove', title: 'Remove ' + p.name + ' from the Explorer',
-      'aria-label': 'Remove ' + p.name + ' from the Explorer',
-      onclick: () => removeFile(p)
-    });
-    remove.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
-    $('files').append(h('div', { class: 'file-row' + (i === current ? ' active' : '') }, b, remove));
+function documentChoices() {
+  return programs.map((p, i) => {
+    const draft = i === current && loadedIndex === current ? editor.getValue() : p.draft;
+    const modified = p.source != null && draft != null && draft !== p.source;
+    const group = p.parent ? 'Nested charts' : modified ? 'Drafts' : !p.url || p.local ? 'Documents' : 'Examples';
+    return {value: String(i), group, label: p.name.replace(/^↳ /, '') + (p.parent ? ' · in ' + p.parent.name : '')};
   });
-  window.SXMLChrome?.decorate($('files'));
 }
+function renderFiles() {
+  const control = $('filename'), choices = documentChoices();
+  const signature = JSON.stringify(choices);
+  if (control.dataset.choices !== signature) {
+    control.replaceChildren();
+    for (const name of ['Documents', 'Drafts', 'Nested charts', 'Examples']) {
+      const group = h('optgroup', {label: name});
+      for (const choice of choices.filter(choice => choice.group === name)) group.append(h('option', {value: choice.value}, choice.label));
+      if (group.children.length) control.append(group);
+    }
+    control.append(h('optgroup', {label: 'Document actions'},
+      h('option', {value: '@rename'}, 'Rename document…'), h('option', {value: '@remove'}, 'Remove document…')));
+    control.dataset.choices = signature;
+  }
+  control.value = String(current);
+}
+$('filename').onchange = event => {
+  const value = event.target.value;
+  event.target.value = String(current);
+  if (value === '@rename') renameFile(programs[current], $('filename'));
+  else if (value === '@remove') removeFile(programs[current]);
+  else if (programs[Number(value)] && Number(value) !== current) selectFile(Number(value));
+};
+$('filename').onkeydown = event => {
+  if (event.key === 'F2') { event.preventDefault(); renameFile(programs[current], $('filename')); }
+};
 
 function renameFile(file, button) {
   const prefix = file.parent ? '↳ ' : '';
@@ -1620,7 +1627,7 @@ function renameFile(file, button) {
       }
       if (!/\.xml$/i.test(name)) name += '.xml';
       if (programs.some(p => p !== file && p.name === prefix + name)) {
-        control.setCustomValidity('A file with this name is already in the Explorer.');
+        control.setCustomValidity('A document with this name is already open.');
         control.reportValidity();
         control.focus();
         return;
@@ -1631,8 +1638,7 @@ function renameFile(file, button) {
     saveExplorer();
     renderFiles();
     updateChrome();
-    const row = $('files').children[programs.indexOf(file)];
-    if (row) row.firstElementChild.focus();
+    control.remove(); button.hidden = false; button.focus();
   }
   control.oninput = () => control.setCustomValidity('');
   control.onkeydown = e => {
@@ -1642,22 +1648,12 @@ function renameFile(file, button) {
     }
   };
   control.onblur = () => finish(false);
-  button.replaceWith(control);
+  button.hidden = true; button.before(control);
   control.focus();
   control.setSelectionRange(0, control.value.replace(/\.xml$/i, '').length);
 }
 
-function updateFileSelection() {
-  if ($('files').children.length !== programs.length) { renderFiles(); return; }
-  [...$('files').children].forEach((row, i) => {
-    row.classList.toggle('active', i === current);
-    const button = row.querySelector('button:first-child');
-    if (button) {
-      button.classList.toggle('active', i === current);
-      button.setAttribute('aria-pressed', String(i === current));
-    }
-  });
-}
+function updateFileSelection() { renderFiles(); }
 
 function removeFile(file) {
   const active = programs[current];
@@ -1666,7 +1662,7 @@ function removeFile(file) {
   for (const p of programs) if (removed.has(p.parent)) removed.add(p);
   const unsaved = [...removed].some(p => p.source != null &&
     (p === active && loadedIndex === current ? editor.getValue() : p.draft != null ? p.draft : p.source) !== p.source);
-  if (unsaved && !confirm('Remove “' + file.name + '” from the Explorer and discard unsaved edits' + (removed.size > 1 ? ' in it and its nested charts' : '') + '?')) return;
+  if (unsaved && !confirm('Remove “' + file.name + '” from the document list and discard unsaved edits' + (removed.size > 1 ? ' in it and its nested charts' : '') + '?')) return;
   const oldIndex = current;
   const activeRemoved = removed.has(active);
   if (activeRemoved) {
@@ -1738,7 +1734,7 @@ $('restore-examples').onclick = () => {
   const saved = saveExplorer();
   $('restore-examples-status').textContent = missing.length
     ? 'Restored ' + missing.length + ' example' + (missing.length === 1 ? '.' : 's.') + (saved ? '' : ' Browser storage is unavailable; this change may not survive reload.')
-    : 'All original examples are already in the Explorer.';
+    : 'All original examples are already in the document list.';
 };
 
 let formatEditId = 0;
@@ -1937,12 +1933,11 @@ $('theme').onchange = event => updateUI(Object.assign({}, SXMLUI.preferences, { 
 updateUI(SXMLUI.preferences);
 
 /* resizable panes */
-for (const [id, property, direction, min, max] of [['left-divider', '--left', 1, 240, 340], ['right-divider', '--right', -1, 280, 640]]) {
+for (const [id, property, direction, min, max] of [['right-divider', '--right', -1, 280, 640]]) {
   const divider = $(id); let start = 0, width = 0;
   const get = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(property));
   const resize = delta => {
-    const other = getComputedStyle(document.documentElement).getPropertyValue(property === '--left' ? '--right' : '--left');
-    const available = document.documentElement.clientWidth - parseFloat(other) - 280;
+    const available = document.documentElement.clientWidth - 280;
     const value = Math.max(min, Math.min(max, available, width + direction * delta));
     document.documentElement.style.setProperty(property, value + 'px');
     savePanelWidth(property, value);

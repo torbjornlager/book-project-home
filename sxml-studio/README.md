@@ -19,9 +19,10 @@ Web Workers need HTTP, so serve this folder with any static server:
 
 `index.html#03` opens example 03 directly.
 
-The Explorer remembers filenames, removed entries and local source edits across
-reloads using this browser’s local storage. Double-click a filename to rename it;
-Enter saves and Escape cancels. The trash icon removes a file from the Explorer.
+The filename dropdown lists Documents, Drafts, Nested charts and Examples. It
+remembers filenames, removed entries and local edits across reloads in this
+browser. Choose Rename document or Remove document under Document actions;
+Enter saves a rename and Escape cancels. F2 also starts renaming.
 These changes apply to this browser and site address. **Save XML** saves a source
 file, and **Save SVG** saves the drawing. Both open a Save As dialog to choose a
 filename and folder in supported browsers. Otherwise they use ordinary downloads;
@@ -194,7 +195,7 @@ The workspace defaults to side-by-side **Split** view, with 38% for source.
 The selected view, split arrangement and sizes, panel widths and selected tabs,
 and Focus canvas are remembered in this browser.
 The canvas toolbar uses SVG icons with tooltips and accessible names; **Diagram**
-and **Source** remain available beside the filename. The left panel lists **Files**.
+and **Source** remain available beside the filename dropdown.
 The transition Inspector puts the target beside the source state and uses one
 trigger selector: Event, After (seconds), or Eventless. Guard and Actions are
 optional; existing guards and action bodies stay visible. Multiple transition
@@ -206,10 +207,9 @@ source-to-target arrow is reserved for the transition heading.
 
 The source editor has a document toolbar for New document, Open document and
 Save XML, using the same grouped icon controls as the diagram toolbar and the
-editor’s background colour. Save SVG is in the diagram toolbar. The Files panel
-is reserved for the document list. The Files folder button is available at every
-screen size: it hides/reopens the explorer on wide screens and toggles its drawer
-on smaller screens. The visibility choice is remembered in this browser.
+editor’s background colour. Save SVG is in the diagram toolbar. The filename
+dropdown replaces the Explorer panel and gives access to browser-saved drafts
+and all 17 examples. Open document loads files from the device.
 The editor toolbar also has Find and replace, with literal text matching,
 previous/next navigation, Match case, Replace and Replace all. Matches wrap
 around the document. Replace all is a single undo step. Ctrl/Command+F opens
@@ -241,10 +241,9 @@ all start visible for new users. Errors always remain visible.
 Guard results are shown only for transitions with an explicit guard. It
 follows new entries while scrolled to the bottom; **Clear** empties the log.
 
-On narrower screens, the folder button opens Files; in portrait tablet
-layouts the inspector button opens the right-hand panels. Tap outside a panel
+In portrait tablet layouts the inspector button opens the right-hand panels. Tap outside a panel
 or press Escape to close it. Touch devices use larger tool targets. The
-**Focus canvas** icon, or Command/Ctrl + period, hides both side panels.
+**Focus canvas** icon, or Command/Ctrl + period, hides Inspector/Runner.
 
 Compound states can be collapsed from the Inspector. Boundary transitions connect to the collapsed box;
 internal transitions are hidden. An active descendant highlights the collapsed
@@ -306,6 +305,6 @@ divider to resize either arrangement. Each arrangement’s split size is remembe
 separately across reloads in this browser, as a proportion of the available space.
 Settings is available in the side-panel tab.
 
-The Explorer and right-hand panel widths are also remembered across reloads in
-this browser. Smaller windows temporarily constrain the panels to leave room for
-the chart; their preferred widths return when the window is enlarged.
+The right-hand panel width is remembered across reloads in this browser.
+Smaller windows temporarily constrain it to leave room for the chart; its
+preferred width returns when the window is enlarged.
