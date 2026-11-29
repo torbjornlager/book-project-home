@@ -70,6 +70,8 @@
         continue;
       }
       let name = b.dataset.icon || ids[b.id] || labels[label] || (b.dataset.add ? b.dataset.add : null);
+      // Panel actions use their labels; only Add needs the compact plus symbol.
+      if (b.closest('#inspector, #run') && label !== '+ Add') name = null;
       if (b.dataset.view) name = {diagram:'diagram',split:'split',source:'code'}[b.dataset.view];
       if (b.closest('#files') && !b.classList.contains('file-remove')) name = 'file';
       if (!name) continue;
@@ -92,14 +94,14 @@
   function inspector(root) {
     if (!root || root.querySelector('.ui-section')) { decorate(root); return; }
     const headings = [...root.querySelectorAll(':scope > .section-title')];
-    const names = {'DATAMODEL · PROLOG SOURCE':['Datamodel','code'],'ENTRY ACTIONS':['Entry actions','play'],'EXIT ACTIONS':['Exit actions','stop'],'CHILD STATES':['Child states','structure'],'DEFERRED EVENTS':['Deferred events','clock'],'SPAWNED ACTORS':['Actors','structure'],'SUBCHART':['Subchart tools','copy']};
+    const names = {'DATAMODEL · PROLOG SOURCE':'Datamodel','ENTRY ACTIONS':'Entry actions','EXIT ACTIONS':'Exit actions','CHILD STATES':'Child states','DEFERRED EVENTS':'Deferred events','SPAWNED ACTORS':'Actors','SUBCHART':'Subchart tools'};
     for (const heading of headings) {
       const key=[...heading.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
       if (!names[key]) continue;
       const elements=[]; for(let e=heading.nextSibling;e && !(e.nodeType===1 && e.classList.contains('section-title'));e=e.nextSibling) if(!(e.nodeType===1 && e.classList.contains('insp-actions'))) elements.push(e);
       const meaningful=elements.some(e=> e.nodeType===1 && (e.matches('.card,.tools-card') || e.querySelector('.tsum') || (e.matches('textarea,input') && e.value.trim()) || e.querySelector('textarea')?.value.trim()));
       const details=document.createElement('details'); details.className='ui-section';
-      const summary=document.createElement('summary'); summary.append(icon(names[key][1]), document.createTextNode(names[key][0]));
+      const summary=document.createElement('summary'); summary.append(document.createTextNode(names[key]));
       for(const b of [...heading.querySelectorAll('button')]) summary.append(b);
       details.append(summary); heading.before(details); heading.remove();
       const content=document.createElement('div'); content.className='ui-section-body'; content.append(...elements); details.append(content);

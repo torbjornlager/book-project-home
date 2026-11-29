@@ -203,6 +203,10 @@ visible above Actions, with arrows for changing the order.
 
 The Inspector groups data, actions and advanced tools into
 expandable sections. The right panel contains Inspector, Runner and Settings.
+Inspector and Runner share sentence-case section headings and compact form
+styling. Collapsible sections use a chevron on the left; action buttons use
+text labels, with a plus for Add. Prolog fields and event buttons share one
+monospace type style.
 For states and parallel states, the Inspector follows Entry actions, Child
 states, Transitions, then Exit actions. Entry and exit actions are optional:
 their fields start empty, entering actions creates one element, and clearing

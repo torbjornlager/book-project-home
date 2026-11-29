@@ -1071,7 +1071,7 @@ function stateInspector(box, n) {
   }
 
   if (allow.includes('go') && n.kind !== 'history') {
-    box.append(h('div', { class: 'section-title' }, 'TRANSITIONS · IN PRIORITY ORDER', h('button', { onclick: () => edit(() => { selEl = SXML.addTransition(model.doc, n.el, ''); }) }, '+ Add')));
+    box.append(h('div', { class: 'section-title' }, 'Transitions · in priority order', h('button', { onclick: () => edit(() => { selEl = SXML.addTransition(model.doc, n.el, ''); }) }, '+ Add')));
     n.transitions.forEach((t, i) => {
       box.append(h('div', { class: 'trow' },
         h('button', { class: 'tsum', title: 'Edit this transition', onclick: () => select(t.key, { reveal: false }) }, summary(t)),
@@ -1087,8 +1087,8 @@ function stateInspector(box, n) {
     box.append(h('div', { class: 'section-title' }, 'DEFERRED EVENTS', h('button', { onclick: () => edit(() => { selEl = SXML.addItem(model.doc, n.el, 'defer'); }) }, '+ Add')));
     for (const d of n.defers) {
       box.append(h('div', { class: 'card' + (focusItem === d.key ? ' focus' : '') },
-        h('div', { class: 'card-top' }, h('span', {}, '<defer>'), h('button', { class: 'mini', title: 'Remove', onclick: () => edit(() => { d.el.remove(); selEl = n.el; }) }, '×')),
-        field('On', input(d.key + '/on', d.on, v => edit(() => SXML.setAttr(d.el, 'on', v)))),
+        h('div', { class: 'card-top' }, h('span', {}, '<defer>'), h('button', { class: 'mini', title: 'Remove', onclick: () => edit(() => { d.el.remove(); selEl = n.el; }) }, 'Remove')),
+        field('On', input(d.key + '/on', d.on, v => edit(() => SXML.setAttr(d.el, 'on', v)), { class: 'prolog-code' })),
         field('If', input(d.key + '/if', d.cond, v => edit(() => SXML.setAttr(d.el, 'if', v)), { placeholder: 'true', class: 'prolog-code' }))));
     }
   }
@@ -1096,7 +1096,7 @@ function stateInspector(box, n) {
     box.append(h('div', { class: 'section-title' }, 'SPAWNED ACTORS', h('button', { onclick: () => edit(() => { selEl = SXML.addItem(model.doc, n.el, 'spawn'); }) }, '+ Add')));
     for (const s of n.spawns) {
       const card = h('div', { class: 'card' + (focusItem === s.key ? ' focus' : '') },
-        h('div', { class: 'card-top' }, h('span', {}, '<spawn>'), h('button', { class: 'mini', title: 'Remove', onclick: () => edit(() => { s.el.remove(); selEl = n.el; }) }, '×')),
+        h('div', { class: 'card-top' }, h('span', {}, '<spawn>'), h('button', { class: 'mini', title: 'Remove', onclick: () => edit(() => { s.el.remove(); selEl = n.el; }) }, 'Remove')),
         field('Type', selectBox(s.key + '/type', SXML.SPAWN_TYPES.map(t => [t, t]), s.type, v => edit(() => {
           s.el.setAttribute('type', v);
           for (const a of ['goal', 'callback', 'state', 'children']) if (!SXML.SPAWN_REQUIRED[v].includes(a)) s.el.removeAttribute(a);
@@ -1159,7 +1159,7 @@ function transitionInspector(box, t) {
     const value = input(mode === 'event' ? 'on' : 'after', mode === 'event' ? t.on : t.after, next => {
       ui[mode] = next;
       edit(() => setTransitionTrigger(t.el, mode, next));
-    }, {placeholder: mode === 'event' ? 'Event pattern' : 'Seconds', inputmode: mode === 'after' ? 'decimal' : 'text',
+    }, {class: mode === 'event' ? 'prolog-code' : '', placeholder: mode === 'event' ? 'Event pattern' : 'Seconds', inputmode: mode === 'after' ? 'decimal' : 'text',
       'aria-label': mode === 'event' ? 'Event pattern' : 'Delay in seconds', disabled: readOnly});
     triggerControls.append(value);
     if (mode === 'after') triggerControls.append(h('span', {class: 'transition-unit'}, 's'));

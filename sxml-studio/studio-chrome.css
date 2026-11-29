@@ -57,13 +57,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .ui-section{border-top:1px solid var(--line);margin-top:6px;padding-top:0}
 .ui-section>summary{display:flex;align-items:center;gap:6px;min-height:32px;font-size:calc(12px * var(--ui-font-scale,1));cursor:pointer;list-style:none;font-weight:600}
 .ui-section>summary::-webkit-details-marker{display:none}
-.ui-section>summary::after{content:'›';margin-left:auto;color:var(--muted);font-size:calc(18px * var(--ui-font-scale,1));transform:rotate(0deg)}
-.ui-section[open]>summary::after{transform:rotate(90deg)}
-.ui-section>summary>.ui-icon{width:16px;height:16px;color:var(--muted)}
 .ui-section>summary>button{margin-left:auto;border:0;background:transparent;padding:5px;min-width:28px;min-height:28px}
-.ui-section>summary:has(button)::after{margin-left:0}
 .ui-section-body{padding:0 0 4px}.ui-section-body .hint{font-size:calc(12px * var(--ui-font-scale,1))}
-#inspector .section-title{font-size:calc(10px * var(--ui-font-scale,1));letter-spacing:.6px;margin-top:10px}
+#inspector .section-title{border-top:1px solid var(--line);margin:6px 0 0}
 #inspector .section-title button{font-size:calc(11px * var(--ui-font-scale,1));min-height:28px;border:0}
 .card,.tools-card{border-radius:8px;background:var(--panel);box-shadow:none}
 .card-top{font-size:calc(12px * var(--ui-font-scale,1))}.insp-actions button{font-size:calc(12px * var(--ui-font-scale,1));min-height:34px}
@@ -115,7 +111,7 @@ body[data-focus=true] .workspace,body[data-focus=true] .query-pane,body[data-foc
 .transition-arrow{color:var(--muted);flex:none}
 #inspector.compact-transition .transition-heading input{width:auto;flex:1;min-width:0}
 #inspector.compact-transition input,#inspector.compact-transition select,#inspector.compact-transition textarea{font-size:calc(13px * var(--ui-font-scale,1));padding:5px 8px;border-radius:5px;line-height:1.4;min-height:32px}
-#inspector.compact-transition textarea{width:100%;margin-top:8px;resize:vertical}
+#inspector.compact-transition textarea{width:100%;margin-top:0;resize:vertical}
 .compact-transition .field{grid-template-columns:calc(48px * var(--ui-font-scale,1)) minmax(0,1fr);gap:8px;margin-bottom:8px}
 .transition-trigger-controls{display:flex;align-items:center;gap:6px;min-width:0}
 #inspector.compact-transition .transition-trigger-controls select{width:auto;flex:none}
@@ -123,9 +119,9 @@ body[data-focus=true] .workspace,body[data-focus=true] .query-pane,body[data-foc
 .transition-unit{color:var(--muted);font-size:calc(12px * var(--ui-font-scale,1))}
 .transition-option-row{margin:0 0 8px}
 .transition-optional,.transition-delete{border:0;background:transparent;padding:2px 0;font-size:calc(12px * var(--ui-font-scale,1));color:var(--accent)}
-.transition-section{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
-.transition-priority-title{margin:0 0 8px;font-size:inherit;font-weight:600}
-.transition-section>summary{font-size:calc(12px * var(--ui-font-scale,1));color:var(--muted);cursor:pointer}
+.transition-section{border-top:1px solid var(--line);padding-top:0;margin-top:6px}
+.transition-priority-title{margin:0}
+.transition-section>summary{cursor:pointer}
 .transition-section[open]>summary{margin-bottom:8px}
 .transition-section .tsum[aria-current=true]{border-color:var(--accent)}
 .transition-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:calc(11px * var(--ui-font-scale,1));color:var(--muted)}
@@ -169,7 +165,7 @@ body[data-focus=true] .workspace,body[data-focus=true] .query-pane,body[data-foc
 #run input,#run select{font-family:inherit;font-size:calc(12px * var(--ui-font-scale,1));line-height:1.4;padding:5px 8px;min-height:32px}
 #run .event-row input{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:calc(12px * var(--ui-font-scale,1));min-height:24px;padding:2px 8px}
 #run .event-row button{width:32px;min-width:32px;height:24px;min-height:24px;padding:2px 6px!important}
-#run .example-event-buttons button{padding:2px 9px;min-height:24px}
+#run .example-event-buttons button{padding:2px 8px;min-height:24px}
 #run .log-title{padding:5px 14px;font-family:inherit}
 #run .log-title input{min-height:0;padding:0}
 #run .log{padding:6px 14px;font-family:inherit;line-height:1.4}
@@ -220,3 +216,24 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 .workspace-tabs,.editor-tabs,.side-tabs{box-sizing:border-box;height:52px;min-height:52px;flex:none}
 .side-tabs button{box-sizing:border-box;height:100%}
 @media(max-width:860px){.workspace-tabs,.editor-tabs,.side-tabs{height:50px;min-height:50px}}
+
+/* Inspector and Runner share headings, disclosures, fields and action labels. */
+.query-pane{--panel-heading-size:calc(12px * var(--ui-font-scale,1));--prolog-font:ui-monospace,"SFMono-Regular",Consolas,monospace;--prolog-size:calc(13px * var(--ui-font-scale,1))}
+#inspector .section-title,#inspector .ui-section>summary,#inspector .transition-section>summary,#inspector .transition-priority-title,#inspector .tools-card>summary,#run .debug-heading,#run .log-title{display:flex;align-items:center;gap:6px;min-height:32px;font-family:inherit;font-size:var(--panel-heading-size);font-weight:600;letter-spacing:0;color:var(--fg);line-height:1.4}
+#inspector .ui-section>summary,#inspector .transition-section>summary,#inspector .tools-card>summary{list-style:none;cursor:pointer}
+#inspector summary::-webkit-details-marker{display:none}
+#inspector .ui-section>summary::before,#inspector .transition-section>summary::before,#inspector .tools-card>summary::before{content:'';width:6px;height:6px;flex:none;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);margin:0 4px 0 2px}
+#inspector details[open]>summary::before{transform:rotate(45deg)}
+#inspector .section-title>button,#inspector .ui-section>summary>button{margin-left:auto;font-size:var(--panel-heading-size);font-weight:var(--ui-font-weight,500);min-height:28px;padding:4px 8px;background:transparent;border:0}
+#inspector .card-top button,#inspector .insp-actions button,#inspector .transition-delete,#inspector .transition-optional,#inspector .tools-card button,#inspector .ui-section-body>button{font-size:var(--panel-heading-size);padding:4px 8px;min-height:28px;border:0;background:transparent}
+#inspector .card-top button:hover:enabled,#inspector .insp-actions button:hover:enabled,#inspector .transition-delete:hover:enabled{color:var(--error)}
+#inspector .tools-card{border:0;border-top:1px solid var(--line);padding:0;margin:6px 0;background:transparent;border-radius:0}
+#inspector .tools-card[open]>summary{margin-bottom:6px}
+#inspector .ui-section-body .card{background:var(--raised);border-radius:6px;padding:8px;margin-bottom:6px}
+#inspector input:not([type=radio]),#inspector select,#inspector textarea,#run .event-row input{border:1px solid var(--line);border-radius:5px!important;background:var(--panel)!important;padding-inline:8px}
+#inspector .prolog-code,#inspector .tsum b,#run .event-row input,#run .example-event-buttons button,#run .log .trace,#run .log .out,#run .log code{font-family:var(--prolog-font);font-size:var(--prolog-size);font-weight:var(--ui-font-weight,500);line-height:1.4}
+#run .example-events{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}
+#run .example-event-buttons{margin:0 0 6px}
+#run .debug-heading{margin:0 0 6px}
+#run .log-title{margin:0;padding:0 14px}
+@media(pointer:coarse){#inspector .ui-section>summary,#inspector .transition-section>summary,#inspector .tools-card>summary,#inspector .section-title>button,#inspector .ui-section>summary>button,#inspector .card-top button,#inspector .insp-actions button,#inspector .transition-delete,#inspector .transition-optional,#inspector .tools-card button,#inspector .ui-section-body>button{min-height:44px}}
