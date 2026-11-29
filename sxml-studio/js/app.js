@@ -1025,7 +1025,7 @@ function datamodelField(box, n) {
 }
 
 function summary(t) {
-  const trig = SXMLDiagram.trigger(t) || 'always';
+  const trig = SXMLDiagram.trigger(t) || 'Eventless';
   return [h('b', {}, trig), t.to.length ? ' · to ' + t.to.join(' ') : ' · stay'];
 }
 

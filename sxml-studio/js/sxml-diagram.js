@@ -55,7 +55,7 @@
   const cut = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 
   function trigger(t) {
-    let s = '';
+    let s = 'Eventless';
     if (t.on != null) s = one(t.on);
     else if (t.after != null) s = 'after ' + one(t.after);
     if (t.cond != null && one(t.cond)) s += (s ? ' ' : '') + '[' + one(t.cond) + ']';
@@ -115,7 +115,7 @@
     if (n.kind !== 'history') {
       for (const t of n.transitions) if (!t.to.length) {
         const trig = (t.source.transitions.length > 1 ? (t.index + 1) + "." : "") + trigger(t), body = one(t.body);
-        lines.push({ kw: trig ? '' : 'always', text: trig + (body ? (trig ? ' / ' : '/ ') + body : ''), item: t, internal: true });
+        lines.push({ kw: trig ? '' : 'Eventless', text: trig + (body ? (trig ? ' / ' : '/ ') + body : ''), item: t, internal: true });
       }
     }
     for (const e of n.onexit) lines.push({ kw: 'exit /', text: one(e.body), item: e });

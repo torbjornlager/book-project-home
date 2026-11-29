@@ -29,6 +29,11 @@ for (const [text, expected] of cases) assert.deepEqual(parseTrigger(text), expec
 for (const t of [{on: 'go(X)', cond: 'X > 1'}, {after: '3'}, {cond: 'ok'}, {on: 'e'}])
   assert.deepEqual(parseTrigger(editableTrigger(t)), {on: t.on ?? null, after: t.after ?? null, cond: t.cond ?? null});
 assert.equal(editableTrigger({on: 'go', cond: '   '}), 'go');
+assert.equal(SXMLDiagram.trigger({}), 'Eventless');
+assert.equal(SXMLDiagram.trigger({cond: 'ready'}), 'Eventless [ready]');
+assert.equal(SXMLDiagram.trigger({on: 'always'}), 'always', 'Actual event names stay unchanged.');
+assert.equal(editableTrigger({}), '', 'The display label must not become an event when editing.');
+assert.deepEqual(parseTrigger(editableTrigger({cond:'ready'})), {on:null,after:null,cond:'ready'});
 
 // Double-click intent.
 const box = {x: 0, y: 0, w: 100, h: 120};
