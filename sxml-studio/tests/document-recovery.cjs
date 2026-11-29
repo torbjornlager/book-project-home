@@ -5,7 +5,7 @@ const app = fs.readFileSync(require('node:path').join(__dirname, '../js/app.js')
 const source = app.slice(app.indexOf('function saveRecovery()'), app.indexOf('/* ---------- source editor'));
 let stored, draft = '<statechart/>', messages = [];
 const file = {name:'example.xml',url:'examples/example.xml',source:draft,workspaceId:'stable-id'};
-const sandbox = {programs:[file], current:0, loadedIndex:0, editor:{getValue:()=>draft}, RECOVERY_STORAGE:'test',
+const sandbox = {TOUR_DEMO:false,programs:[file], current:0, loadedIndex:0, editor:{getValue:()=>draft}, RECOVERY_STORAGE:'test',
   localStorage:{setItem(key,value){stored=JSON.parse(value);}}, console:{warn(){}}, status:message=>messages.push(message)};
 vm.createContext(sandbox); vm.runInContext(source,sandbox);
 sandbox.saveRecovery();
@@ -87,3 +87,9 @@ assert.equal(session.hasUnsavedChanges(),false,'Saving a parent also saves edits
   assert.equal(shown,'embedded embedded latest child','Navigation must flush the latest nested edits through every ancestor before loading the parent.');
   console.log('Checked nested navigation before the parse debounce and saved-parent dirty state.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+const beforeTour=JSON.stringify(stored);
+sandbox.TOUR_DEMO=true;draft='temporary tour example';
+assert.equal(sandbox.saveRecovery(),true);
+assert.equal(JSON.stringify(stored),beforeTour,'The temporary example must never replace the user’s recovery data.');
+sandbox.TOUR_DEMO=false;

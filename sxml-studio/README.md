@@ -196,14 +196,15 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 
 ## Navigation and debugging
 
-**Tour** at the top starts an optional guided walkthrough of documents, editing,
-layout, Inspector, Runner and settings. Use Next/Back or the left/right arrow keys.
-Skip tour or Escape leaves at any point. The tour previews panels without editing
-the chart or starting execution, then restores the original view, panel, scroll
-positions, selection and diagram viewport. The floating-toolbar step selects a
-visible state to show its controls; the layout step opens Advanced layout.
-When the chart contains a parallel state, a further step selects it and shows
-Region arrangement. Descriptions include the same icons as the toolbar. It never starts automatically and can be repeated.
+**Tour** at the top starts a guided walkthrough in an isolated copy of the
+Parallel example, so all 13 steps are always available. Use Next/Back or the
+left/right arrow keys. Skip tour or Escape returns to your chart. Your editor,
+unsaved changes, Undo history, nested charts, runtime, trace and workspace stay
+in the original page. The example never writes recovery data or workspace
+preferences; reloading during a tour still recovers your own document.
+The floating-toolbar step selects a state, and Region arrangement selects a
+parallel state. Descriptions include the same icons as the toolbar. The tour
+never starts automatically and can be repeated.
 
 The workspace defaults to side-by-side **Split** view, with 38% for source.
 The selected view, split arrangement and sizes, panel width and selected tab

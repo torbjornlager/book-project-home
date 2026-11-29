@@ -2,19 +2,19 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), vm = requ
 const code = fs.readFileSync(path.join(__dirname,'../js/studio-tour.js'),'utf8');
 const elements = new Map(), listeners = {}, shown = [], restored = [], pending = [];
 const document = {activeElement:null, getElementById:id => element(id), querySelector:() => null,
-  querySelectorAll:() => [], addEventListener(){}};
+  querySelectorAll:() => [], createElement(){return {style:{},contentWindow:{},addEventListener(){},remove(){this.removed=true;},focus(){document.activeElement=this;}};}, addEventListener(){}};
 function element(id) {
   if (!elements.has(id)) elements.set(id,{id,style:{},disabled:false,open:false,
-    querySelector(){return null;},replaceChildren(...children){this.children=children;},classList:{toggle(){}},getBoundingClientRect:()=>({width:340,height:280}),
+    querySelector(){return null;},replaceChildren(...children){this.children=children;},append(child){this.child=child;},classList:{toggle(){}},getBoundingClientRect:()=>({width:340,height:280}),
     addEventListener(type,fn){this[type]=fn;},showModal(){this.open=true;},close(){this.open=false;},
     focus(){document.activeElement=this;},click(){if(!this.disabled)this.onclick();}});
   return elements.get(id);
 }
 const context = {document,innerWidth:1280,innerHeight:800,requestAnimationFrame:fn=>{fn();return 1;},cancelAnimationFrame(){},
-  ResizeObserver:class{observe(){}},addEventListener(type,fn){listeners[type]=fn;}};
+  URL,location:{href:'https://example.test/index.html?private=draft#07',origin:'https://example.test'},setTimeout:()=>1,clearTimeout(){},ResizeObserver:class{observe(){}},addEventListener(type,fn){listeners[type]=fn;}};
 context.window = context;
 vm.runInNewContext(code,context);
-const {placeCard,chooseState,chooseParallel,renderDescription,attach,steps} = context.SXMLTour;
+const {placeCard,chooseState,chooseParallel,renderDescription,attach,launchDemo,steps} = context.SXMLTour;
 function rect(left,top,width,height){return {left,top,right:left+width,bottom:top+height};}
 for(const viewport of [{width:1280,height:800},{width:768,height:1024},{width:375,height:667},{width:667,height:375}]) {
   const card={width:Math.min(360,viewport.width-24),height:Math.min(300,viewport.height-24)};
@@ -68,13 +68,23 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(pending.at(-1)(),false,'An abandoned step must not change the selection after restoration.');
   assert(!element('studio-tour').open,'Skipping while a step is preparing must not reopen the tour.');
   assert.equal(restored.length,4);
-  attach({hasParallel:()=>false,capture:()=>original,show:async()=>{},restore(){}});
+  attach({capture:()=>original,show:async()=>{},restore(){}});
   element('start-tour').click();await flush();
-  assert.equal(element('tour-progress').max,steps.length-1,'Skip the region step when there is no parallel state.');
-  for(let i=0;i<5;i++){element('tour-next').click();await flush();}
-  assert.equal(element('tour-title').textContent,'Let the layout do the work');
-  element('tour-next').click();await flush();
-  assert.equal(element('tour-title').textContent,'Move around the chart');
+  assert.equal(element('tour-progress').max,steps.length,'The isolated example must always show every step.');
   element('tour-skip').click();
+  launchDemo();element('start-tour').click();
+  const shell=element('tour-demo-shell'), demo=shell.child;
+  assert(shell.open);assert.equal(demo.src,'https://example.test/index.html?tour=demo#06');
+  listeners.message({source:{},origin:context.location.origin,data:{type:'sxml-tour-done'}});
+  assert(shell.open,'Ignore messages from another frame.');
+  listeners.message({source:demo.contentWindow,origin:context.location.origin,data:{type:'sxml-tour-ready'}});
+  assert.equal(element('tour-demo-loading').hidden,true);assert.equal(demo.style.visibility,'');
+  listeners.message({source:demo.contentWindow,origin:'https://untrusted.test',data:{type:'sxml-tour-done'}});
+  assert(shell.open,'Ignore messages from a different origin.');
+  listeners.message({source:demo.contentWindow,origin:context.location.origin,data:{type:'sxml-tour-done'}});
+  assert(!shell.open);assert(demo.removed);assert.equal(document.activeElement.id,'start-tour');
+  element('start-tour').click();listeners.message({source:shell.child.contentWindow,origin:context.location.origin,data:{type:'sxml-tour-error'}});
+  assert.equal(element('tour-demo-retry').hidden,false);
+  element('tour-demo-close').click();assert(!shell.open);
   console.log('Checked tour placement on desktop/tablet/phone, navigation, restart, finish, skip, Escape and skipping during an asynchronous step.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

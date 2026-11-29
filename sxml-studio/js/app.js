@@ -6,6 +6,7 @@ const EXAMPLES = [
   '07 deferred-events', '08 closure', '09 gcd', '10 shared-database', '11 boxshop-1', '12 boxshop-2',
   '13 spawn-actor', '14 spawn-toplevel', '15 spawn-server', '16 spawn-supervisor', '17 spawn-statechart'
 ];
+const TOUR_DEMO = new URLSearchParams(location.search).get('tour') === 'demo';
 const RECOVERY_STORAGE = 'trinity-sxml-studio.recovery.v1';
 const LEGACY_STORAGE = 'trinity-sxml-studio.explorer.v1';
 const examplePrograms = () => EXAMPLES.map(name => ({ name: name + '.xml', url: 'examples/' + encodeURIComponent(name + '.xml'), source: null }));
@@ -38,10 +39,11 @@ function restoreRecovery() {
     return null;
   }
 }
-const recoveredDocuments = restoreRecovery();
+const recoveredDocuments = TOUR_DEMO ? null : restoreRecovery();
 const programs = recoveredDocuments || [{name:'untitled.xml', source:null}];
 
 function saveRecovery() {
+  if (TOUR_DEMO) return true;
   try {
     const chain = [];
     for (let p = programs[current]; p; p = p.parent) chain.unshift(p);
@@ -1974,11 +1976,12 @@ const recoveredEdits = recoveredDocuments?.some(p => p.draft != null && p.draft 
 if (!recoveredDocuments || (wanted && !recoveredEdits)) {
   programs.splice(0, programs.length, wanted || {name:'untitled.xml', source:SXML.blank()});
 }
-selectFile(programs.length - 1);
+const initialDocument = selectFile(programs.length - 1);
 
 
 /* The tour previews panels without persisting its temporary arrangement. */
 document.addEventListener('DOMContentLoaded', () => {
+  if (!TOUR_DEMO) { SXMLTour.launchDemo(); return; }
   let layoutPreview = null;
   function closeLayoutPreview() {
     if (!layoutPreview) return;
@@ -2003,7 +2006,7 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.assign(panel.style, {left:Math.max(12, left)+'px', top:(innerWidth <= 600 ? 12 : Math.max(12, Math.min(button.bottom + 6, innerHeight - rect.height - 12)))+'px'});
   }
   SXMLTour.attach({
-    hasParallel() { return !!SXMLTour.chooseParallel(model?.nodes || [], diagram.nodeEls || new Map()); },
+    done() { parent.postMessage({type:'sxml-tour-done'}, location.origin); },
     capture() {
       const original = {view:document.body.dataset.view,
         side:document.querySelector('.side-tabs [aria-selected="true"]').id.replace('tab-', ''),
@@ -2043,4 +2046,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }));
     }
   });
+  initialDocument.then(() => diagram.pending).then(() => {
+    if (!SXMLTour.chooseParallel(model?.nodes || [], diagram.nodeEls || new Map())) throw new Error('The parallel example could not be loaded.');
+    $('start-tour').click();
+    parent.postMessage({type:'sxml-tour-ready'}, location.origin);
+  }).catch(() => parent.postMessage({type:'sxml-tour-error'}, location.origin));
 }, {once:true});

@@ -14,8 +14,10 @@
   let saved;
   try { saved = JSON.parse(localStorage.getItem(STORAGE)); } catch (_) { /* Use the default arrangement. */ }
   const preferences = normalize(saved);
+  const demo = /(?:^|[?&])tour=demo(?:&|$)/.test(global.location?.search || '');
   function save(changes) {
     Object.assign(preferences, normalize(changes, preferences));
+    if (demo) return;
     try { localStorage.setItem(STORAGE, JSON.stringify(preferences)); } catch (_) { /* Keep preferences for this session. */ }
   }
   global.SXMLWorkspace = {preferences, save};

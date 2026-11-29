@@ -49,3 +49,11 @@ assert.equal(preview.document.body.dataset.view,'source');assert.equal(node('run
 preview.setView('diagram');preview.showSide('inspector');
 assert.equal(changes.length,2);assert.equal(fits,1);
 console.log('Checked temporary tour views/panels preserve saved preferences and normal controls still save.');
+
+let demoWrites=0;
+const demoContext={location:{search:'?tour=demo'},localStorage:{getItem:()=>JSON.stringify(defaults),setItem(){demoWrites++;}}};
+demoContext.window=demoContext;vm.runInNewContext(code,demoContext);
+demoContext.SXMLWorkspace.save({view:'diagram'});
+assert.equal(demoContext.SXMLWorkspace.preferences.view,'diagram');
+
+assert.equal(demoWrites,0,'The isolated tour must not write workspace preferences.');

@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   const steps = [
-    {title:'Welcome to SXML Studio', text:'Create, edit and run a statechart in one workspace. This short tour shows you where everything lives. Your chart stays as it is, and your workspace is restored when you finish or skip.'},
+    {title:'Welcome to SXML Studio', text:'This tour uses a temporary copy of the Parallel example to show every feature. Your own chart, including unsaved changes, stays untouched. Finish or skip to return to your workspace.'},
     {title:'Open, create and save', target:'.source-toolbar [aria-label="Document actions"]', view:'source', text:'{new} New starts a blank chart. {open} Open offers your own documents and 17 hosted examples. {save} Save document saves a copy through your device; unsaved work is recovered automatically after a reload.'},
     {title:'Edit the SXML source', target:'.CodeMirror', view:'source', text:'Edit the XML here and the diagram updates automatically. XML problems appear below the editor. {source-search} Find and replace searches your source; {source-format} Format XML tidies indentation.'},
     {title:'Choose your view', target:'.view-switch', view:'source', text:'{code} Source gives the editor more room. {diagram} Diagram gives the drawing more room. {split} Split shows both; its menu lets you arrange them side by side or one above the other.'},
@@ -59,11 +59,10 @@
     const byId = id => document.getElementById(id);
     const dialog = byId('studio-tour'), card = byId('tour-card'), ring = byId('tour-highlight');
     const next = byId('tour-next'), back = byId('tour-back'), start = byId('start-tour');
-    let activeSteps = steps;
     let index = 0, saved = null, generation = 0, frame = 0;
     function position() {
       if (!dialog.open) return;
-      const step = activeSteps[index];
+      const step = steps[index];
       let targets = step.target ? [...document.querySelectorAll(step.target)] : [];
       if (!targets.length && step.fallback) targets = [...document.querySelectorAll(step.fallback)];
       const rectangles = targets.map(target => target.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
@@ -80,13 +79,13 @@
     }
     function schedulePosition() { cancelAnimationFrame(frame); frame = requestAnimationFrame(position); }
     async function showStep() {
-      const token = ++generation, step = activeSteps[index];
+      const token = ++generation, step = steps[index];
       byId('tour-title').textContent = step.title;
       renderDescription(byId('tour-description'), step.text, name => document.getElementById(name)?.querySelector('svg')?.cloneNode(true) || global.SXMLChrome?.icon(name));
-      byId('tour-count').textContent = 'Step ' + (index + 1) + ' of ' + activeSteps.length;
+      byId('tour-count').textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
       byId('tour-progress').value = index + 1;
       back.disabled = index === 0;
-      next.textContent = index === activeSteps.length - 1 ? 'Finish' : 'Next';
+      next.textContent = index === steps.length - 1 ? 'Finish' : 'Next';
       await api.show(step, () => dialog.open && token === generation);
       if (!dialog.open || token !== generation) return;
       position();
@@ -99,16 +98,16 @@
       const original = saved; saved = null;
       api.restore(original);
       start.focus();
+      api.done?.();
     }
     start.onclick = () => {
       if (dialog.open) return;
-      activeSteps = steps.filter(step => !step.selectParallel || (api.hasParallel?.() ?? true));
-      byId('tour-progress').max = activeSteps.length;
+      byId('tour-progress').max = steps.length;
       saved = api.capture();
       for (const popover of document.querySelectorAll(':popover-open')) popover.hidePopover();
       index = 0; dialog.showModal(); showStep();
     };
-    next.onclick = () => { if (index === activeSteps.length - 1) finish(); else { index++; showStep(); } };
+    next.onclick = () => { if (index === steps.length - 1) finish(); else { index++; showStep(); } };
     back.onclick = () => { if (index > 0) { index--; showStep(); } };
     byId('tour-skip').onclick = finish;
     dialog.addEventListener('cancel', event => { event.preventDefault(); finish(); });
@@ -121,5 +120,41 @@
     document.addEventListener('scroll', schedulePosition, true);
     new ResizeObserver(schedulePosition).observe(card);
   }
-  global.SXMLTour = {steps, placeCard, chooseState, chooseParallel, renderDescription, attach};
+  function launchDemo() {
+    const start = document.getElementById('start-tour'), shell = document.getElementById('tour-demo-shell');
+    const loading = document.getElementById('tour-demo-loading'), message = document.getElementById('tour-demo-status');
+    const retry = document.getElementById('tour-demo-retry');
+    let frame = null, timer = null;
+    function close() {
+      clearTimeout(timer); frame?.remove(); frame = null; shell.close(); start.focus();
+    }
+    function failed() {
+      clearTimeout(timer); message.textContent = 'The tour example could not be loaded. Your chart is unchanged.'; retry.hidden = false;
+    }
+    function load() {
+      clearTimeout(timer); frame?.remove(); loading.hidden = false; retry.hidden = true;
+      message.textContent = 'Loading the tour example…';
+      frame = document.createElement('iframe'); frame.title = 'SXML Studio guided tour'; frame.style.visibility = 'hidden';
+      const url = new URL('index.html', location.href); url.search = '?tour=demo'; url.hash = '06';
+      frame.src = url.href; frame.addEventListener('error', failed); shell.append(frame);
+      timer = setTimeout(failed, 20000);
+    }
+    start.onclick = () => {
+      if (shell.open) return;
+      for (const popover of document.querySelectorAll(':popover-open')) popover.hidePopover();
+      shell.showModal(); load(); document.getElementById('tour-demo-close').focus();
+    };
+    retry.onclick = load;
+    document.getElementById('tour-demo-close').onclick = close;
+    shell.addEventListener('cancel', event => {event.preventDefault(); close();});
+    window.addEventListener('message', event => {
+      if (!frame || event.source !== frame.contentWindow || event.origin !== location.origin) return;
+      if (event.data?.type === 'sxml-tour-done') close();
+      else if (event.data?.type === 'sxml-tour-error') failed();
+      else if (event.data?.type === 'sxml-tour-ready') {
+        clearTimeout(timer); loading.hidden = true; frame.style.visibility = ''; frame.focus();
+      }
+    });
+  }
+  global.SXMLTour = {steps, placeCard, chooseState, chooseParallel, renderDescription, attach, launchDemo};
 })(window);
