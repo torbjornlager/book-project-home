@@ -202,6 +202,9 @@ left/right arrow keys. Skip tour or Escape returns to your chart. Your editor,
 unsaved changes, Undo history, nested charts, runtime, trace and workspace stay
 in the original page. The example never writes recovery data or workspace
 preferences; reloading during a tour still recovers your own document.
+The Runner steps start the temporary example and send `e`, producing real trace
+and printed output. Going back to editing steps resets that run, and leaving the
+tour disposes its engine. Demo filters stay visible without changing your choices.
 The floating-toolbar step selects a state, and Region arrangement selects a
 parallel state. Descriptions include the same icons as the toolbar. The tour
 never starts automatically and can be repeated.

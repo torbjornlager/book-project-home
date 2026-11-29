@@ -14,7 +14,7 @@ const context = {document,innerWidth:1280,innerHeight:800,requestAnimationFrame:
   URL,location:{href:'https://example.test/index.html?private=draft#07',origin:'https://example.test'},setTimeout:()=>1,clearTimeout(){},ResizeObserver:class{observe(){}},addEventListener(type,fn){listeners[type]=fn;}};
 context.window = context;
 vm.runInNewContext(code,context);
-const {placeCard,chooseState,chooseParallel,renderDescription,attach,launchDemo,steps} = context.SXMLTour;
+const {placeCard,exampleWithOutput,chooseState,chooseParallel,renderDescription,attach,launchDemo,steps} = context.SXMLTour;
 function rect(left,top,width,height){return {left,top,right:left+width,bottom:top+height};}
 for(const viewport of [{width:1280,height:800},{width:768,height:1024},{width:375,height:667},{width:667,height:375}]) {
   const card={width:Math.min(360,viewport.width-24),height:Math.min(300,viewport.height-24)};
@@ -44,6 +44,11 @@ assert.equal(description.children[1],icon);assert.equal(icon['aria-hidden'],'tru
 assert.equal(description.children[2],' Save <xml> & keep your text.','Description text must never be interpreted as HTML.');
 renderDescription(description,'Use {save} Save.',()=>null);
 assert.equal(description.children.join(''),'Use  Save.','Labels remain available if an icon is missing.');
+const originalExample=fs.readFileSync(path.join(__dirname,'../examples/06 parallel.xml'),'utf8');
+const liveExample=exampleWithOutput(originalExample);
+assert(liveExample.includes("writeln('The tour received event e.')"));
+assert.equal(exampleWithOutput(liveExample),liveExample,'The live demo action must be added only once.');
+assert(!originalExample.includes('The tour received event e.'));
 const original={view:'split',side:'run',drawer:'',viewport:{tx:123,ty:456,k:1.2}};
 attach({capture:()=>original,show:async (step,isCurrent)=>{shown.push(step.title);pending.push(isCurrent);},restore:saved=>restored.push(saved)});
 const flush=()=>new Promise(resolve=>setImmediate(resolve));

@@ -78,7 +78,7 @@ assert.equal(session.hasUnsavedChanges(),false,'Saving a parent also saves edits
   const middle={name:'middle.xml',source:'original middle',parent:root};
   const child={name:'child.xml',source:'original child',parent:middle};
   let shown;const flushed=[];
-  const nested={programs:[root,middle,child],current:2,loadedIndex:2,editor:{getValue:()=> 'latest child',setValue:text=>shown=text,clearHistory(){}},
+  const nested={TOUR_DEMO:false,programs:[root,middle,child],current:2,loadedIndex:2,editor:{getValue:()=> 'latest child',setValue:text=>shown=text,clearHistory(){}},
     run:{},window:{},updateFileSelection(){},writeBack(p,text){flushed.push(p.name);p.parent.draft='embedded '+text;},
     clearTimeout(){},parseTimer:1,diagram:{},$:()=>({replaceChildren(){}}),reparse(){},showSide(){},runControls(){},saveRecovery(){},SXMLWorkspace:{preferences:{side:'inspector'}}};
   vm.createContext(nested);vm.runInContext(app.match(/async function selectFile\(index\) \{[\s\S]*?\n\}/)[0],nested);

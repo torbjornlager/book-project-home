@@ -1,4 +1,4 @@
-/* Optional, read-only introduction to the Studio. No dependencies. */
+/* Optional guided introduction to the Studio. No dependencies. */
 (function (global) {
   'use strict';
   const steps = [
@@ -11,10 +11,10 @@
     {title:'Arrange a parallel state', target:'#layout-popover', view:'diagram', layoutPreview:true, selectParallel:true, text:'A parallel state is selected so its Region arrangement control is visible. Choose Stacked, Side by side, or Follow chart to arrange its regions. This setting is saved with the diagram and affects the diagram only.'},
     {title:'Move around the chart', target:'#toolbar-group-view', view:'diagram', text:'Drag the background to move the chart, or hold Space and drag anywhere. Use {zoom-out} minus and {zoom-in} plus to zoom. {fit} Fit brings the whole chart back into view. {export} Save SVG saves the diagram.'},
     {title:'Inspect and edit a selection', target:'#inspector', view:'diagram', side:'inspector', text:'Inspector shows the selected state or transition. Edit its properties, actions and transitions here. The statechart owns the Datamodel; clicking its note in the diagram opens that section. On a tablet, the panels button opens this side panel.'},
-    {title:'Run and stop', target:'.chart-toolbar [aria-label="Run controls"]', view:'diagram', text:'{play} Run starts the current chart and highlights its active states. {stop} Stop ends the run. Chart-editing controls pause during execution. The tour leaves your running chart alone.'},
-    {title:'Send events in Runner', target:'#debug-tools', view:'diagram', side:'run', text:'The example events in your XML comment appear as buttons here. Send any event accepts a Prolog term. Press Return or the ! button to send it; the field clears and stays ready for the next event.'},
-    {title:'Follow trace and output', target:'.trace-output', view:'diagram', side:'run', text:'Watch the chart’s reactions and printed output here. The Trace and Output checkboxes at the bottom filter what you see, and remember your choice. Clear empties the display.'},
-    {title:'Make the workspace yours', target:'#settings', view:'diagram', side:'settings', text:'{settings} Settings adjusts colour mode, interface typography and diagram appearance. Your preferences are remembered in this browser. You can start this tour again at any time with the {help} Tour button at the top.'}
+    {title:'Run and stop', target:'.chart-toolbar [aria-label="Run controls"]', view:'diagram', runDemo:true, text:'{play} Run starts the current chart and highlights its active states. {stop} Stop ends the run. This temporary example is now running. Chart-editing controls pause during execution; your own chart stays untouched.'},
+    {title:'Send events in Runner', target:'#debug-tools', view:'diagram', side:'run', sendDemo:true, text:'The tour has sent the example event e. Both regions advance, and an action prints a message. Example events from the XML comment appear as buttons here. Send any event accepts a Prolog term. Press Return or the ! button to send it; the field clears and stays ready for the next event.'},
+    {title:'Follow trace and output', target:'.trace-output', view:'diagram', side:'run', sendDemo:true, text:'Here are the real trace and printed output from event e. ON shows the event, GO the transitions, DO the action, and IN the active states. The Trace and Output checkboxes at the bottom filter what you see, and remember your choice. Clear empties the display.'},
+    {title:'Make the workspace yours', target:'#settings', view:'diagram', side:'settings', keepDemo:true, text:'{settings} Settings adjusts colour mode, interface typography and diagram appearance. Your preferences are remembered in this browser. You can start this tour again at any time with the {help} Tour button at the top.'}
   ];
 
   // Choose a position beside the highlight when possible; on small screens,
@@ -31,6 +31,12 @@
     const overlap = p => Math.max(0, Math.min(p.left + card.width, target.right) - Math.max(p.left, target.left)) *
       Math.max(0, Math.min(p.top + card.height, target.bottom) - Math.max(p.top, target.top));
     return candidates.reduce((best, p) => overlap(p) < overlap(best) ? p : best);
+  }
+
+  // Add output only to the isolated example; the hosted original stays unchanged.
+  function exampleWithOutput(source) {
+    return source.replace(/<go\b(?=[^>]*\bto="s1c2")(?=[^>]*\bon="e")[^>]*\/\s*>/,
+      tag => tag.replace(/\s*\/\s*>$/, ">writeln('The tour received event e.')</go>"));
   }
 
   function chooseState(nodes, visible) {
@@ -85,9 +91,16 @@
       byId('tour-count').textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
       byId('tour-progress').value = index + 1;
       back.disabled = index === 0;
-      next.textContent = index === steps.length - 1 ? 'Finish' : 'Next';
-      await api.show(step, () => dialog.open && token === generation);
+      next.disabled = true;
+      next.textContent = step.runDemo ? 'Starting…' : step.sendDemo ? 'Sending…' : index === steps.length - 1 ? 'Finish' : 'Next';
+      position();
+      try { await api.show(step, () => dialog.open && token === generation); }
+      catch (error) {
+        if (dialog.open && token === generation) byId('tour-description').append(' The live example could not run. You can continue the tour or try again later.');
+      }
       if (!dialog.open || token !== generation) return;
+      next.disabled = false;
+      next.textContent = index === steps.length - 1 ? 'Finish' : 'Next';
       position();
       next.focus();
     }
@@ -156,5 +169,5 @@
       }
     });
   }
-  global.SXMLTour = {steps, placeCard, chooseState, chooseParallel, renderDescription, attach, launchDemo};
+  global.SXMLTour = {steps, placeCard, exampleWithOutput, chooseState, chooseParallel, renderDescription, attach, launchDemo};
 })(window);

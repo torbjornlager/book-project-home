@@ -1239,12 +1239,13 @@ function applyLogFilters() {
     settings[kind] = $('log-' + kind).checked;
     log.classList.toggle('hide-' + kind, !settings[kind]);
   }
-  try { localStorage.setItem('trinity-sxml-studio.logFilters.v1', JSON.stringify(settings)); }
+  try { if (!TOUR_DEMO) localStorage.setItem('trinity-sxml-studio.logFilters.v1', JSON.stringify(settings)); }
   catch (e) { /* Filtering still works when browser storage is unavailable. */ }
   if (stick) log.scrollTop = log.scrollHeight;
 }
 
 function restoreLogFilters() {
+  if (TOUR_DEMO) return;
   try {
     const saved = JSON.parse(localStorage.getItem('trinity-sxml-studio.logFilters.v1'));
     for (const kind of ['trace', 'output']) {
@@ -1638,6 +1639,7 @@ async function selectFile(index) {
     p.source = SXML.upgradeExampleEvents(p.source);
     if (p.draft != null) p.draft = SXML.upgradeExampleEvents(p.draft);
   }
+  if (TOUR_DEMO) p.source = SXMLTour.exampleWithOutput(p.source);
   clearTimeout(parseTimer);
   loadedIndex = index;
   silent = true;
@@ -1982,6 +1984,32 @@ const initialDocument = selectFile(programs.length - 1);
 /* The tour previews panels without persisting its temporary arrangement. */
 document.addEventListener('DOMContentLoaded', () => {
   if (!TOUR_DEMO) { SXMLTour.launchDemo(); return; }
+  let demoStart = null, demoEvent = null, demoVersion = 0;
+  function resetDemo() {
+    demoVersion++; demoStart = null; demoEvent = null;
+    if (run.node) { disposeNode(); runControls(); }
+  }
+  function startDemo() {
+    if (!demoStart) {
+      const version = demoVersion;
+      demoStart = startChart().then(() => {
+        if (version !== demoVersion || !run.pid) throw new Error('Tour example did not start');
+      });
+    }
+    return demoStart;
+  }
+  function sendDemo() {
+    if (!demoEvent) {
+      const version = demoVersion;
+      demoEvent = startDemo().then(() => {
+        if (version !== demoVersion) throw new Error('Tour example changed');
+        return window.studioTools.send('e');
+      }).then(result => {
+        if (version !== demoVersion || !result) throw new Error('Tour example event failed');
+      });
+    }
+    return demoEvent;
+  }
   let layoutPreview = null;
   function closeLayoutPreview() {
     if (!layoutPreview) return;
@@ -2006,7 +2034,7 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.assign(panel.style, {left:Math.max(12, left)+'px', top:(innerWidth <= 600 ? 12 : Math.max(12, Math.min(button.bottom + 6, innerHeight - rect.height - 12)))+'px'});
   }
   SXMLTour.attach({
-    done() { parent.postMessage({type:'sxml-tour-done'}, location.origin); },
+    done() { resetDemo(); parent.postMessage({type:'sxml-tour-done'}, location.origin); },
     capture() {
       const original = {view:document.body.dataset.view,
         side:document.querySelector('.side-tabs [aria-selected="true"]').id.replace('tab-', ''),
@@ -2018,6 +2046,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     async show(step, isCurrent) {
       closeLayoutPreview();
+      if (!step.runDemo && !step.sendDemo && !step.keepDemo) resetDemo();
       if (step.view) setView(step.view, false);
       if (step.side) showSide(step.side, false);
       document.body.dataset.drawer = step.side && matchMedia('(max-width:860px)').matches ? 'inspector' : '';
@@ -2033,6 +2062,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state) select(state.key, {scroll:false, preserveCollapsed:true});
       }
       if (step.layoutPreview) openLayoutPreview(step.selectParallel);
+      if (step.runDemo) await startDemo();
+      if (step.sendDemo) await sendDemo();
     },
     restore(original) {
       closeLayoutPreview();
