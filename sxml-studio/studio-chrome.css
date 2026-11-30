@@ -248,7 +248,7 @@ body .editor-content>.source-pane.search-open{min-height:min(380px,65vh)}
 .CodeMirror .editor-search-match{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .CodeMirror .editor-search-current{background:var(--accent-bg);outline:1px solid var(--accent)}
 @media(pointer:coarse){.editor-search-options label{min-height:var(--field-height)}}
-@media(max-width:860px){body[data-drawer=inspector] .query-pane{display:flex;position:fixed;right:0;top:58px;bottom:26px;width:min(380px,90vw);z-index:40;border-left:1px solid var(--line);box-shadow:-12px 0 40px #152b3b18}}
+@media(max-width:860px){body[data-drawer=inspector] .query-pane{display:flex;position:fixed;right:0;top:58px;bottom:26px;width:min(304px,90vw);z-index:40;border-left:1px solid var(--line);box-shadow:-12px 0 40px #152b3b18}}
 #filename{min-width:0;max-width:min(440px,48vw);flex:0 1 auto;color:var(--fg);cursor:default}
 #parent-document{align-self:flex-start;margin:5px 12px;border:0;background:transparent;color:var(--accent);font-size:12px}
 

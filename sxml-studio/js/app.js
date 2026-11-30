@@ -420,10 +420,13 @@ const PANEL_STORAGE = 'trinity-sxml-studio.panels.v1';
 const panelWidths = {};
 try {
   const saved = JSON.parse(localStorage.getItem(PANEL_STORAGE));
-  for (const [name, min, max] of [['right', 280, 640]]) {
-    const value = saved && saved[name];
+  for (const [name, min, max] of [['right', 224, 640]]) {
+    // Reduce previously remembered widths once, along with the new defaults.
+    const value = typeof saved?.[name] === 'number' ? saved[name] * (saved.widthVersion === 2 ? 1 : .8) : null;
     if (typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max) panelWidths[name] = value;
   }
+  if (panelWidths.right != null && saved.widthVersion !== 2 && !TOUR_DEMO)
+    localStorage.setItem(PANEL_STORAGE, JSON.stringify({...panelWidths, widthVersion:2}));
 } catch (e) { console.warn('Could not restore panel widths:', e); }
 
 function applyPanelWidths() {
@@ -433,13 +436,13 @@ function applyPanelWidths() {
   let right = panelWidths.right ?? parseFloat(styles.getPropertyValue('--right'));
   // Fit a smaller window without overwriting the user's preferred widths.
   const available = root.clientWidth - 280;
-  right = Math.max(280, Math.min(right, available));
+  right = Math.max(224, Math.min(right, available));
   if (panelWidths.right != null || right !== parseFloat(styles.getPropertyValue('--right'))) root.style.setProperty('--right', right + 'px');
   $('right-divider').setAttribute('aria-valuenow', right);
 }
 function savePanelWidth(property, value) {
   panelWidths[property === '--left' ? 'left' : 'right'] = value;
-  try { localStorage.setItem(PANEL_STORAGE, JSON.stringify(panelWidths)); }
+  try { localStorage.setItem(PANEL_STORAGE, JSON.stringify({...panelWidths, widthVersion:2})); }
   catch (e) { console.warn('Could not save panel widths:', e); }
 }
 applyPanelWidths();
@@ -2054,7 +2057,7 @@ $('preferences-reset').disabled = TOUR_DEMO;
 $('preferences-reset').onclick = resetPreferences;
 
 /* resizable panes */
-for (const [id, property, direction, min, max] of [['right-divider', '--right', -1, 280, 640]]) {
+for (const [id, property, direction, min, max] of [['right-divider', '--right', -1, 224, 640]]) {
   const divider = $(id); let start = 0, width = 0;
   const get = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(property));
   const resize = delta => {

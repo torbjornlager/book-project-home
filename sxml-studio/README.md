@@ -226,7 +226,7 @@ and parallel-region arrangements belong to the document and are preserved.
 | Workspace view / side panel | Split / Inspector |
 | Split arrangement | Source beside diagram |
 | Source width when beside / height when stacked | 38% / 36% |
-| Side-panel width | Responsive: 410px, 350px or 300px; constrained to fit the window |
+| Side-panel width | Responsive: 320px or 264px; constrained to fit the window |
 | Horizontal / vertical diagram spacing | 50% / 50% |
 | Post-compaction | Off |
 | Transition label placement | Middle layer |
