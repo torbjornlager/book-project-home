@@ -58,8 +58,8 @@
   const one = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   const cut = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 
-  function trigger(t) {
-    let s = 'Eventless';
+  function trigger(t, showEventless = true) {
+    let s = showEventless ? 'Eventless' : '';
     if (t.on != null) s = one(t.on);
     else if (t.after != null) s = 'after ' + one(t.after);
     if (t.cond != null && one(t.cond)) s += (s ? ' ' : '') + '[' + one(t.cond) + ']';
@@ -118,8 +118,8 @@
     for (const d of n.defers) lines.push({ kw: 'defer', text: one(d.on) + (d.cond ? ' [' + one(d.cond) + ']' : ''), item: d });
     if (n.kind !== 'history') {
       for (const t of n.transitions) if (!t.to.length) {
-        const trig = (t.source.transitions.length > 1 ? (t.index + 1) + "." : "") + trigger(t), body = one(t.body);
-        lines.push({ kw: trig ? '' : 'Eventless', text: trig + (body ? (trig ? ' / ' : '/ ') + body : ''), item: t, internal: true });
+        const trig = (t.source.transitions.length > 1 ? (t.index + 1) + "." : "") + trigger(t, false), body = one(t.body);
+        lines.push({ kw: '', text: trig + (body ? (trig ? ' / ' : '/ ') + body : ''), item: t, internal: true });
       }
     }
     for (const e of n.onexit) lines.push({ kw: 'exit /', text: one(e.body), item: e });
@@ -134,7 +134,7 @@
   function edgeLabel(t, appearance) {
     const size = appearance.labelSize, lineHeight = size + 3;
     const font = F_MONO.replace('11px', size + 'px');
-    const trig = (t.source.transitions.length > 1 ? (t.index + 1) + "." : "") + trigger(t), body = one(t.body);
+    const trig = (t.source.transitions.length > 1 ? (t.index + 1) + "." : "") + trigger(t, false), body = one(t.body);
     let lines = [];
     if (trig && body && (trig + ' / ' + body).length <= MAX_LABEL) lines = [trig + ' / ' + body];
     else { if (trig) lines.push(trig); if (body) lines.push('/ ' + body); }

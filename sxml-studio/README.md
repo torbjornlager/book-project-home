@@ -111,7 +111,7 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
 ## What it does
 
 - Draws the chart in the book's notation: nested states, dashed lines between
-  parallel regions, dashed arrows for eventless transitions (no `on` or `after`), initial dots, H / H* history, bullseye finals. Entry/exit
+  parallel regions, dashed arrows for eventless transitions (no `on` or `after`), without an “Eventless” diagram label, initial dots, H / H* history, bullseye finals. Entry/exit
   actions, deferrals, spawns and targetless transitions are listed inside
   their state; `<datamodel>` appears as a note. A chart may have at most one
   `<datamodel>`, directly inside `<statechart>`; states and parallel states cannot declare one.
