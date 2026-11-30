@@ -61,7 +61,7 @@
     }
     return svg;
   }
-  const ids = {'new':'plus','open':'folder','save':'download','export':'download','undo':'undo','redo':'redo','layout-toggle':'extras','zoom-in':'plus','zoom-out':'minus','fit':'fit','tab-settings':'settings'};
+  const ids = {'new':'plus','open':'folder','save':'download','export':'download','undo':'undo','redo':'redo','layout-toggle':'extras','zoom-in':'plus','zoom-out':'minus','fit':'fit','tab-inspector':'inspect','tab-run':'play','tab-settings':'settings'};
   const labels = {'Edit':'edit','Remove':'trash','Send':'play','Duplicate subtree':'copy','Apply move':'move','Delete state':'trash','Delete transition':'trash','+ Add':'plus','×':'close','↑':'up','↓':'down','Collapse children':'minus','Expand children':'plus'};
   function decorate(root) {
     if (!root) return;
@@ -98,12 +98,12 @@
   function inspector(root) {
     if (!root || root.querySelector('.ui-section')) { decorate(root); return; }
     const headings = [...root.querySelectorAll(':scope > .section-title')];
-    const names = {'DATAMODEL · PROLOG SOURCE':'Datamodel','ENTRY ACTIONS':'Entry actions','EXIT ACTIONS':'Exit actions','CHILD STATES':'Child states','DEFERRED EVENTS':'Deferred events','SPAWNED ACTORS':'Actors','SUBCHART':'Subchart tools'};
+    const names = {'DESCRIPTION':'Description','DATAMODEL · PROLOG SOURCE':'Datamodel','ENTRY ACTIONS':'Entry actions','EXIT ACTIONS':'Exit actions','CHILD STATES':'Child states','DEFERRED EVENTS':'Deferred events','SPAWNED ACTORS':'Actors','SUBCHART':'Subchart tools'};
     for (const heading of headings) {
       const key=[...heading.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
       if (!names[key]) continue;
       const elements=[]; for(let e=heading.nextSibling;e && !(e.nodeType===1 && e.classList.contains('section-title'));e=e.nextSibling) if(!(e.nodeType===1 && e.classList.contains('insp-actions'))) elements.push(e);
-      const meaningful=elements.some(e=> e.nodeType===1 && (e.matches('.card,.tools-card') || e.querySelector('.tsum') || (e.matches('textarea,input') && e.value.trim()) || e.querySelector('textarea')?.value.trim()));
+      const meaningful=elements.some(e=> e.nodeType===1 && (e.matches('.card,.tools-card,.chart-description') || e.querySelector('.tsum') || (e.matches('textarea,input') && e.value.trim()) || e.querySelector('textarea')?.value.trim()));
       const details=document.createElement('details'); details.className='ui-section';
       const summary=document.createElement('summary'); summary.append(document.createTextNode(names[key]));
       for(const b of [...heading.querySelectorAll('button')]) summary.append(b);

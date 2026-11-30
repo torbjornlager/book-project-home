@@ -1,15 +1,15 @@
 <!--
 
-    Pause and resume: hierarchy and history states.
+Pause and resume: hierarchy and history states.
 
-    A compound state can remember which of its substates was active when
-    it was last exited, and return there later. The `play` region cycles
-    between s1 and s2 on the `play` and `reset` events. A `pause` event
-    leaves that region for `interrupted`; `resume` goes to the history
-    state `h`, which restores whichever of s1 or s2 was active when the
-    pause happened, instead of starting over at s1. The `stop` event runs
-    the whole machine to its final state. Watch the trace to see the
-    remembered substate come back on resume.
+A compound state can remember which of its substates was active when
+it was last exited, and return there later. The `play` region cycles
+between s1 and s2 on the `play` and `reset` events. A `pause` event
+leaves that region for `interrupted`; `resume` goes to the history
+state `h`, which restores whichever of s1 or s2 was active when the
+pause happened, instead of starting over at s1. The `stop` event runs
+the whole machine to its final state. Watch the trace to see the
+remembered substate come back on resume.
 
 -->
 

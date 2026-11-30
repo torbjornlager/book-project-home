@@ -1073,6 +1073,11 @@ function stateInspector(box, n) {
     box.append(h('p', { class: 'hint' }, 'A transition to “' + n.id + '” restores what was active in “' + (n.parent.id || 'the root') + '” when it was last exited. The default target is used before any history exists.'));
   }
   const allow = SXML.CHILDREN[n.kind];
+  if (root && model.description) {
+    box.append(h('div', { class: 'section-title' }, 'DESCRIPTION'),
+      h('div', { class: 'chart-description' }, model.description.split(/\n\s*\n/).map(paragraph =>
+        h('p', {}, paragraph.replace(/\s*\n\s*/g, ' ')))));
+  }
   if (allow.includes('datamodel')) datamodelField(box, n);
   if (allow.includes('onentry')) stateActionField(box, n, n.onentry, 'onentry', 'ENTRY ACTIONS');
   if (allow.includes('state')) {
