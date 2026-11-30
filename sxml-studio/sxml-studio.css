@@ -1,23 +1,10 @@
-/* SXML Studio additions on top of the Trinity Studio stylesheet. */
+/* Editor/Inspector components and document-view layout.
+   Default side-panel widths live here; app.js applies saved widths inline. */
 :root{--right:320px;--source-height:36%;--source-width:38%;--state:#222a2e;--state-compound:#1b2225;--stroke:#62757a;--edge:#9fb1b4;--note:#1e2528}
 body.light{--fg:#18241e;--muted:#3c4b43;--state:#fff;--state-compound:#f6f9f7;--stroke:#6f8379;--edge:#4c6258;--note:#fbfcf7}
 body{overflow:hidden}
 .studio{overflow:hidden;grid-template-rows:minmax(0,1fr)}
-.workspace{overflow:hidden}
 .editor-pane{overflow:hidden}
-#files{overflow:auto;min-height:90px;flex:0 1 auto}
-.file-actions,.workspace-title{flex:none}
-#files button{padding:7px 20px;font-size:calc(12px * var(--ui-font-scale,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#files button::before{content:'SX'}
-.file-row{display:flex;align-items:stretch}
-#files .file-row>button:first-child{flex:1;min-width:0;width:auto;padding-right:4px}
-#files .file-remove{flex:none;width:30px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted);opacity:0;pointer-events:none}
-#files .file-row:hover .file-remove,#files .file-row:focus-within .file-remove{opacity:1;pointer-events:auto}
-#files .file-remove::before{content:none}
-#files .file-remove:hover{color:var(--error);background:var(--raised)}
-#files .file-row.active{background:var(--accent-bg)}
-
-.workspace-note{margin-top:auto;flex:0 1 auto;min-height:0;overflow:hidden}
 .file-icon{letter-spacing:.5px}
 .view-switch{margin-left:auto;display:flex}
 .view-switch button{font-size:calc(10px * var(--ui-font-scale,1));padding:4px 10px;border-radius:0;background:transparent;color:var(--muted)}
@@ -30,9 +17,6 @@ body{overflow:hidden}
 .chart-toolbar{display:flex;align-items:center;gap:5px;padding:8px 10px;flex:none;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .chart-toolbar button{font-size:calc(11px * var(--ui-font-scale,1));padding:4px 7px;background:transparent}
 .chart-toolbar button[aria-pressed=true]{background:var(--accent-bg);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
-.tool-label{font-size:calc(9px * var(--ui-font-scale,1));letter-spacing:1.3px;color:var(--muted);margin-right:2px}
-.tool-sep{flex-shrink:0;width:1px;height:18px;background:var(--line);margin:0 4px}
-.tool-space{flex:1}
 #zoom{font:var(--ui-font-weight,500) calc(10px * var(--ui-font-scale,1)) var(--font-mono);color:var(--muted);width:4ch;text-align:center}
 .chart-host{flex:1;min-height:0;position:relative;overflow:hidden;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
 .chart-host.stale svg{opacity:.4}
@@ -49,7 +33,6 @@ body{overflow:hidden}
 body[data-layout=vertical] .editor-content{flex-direction:row}
 body[data-layout=vertical][data-view=split] .source-pane{flex-basis:var(--source-width);min-height:0}
 body[data-layout=vertical] .hdivider{width:5px;height:auto;border-top:0;border-left:1px solid var(--line);cursor:col-resize}
-
 .CodeMirror{font-size:calc(12px * var(--ui-font-scale,1));line-height:1.6}
 .CodeMirror-lines{padding:8px 0}
 .cm-s-default .cm-tag{color:var(--accent)}
@@ -62,13 +45,8 @@ body[data-view=source] .chart-pane,body[data-view=source] .hdivider{display:none
 body[data-view=source] .source-pane{flex:1 1 0}
 /* side panel */
 .side-tabs{border-top:0;height:43px;flex:none;align-items:stretch}
-
-
 .side-view{flex:1;min-height:0;overflow:auto}
 #inspector{padding:14px 16px 24px}
-.insp-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
-.insp-kind{font-size:calc(11px * var(--ui-font-scale,1));letter-spacing:1.4px;color:var(--accent);text-transform:uppercase}
-.insp-title{font:clamp(100,calc(var(--ui-font-weight,500) + 200),900) calc(16px * var(--ui-font-scale,1)) var(--font-mono);overflow-wrap:anywhere}
 .insp-path{font-size:calc(12px * var(--ui-font-scale,1));color:var(--muted);margin:-8px 0 12px;overflow-wrap:anywhere}
 .insp-path a{cursor:pointer}
 .field{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;margin-bottom:7px}
@@ -93,13 +71,11 @@ body[data-view=source] .source-pane{flex:1 1 0}
 .insp-actions button{font-size:calc(13px * var(--ui-font-scale,1));background:transparent}
 .danger{color:var(--error)}
 .hint{font-size:calc(12.5px * var(--ui-font-scale,1));color:var(--muted);line-height:1.6;margin:6px 0}
-.about{font:var(--ui-font-weight,500) calc(13px * var(--ui-font-scale,1))/1.65 var(--font-ui);color:var(--muted);white-space:pre-wrap;margin:0}
 #inspector .section-title{font-size:calc(11px * var(--ui-font-scale,1))}
 #inspector .section-title button{font-size:calc(12px * var(--ui-font-scale,1))}
 /* run */
 .run-view{display:flex;flex-direction:column;overflow:hidden}
 .run-view[hidden]{display:none}
-.query-actions{align-items:center}
 .log-title{margin:8px 16px 0;padding-top:10px;border-top:1px solid var(--line);flex:none}
 .log-title button{margin-left:0}
 .log{flex:1;min-height:80px;overflow:auto;padding:8px 16px 14px;font:var(--ui-font-weight,500) calc(11.5px * var(--ui-font-scale,1))/1.7 var(--font-mono)}
@@ -111,31 +87,25 @@ body[data-view=source] .source-pane{flex:1 1 0}
 .log .answer{margin-bottom:4px}
 .log .err{color:var(--error)}
 .log .note{color:var(--muted);font-style:italic}
-@media(max-width:1050px){:root{--right:264px}}
+@media(max-width:1050px){
+:root{--right:264px}
+}
 .chart-toolbar button.primary{background:var(--accent-bg);color:var(--accent)}
-#files button.nested{padding-left:34px}
-#files button.nested::before{content:''}
-
-#files .file-name-input{flex:1;min-width:0;width:0;margin:3px 4px 3px 12px;padding:3px 6px;font-size:calc(12px * var(--ui-font-scale,1));line-height:1.5;color:var(--fg);background:var(--editor);border:1px solid var(--accent);border-radius:3px}
-
 .settings-view{padding:0 16px 24px}
 .settings-view[hidden]{display:none}
 .settings-view h3{margin:22px 0 8px;font-size:calc(14px * var(--ui-font-scale,1))}
 .settings-view p{line-height:1.6;color:var(--muted)}
-
 .spacing-control{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:16px 0}
 .spacing-control output{color:var(--accent);font-variant-numeric:tabular-nums}
 .spacing-control input{grid-column:1 / -1;width:100%;accent-color:var(--accent)}
 .spacing-control:has(input:disabled){opacity:.4}
 .settings-view .hint{font-size:calc(12px * var(--ui-font-scale,1))}
-
 .spacing-popover{position:fixed;inset:auto;margin:0;width:min(280px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:14px 16px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:7px;box-shadow:0 8px 24px rgb(0 0 0 / .25);font-size:calc(12px * var(--ui-font-scale,1))}
 .spacing-popover::backdrop{background:transparent;pointer-events:none}
 .spacing-popover h3{margin:0 0 10px;font-size:calc(13px * var(--ui-font-scale,1))}
 .spacing-popover .spacing-control{margin:12px 0}
 .spacing-popover button{font-size:calc(11px * var(--ui-font-scale,1));padding:4px 8px}
 .spacing-popover .hint,#spacing-status{font-size:calc(11px * var(--ui-font-scale,1));color:var(--muted);line-height:1.5;margin:10px 0 0}
-
 .layout-popover #layout-title{font-size:calc(14px * var(--ui-font-scale,1))}
 .layout-popover .layout-intro{margin:0 0 14px}
 .layout-popover #layout-diagram-title,.layout-popover #layout-selection-title{font-size:calc(13px * var(--ui-font-scale,1))}
@@ -144,30 +114,22 @@ body[data-view=source] .source-pane{flex:1 1 0}
 .layout-options label{display:block;margin:12px 0 4px}
 .layout-options select{width:100%;padding:5px 6px;background:var(--editor);border:1px solid var(--line);border-radius:4px;font:inherit}
 .layout-options button{margin-top:10px}
-
 #spacing-status{white-space:pre-line}
 #spacing-status:empty{display:none}
-
 .appearance-color{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin:12px 0}
 .appearance-color input[type=color]{width:40px;height:28px;border:1px solid var(--line);border-radius:4px;padding:2px;background:var(--editor);cursor:pointer}
 .appearance-color input[type=color]:disabled{opacity:.45;cursor:default}
-.appearance-theme{grid-column:1 / -1;display:flex;align-items:center;gap:6px;color:var(--muted)}
-.appearance-theme input{margin:0;accent-color:var(--accent)}
 .ui-weight-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
 .ui-weight-control select{min-width:120px;padding:5px 8px;background:var(--editor);border:1px solid var(--line);border-radius:4px}
-.topbar,.editor-tabs,.side-tabs,.panel-heading,.statusbar{height:auto;min-height:43px}
+.topbar,.editor-tabs,.side-tabs,.statusbar{height:auto;min-height:43px}
 .topbar{min-height:58px;flex-wrap:wrap;padding-block:8px}
 .statusbar{min-height:27px;flex-wrap:wrap;gap:4px 12px;padding-block:4px}
-.panel-heading{gap:8px;flex-wrap:wrap;padding-block:6px}
 .editor-tabs #filename{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .view-switch{flex-shrink:0}
-
 .chart-toolbar .icon-button{display:inline-flex;align-items:center;justify-content:center;min-width:30px}
 .chart-toolbar .icon-button svg{width:1.4em;height:1.4em;pointer-events:none}
-
 .side-tabs #tab-settings{margin-left:auto;display:flex;align-items:center;justify-content:center;padding-inline:14px}
 #tab-settings svg{width:1.4em;height:1.4em;pointer-events:none}
-
 .brand .brand-mark{display:block;width:42px;height:42px;flex:none;object-fit:contain;padding:3px;background:#fff;border:2px solid var(--accent);border-radius:50%;margin-right:3px}
 /* On-canvas text editing (double-click a state name or transition label) */
 .chart-host .inplace{position:absolute;z-index:5;display:flex;flex-direction:column;gap:3px}

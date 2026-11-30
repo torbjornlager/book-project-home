@@ -8,6 +8,7 @@ const EXAMPLES = [
 ];
 const TOUR_DEMO = new URLSearchParams(location.search).get('tour') === 'demo';
 const RECOVERY_STORAGE = 'trinity-sxml-studio.recovery.v1';
+// Read-only fallback for drafts saved before the Files explorer was removed.
 const LEGACY_STORAGE = 'trinity-sxml-studio.explorer.v1';
 const examplePrograms = () => EXAMPLES.map(name => ({ name: name + '.xml', url: 'examples/' + encodeURIComponent(name + '.xml'), source: null }));
 
@@ -440,8 +441,8 @@ function applyPanelWidths() {
   if (panelWidths.right != null || right !== parseFloat(styles.getPropertyValue('--right'))) root.style.setProperty('--right', right + 'px');
   $('right-divider').setAttribute('aria-valuenow', right);
 }
-function savePanelWidth(property, value) {
-  panelWidths[property === '--left' ? 'left' : 'right'] = value;
+function savePanelWidth(value) {
+  panelWidths.right = value;
   try { localStorage.setItem(PANEL_STORAGE, JSON.stringify({...panelWidths, widthVersion:2})); }
   catch (e) { console.warn('Could not save panel widths:', e); }
 }
@@ -1430,6 +1431,9 @@ function sendTransition(t) {
 
 /* ----- live trace and output ----- */
 
+// Event delivery is acknowledged by the worker separately from these display
+// observations. Draining this queue must not delay clearing the event field.
+
 function enqueue(item) {
   run.queue.push(item);
   if (!run.timer) run.timer = setTimeout(drain, 0);
@@ -2007,7 +2011,8 @@ $('ui-font-reset').onclick = () => updateUI(Object.assign({}, SXMLUI.preferences
 $('theme').onchange = event => updateUI(Object.assign({}, SXMLUI.preferences, { theme: event.target.value }));
 updateUI(SXMLUI.preferences);
 
-/* Reset app preferences without replacing or editing the current document. */
+/* Browser preferences are separate from document-owned direction/regions and
+   recovery data. Reset them in place so source history and the runtime survive. */
 async function resetPreferences() {
   if (TOUR_DEMO) return;
   const button = $('preferences-reset');
@@ -2064,7 +2069,7 @@ for (const [id, property, direction, min, max] of [['right-divider', '--right', 
     const available = document.documentElement.clientWidth - 280;
     const value = Math.max(min, Math.min(max, available, width + direction * delta));
     document.documentElement.style.setProperty(property, value + 'px');
-    savePanelWidth(property, value);
+    savePanelWidth(value);
     divider.setAttribute('aria-valuenow', value); editor.refresh();
   };
   divider.onpointerdown = e => { start = e.clientX; width = get(); divider.setPointerCapture(e.pointerId); };

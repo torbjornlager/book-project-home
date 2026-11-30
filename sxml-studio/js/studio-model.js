@@ -1,7 +1,8 @@
-/* Editor metadata, descriptions and structural edits. */
+/* Read saved annotations and descriptions; apply structural document edits. */
 (function (global) {
   'use strict';
   const marker = /^\s*<studio>/;
+  // Legacy notes and unknown metadata remain readable without offering obsolete editors.
   function metadata(doc) {
     const comment = Array.from(doc.childNodes).find(n => n.nodeType === 8 && marker.test(n.data));
     if (!comment) return { descriptions: {}, notes: [] };
@@ -10,22 +11,6 @@
       return { ...data, descriptions: data.descriptions && typeof data.descriptions === 'object' ? data.descriptions : {},
         notes: Array.isArray(data.notes) ? data.notes.filter(n => typeof n === 'string') : [] };
     } catch (_) { return { descriptions: {}, notes: [] }; }
-  }
-  function setMetadata(doc, value) {
-    const comment = Array.from(doc.childNodes).find(n => n.nodeType === 8 && marker.test(n.data));
-    // XML comments cannot contain --. JSON Unicode escapes preserve the text exactly.
-    const body = ' <studio>\n' + JSON.stringify(value, null, 2).replace(/-/g, '\\u002d').replace(/</g, '\\u003c') + '\n';
-    if (comment) comment.data = body;
-    else doc.appendChild(doc.createComment(body));
-  }
-  function candidates(model, active) {
-    const seen = new Set(), result = [];
-    for (const id of active.slice().sort((a, b) => (model.byId.get(b)?.depth || 0) - (model.byId.get(a)?.depth || 0))) for (let n = model.byId.get(id); n; n = n.parent) {
-      if (seen.has(n.key)) continue;
-      seen.add(n.key);
-      for (const t of n.transitions) if (t.on != null) result.push(t);
-    }
-    return result;
   }
   function description(el) {
     const comment = Array.from(el.childNodes).find(n => n.nodeType === 8 && /^\s*<description>/.test(n.data));
@@ -64,5 +49,5 @@
       SXML.setLayout(doc, layout);
     }
   }
-  global.SXMLStudio = {metadata, setMetadata, candidates, description, duplicate, reparent};
+  global.SXMLStudio = {metadata, description, duplicate, reparent};
 })(typeof window === 'undefined' ? globalThis : window);
