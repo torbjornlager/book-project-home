@@ -250,7 +250,8 @@ and parallel-region arrangements belong to the document and are preserved.
 
 A new document is named `untitled.xml`, uses SXML 0.2, and starts in its sole
 state `s0`, with an empty example-events comment. Without document layout
-settings, diagrams flow left to right and parallel regions follow that direction.
+settings, diagrams flow left to right. Parallel regions stack vertically when
+their transitions allow independent arrangement; otherwise they follow the chart direction.
 Zoom normally fits the diagram. Font families, field sizing, and diagram routing
 rules are built-in defaults rather than user preferences.
 
