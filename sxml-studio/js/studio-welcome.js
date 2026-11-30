@@ -29,5 +29,10 @@
     dialog.showModal();
     document.getElementById('welcome-tour').focus();
   }
-  global.SXMLWelcome = {show};
+  function resetPreference() {
+    if (new URLSearchParams(location.search).get('tour') === 'demo') return;
+    try { localStorage.setItem(key, 'show'); } catch (_) { /* Keep the current session usable. */ }
+    document.getElementById('welcome-skip').checked = false;
+  }
+  global.SXMLWelcome = {show, resetPreference};
 })(window);

@@ -160,10 +160,13 @@ function showLayoutStatus() {
   requestAnimationFrame(positionLayoutPopover);
 }
 let spacingTimer = null, spacingGeneration = 0;
-function changeSpacing() {
-  syncSpacingControls();
+function saveSpacingPreferences() {
   try { localStorage.setItem(SPACING_STORAGE, JSON.stringify({ horizontal: diagram.horizontalSpacing, vertical: diagram.verticalSpacing })); }
   catch (e) { console.warn('Could not save spacing preferences:', e); }
+}
+function changeSpacing() {
+  syncSpacingControls();
+  saveSpacingPreferences();
   clearTimeout(spacingTimer);
   const generation = ++spacingGeneration;
   spacingTimer = setTimeout(async () => {
@@ -198,10 +201,10 @@ for (const [pop, btn] of [['spacing-h-popover', 'spacing-h-toggle'], ['spacing-v
     $(pop).style.top = Math.max(12, Math.min(b.bottom + 6, window.innerHeight - panel.height - 12)) + 'px';
   });
 }
-function saveLayoutExperiments() {
+function saveLayoutExperiments(relayout = true) {
   try { localStorage.setItem(EXPERIMENTS_STORAGE, JSON.stringify(diagram.layoutExperiments)); }
   catch (e) { console.warn('Could not save layout preferences:', e); }
-  changeSpacing();
+  if (relayout) changeSpacing();
 }
 for (const key of ['compaction', 'labels', 'order', 'loops', 'alignment', 'effort', 'padding', 'sides']) $('layout-' + key).onchange = e => {
   if (run.pid || run.starting) return;
@@ -385,7 +388,8 @@ $('appearance-reset').onclick = () => {
 syncAppearanceControls();
 
 const SPLIT_STORAGE = 'trinity-sxml-studio.split.v1';
-const splitSizes = { horizontal: 36, vertical: 38 };
+const SPLIT_DEFAULTS = Object.freeze({ horizontal: 36, vertical: 38 });
+const splitSizes = {...SPLIT_DEFAULTS};
 try {
   const saved = JSON.parse(localStorage.getItem(SPLIT_STORAGE));
   for (const orientation of ['horizontal', 'vertical']) {
@@ -1994,6 +1998,55 @@ $('ui-font-weight').onchange = event => updateUI(Object.assign({}, SXMLUI.prefer
 $('ui-font-reset').onclick = () => updateUI(Object.assign({}, SXMLUI.preferences, { fontSize: 100, fontWeight: 500 }));
 $('theme').onchange = event => updateUI(Object.assign({}, SXMLUI.preferences, { theme: event.target.value }));
 updateUI(SXMLUI.preferences);
+
+/* Reset app preferences without replacing or editing the current document. */
+async function resetPreferences() {
+  if (TOUR_DEMO) return;
+  const button = $('preferences-reset');
+  button.disabled = true;
+  clearTimeout(spacingTimer); spacingTimer = null; spacingGeneration++;
+  clearTimeout(appearanceTimer); appearanceTimer = null; appearanceGeneration++;
+  try {
+    updateUI(SXMLUI.DEFAULTS);
+    diagram.applyAppearance(SXMLDiagram.APPEARANCE_DEFAULTS);
+    syncAppearanceControls(); saveAppearance();
+    diagram.horizontalSpacing = 50; diagram.verticalSpacing = 50;
+    diagram.layoutExperiments = SXMLDiagram.normalizeExperiments();
+    syncSpacingControls(); saveSpacingPreferences(); saveLayoutExperiments(false);
+    SXMLWorkspace.save(SXMLWorkspace.DEFAULTS);
+    for (const vertical of [false, true]) saveSplitSize(vertical, SPLIT_DEFAULTS[vertical ? 'vertical' : 'horizontal']);
+    setSplitOrientation(true);
+    showSide(SXMLWorkspace.DEFAULTS.side, false);
+    delete panelWidths.right;
+    try { localStorage.removeItem(PANEL_STORAGE); } catch (_) { /* Width still resets for this visit. */ }
+    applyPanelWidths();
+    document.body.dataset.drawer = '';
+    $('toggle-inspector')?.setAttribute('aria-pressed', 'false');
+    for (const kind of ['trace', 'output']) $('log-' + kind).checked = true;
+    applyLogFilters();
+    $('export-transparent').checked = false;
+    $('editor-match-case').checked = false;
+    $('editor-match-case').onchange?.();
+    SXMLWelcome.resetPreference();
+    layoutPopoverPosition = null;
+    diagram.collapsed.clear();
+    SXMLChrome.resetInspector(); renderInspector();
+    $('appearance-status').textContent = '';
+    if (model && !$('chart').classList.contains('stale')) {
+      await diagram.setModel(model, {fit:true});
+      showLayoutStatus();
+    }
+    status('All settings reset to defaults · your chart is unchanged');
+  } catch (error) {
+    console.warn('Could not finish resetting settings:', error);
+    status('Settings reset could not finish. Please try again.');
+  } finally {
+    button.disabled = false;
+    $('tab-inspector').focus();
+  }
+}
+$('preferences-reset').disabled = TOUR_DEMO;
+$('preferences-reset').onclick = resetPreferences;
 
 /* resizable panes */
 for (const [id, property, direction, min, max] of [['right-divider', '--right', -1, 280, 640]]) {

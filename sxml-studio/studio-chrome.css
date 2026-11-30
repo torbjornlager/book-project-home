@@ -277,3 +277,5 @@ button#filename:hover{background:transparent;text-decoration:underline;text-unde
 #export-menu .export-option{display:flex;align-items:center;gap:8px;min-height:32px;padding:7px 10px;border-radius:6px;font-size:calc(12px * var(--ui-font-scale,1));cursor:pointer}
 #export-menu .export-option:hover,#export-menu .export-option:focus-within{background:var(--accent-bg)}
 #export-menu .export-option input{width:14px;height:14px;min-height:0;margin:0;padding:0;accent-color:var(--accent)}
+
+#export-menu{min-width:0;width:max-content}

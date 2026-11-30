@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   const STORAGE = 'trinity-sxml-studio.workspace.v1';
-  const defaults = {view: 'split', side: 'inspector'};
+  const defaults = Object.freeze({view: 'split', side: 'inspector'});
   const choices = {view: ['source', 'split', 'diagram'], side: ['inspector', 'run', 'settings']};
   function normalize(value, base = defaults) {
     const result = {...base};
@@ -20,5 +20,5 @@
     if (demo) return;
     try { localStorage.setItem(STORAGE, JSON.stringify(preferences)); } catch (_) { /* Keep preferences for this session. */ }
   }
-  global.SXMLWorkspace = {preferences, save};
+  global.SXMLWorkspace = {DEFAULTS:defaults, preferences, save};
 })(window);

@@ -155,6 +155,6 @@
     target.title=live?'Restart chart':'Run chart';
     if(target.querySelector('.ui-button-label')?.textContent!==label){target.textContent=label;target.dataset.icon=live?'restart':'play';decorate(target.parentNode);}
   }
-  global.SXMLChrome={icon,decorate,inspector,syncRun};
+  global.SXMLChrome={icon,decorate,inspector,syncRun,resetInspector(){sectionState.clear();}};
   document.addEventListener('DOMContentLoaded',initialise,{once:true});
 })(window);

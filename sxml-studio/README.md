@@ -212,6 +212,48 @@ on touch devices, with matching adjacent buttons. Inspector text areas share
 the same padding and line spacing, start at two or three lines, and grow with
 their content. Larger interface fonts can increase control heights.
 
+## Default settings
+
+**Settings → Reset all settings** restores the browser preferences below in
+place, including both light and dark diagram colours. It keeps the document,
+unsaved edits, Undo history, live runtime and trace contents. The chart's direction
+and parallel-region arrangements belong to the document and are preserved.
+
+| Setting | Default |
+| --- | --- |
+| Colour mode | Light |
+| Interface font size / weight | 100% / Medium (500) |
+| Workspace view / side panel | Split / Inspector |
+| Split arrangement | Source beside diagram |
+| Source width when beside / height when stacked | 38% / 36% |
+| Side-panel width | Responsive: 410px, 350px or 300px; constrained to fit the window |
+| Horizontal / vertical diagram spacing | 50% / 50% |
+| Post-compaction | Off |
+| Transition label placement | Middle layer |
+| State and transition order | Automatic |
+| Self-loop clearance | 10px |
+| State placement | Favor straight arrows |
+| Layout effort | Normal (7) |
+| Nested-state padding | Normal (100%) |
+| Transition label side | Automatic |
+| Light state / active-state header | `#f5f5f5` / `#e6f3ee` |
+| Dark state / active-state header | `#2b343a` / `#203f34` |
+| Transition thickness / arrowhead size | 1.3px / 8.5px |
+| State border thickness / transition label size | 1.25px / 11px |
+| Transition colour / label background | Theme colour / transparent |
+| Trace / Output filters | Both enabled |
+| Export Transparent / Find Match case | Both disabled |
+| Welcome screen | Shown on future visits; Don't show this again unchecked |
+| Diagram state folding | Expanded |
+| Inspector sections | Open when they contain content; Subchart tools closed |
+| Advanced layout panel position | Below its toolbar button |
+
+A new document is named `untitled.xml`, uses SXML 0.2, and starts in its sole
+state `s0`, with an empty example-events comment. Without document layout
+settings, diagrams flow left to right and parallel regions follow that direction.
+Zoom normally fits the diagram. Font families, field sizing, and diagram routing
+rules are built-in defaults rather than user preferences.
+
 ## Navigation and debugging
 
 On the first visit, a welcome screen introduces SXML Studio as written in

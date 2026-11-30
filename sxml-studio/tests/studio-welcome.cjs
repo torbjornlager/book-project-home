@@ -13,7 +13,7 @@ function setup({seen=false,blocked=false,search=''}={}) {
     setItem(key,value){if(blocked)throw Error('Blocked');writes++;saved.set(key,value);}
   }};
   context.window=context;vm.runInNewContext(code,context);
-  return {show:context.SXMLWelcome.show,elements,saved,counts:()=>({tours,opens,writes})};
+  return {reset:context.SXMLWelcome.resetPreference,show:context.SXMLWelcome.show,elements,saved,counts:()=>({tours,opens,writes})};
 }
 const first=setup();first.show();first.show();
 assert.equal(first.elements['studio-welcome'].open,true);assert(first.elements['welcome-tour'].focused);
@@ -37,5 +37,6 @@ escaped.elements['studio-welcome'].oncancel({preventDefault(){prevented=true;}})
 assert(prevented);assert.equal(escaped.elements['studio-welcome'].open,false);assert.equal(escaped.counts().writes,1);
 const blocked=setup({blocked:true});blocked.show();blocked.elements['welcome-edit'].onclick();blocked.show();
 assert.deepEqual(blocked.counts(),{tours:0,opens:1,writes:0},'Unavailable storage must not trap the user or reopen the screen this visit.');
-const demo=setup({search:'?tour=demo'});demo.show();assert.deepEqual(demo.counts(),{tours:0,opens:0,writes:0});
+const reset=setup({seen:true});reset.reset();assert.equal(reset.saved.get('trinity-sxml-studio.welcome.v1'),'show');assert.equal(reset.elements['welcome-skip'].checked,false);
+const demo=setup({search:'?tour=demo'});demo.reset();demo.show();assert.deepEqual(demo.counts(),{tours:0,opens:0,writes:0});
 console.log('Checked first-use welcome, tour handoff, Settings reopening, suppression, restoring future welcomes, editing, Escape, blocked storage and tour isolation.');
