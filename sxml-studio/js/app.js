@@ -1878,7 +1878,7 @@ async function exportDiagram(format) {
   if (!diagram.geo) return;
   const name = programs[current].name.replace(/^↳ /, '').replace(/\.\w+$/, '') + '.' + format;
   const cs = getComputedStyle(diagram.svg);
-  const vars = ['--fg', '--muted', '--line', '--accent', '--accent-bg', '--blue', '--editor', '--raised', '--state', '--state-compound', '--stroke', '--edge', '--note', '--transition-width', '--state-border-width', '--transition-label-size', '--transition-label-opacity', '--edge-hit-width'];
+  const vars = ['--font-ui', '--font-mono', '--fg', '--muted', '--line', '--accent', '--accent-bg', '--blue', '--editor', '--raised', '--state', '--state-compound', '--stroke', '--edge', '--note', '--transition-width', '--state-border-width', '--transition-label-size', '--transition-label-opacity', '--edge-hit-width'];
   const background = $('export-transparent').getAttribute('aria-checked') === 'true' ? 'transparent' : cs.getPropertyValue('--editor').trim();
   const css = 'svg{' + vars.map(v => v + ':' + cs.getPropertyValue(v).trim()).join(';') + ';background:' + background + '}\n';
   // Capture the current drawing before the save dialog or stylesheet fetch.
@@ -1887,7 +1887,7 @@ async function exportDiagram(format) {
     const doc = new DOMParser().parseFromString(snapshot, 'image/svg+xml');
     if (doc.querySelector('parsererror')) throw new Error('Could not generate the diagram image');
     try {
-      const response = await fetch('chart.css');
+      const response = await fetch('chart.css?v=20261130-shared-fonts');
       if (!response.ok) throw new Error('Could not load diagram styles');
       doc.querySelector('style').textContent += (await response.text()).replace(/svg\.chart/g, 'svg');
     } catch (error) {

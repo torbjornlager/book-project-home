@@ -6,13 +6,13 @@
 .tools-actions button{padding:6px 9px}
 .tools-card{border:1px solid var(--line);border-radius:5px;padding:10px;margin:8px 0}
 .tools-card label{display:block;font-size:12px;margin-bottom:4px}
-.tools-card pre{font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tools-card pre{font:12px/1.5 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #debug-tools{padding:0 12px;flex:none;max-height:55%;overflow:auto;border-bottom:1px solid var(--line)}
 .event-row{display:flex;gap:6px;margin:5px 0;align-items:center}
 .event-row input{min-width:0;flex:1}.event-row button{padding:6px 8px}
 .event-row .event-send{font-size:18px;font-weight:700;line-height:1;min-width:34px}
 @media(max-width:700px){.diagram-notes{max-width:180px}#debug-tools{max-height:none}}
-.move-preview{font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.move-preview{font:12px/1.5 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
 #debug-tools{font-size:calc(13px * var(--ui-font-scale,1))}
 
-.example-event-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.example-event-buttons button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;font:inherit;font-family:ui-monospace,monospace;padding:6px 9px}
+.example-event-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.example-event-buttons button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;font:inherit;font-family:var(--font-mono);padding:6px 9px}

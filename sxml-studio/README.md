@@ -202,6 +202,11 @@ Run `node tests/layout-experiments.cjs` for the nested-chart regression checks.
   chart edits and layout settings. Clicking a transition while
   the chart runs sends its event.
 
+Font families are defined once in `studio-fonts.css`: one system UI family and
+one monospace family for the XML editor, Prolog fields, diagram code, hover
+tips and inline editing. Diagram measurements and SVG/PNG exports use those
+same families. Text sizes and weights retain their roles.
+
 Single-line text fields use a shared 28px minimum height on desktop and 32px
 on touch devices, with matching adjacent buttons. Inspector text areas share
 the same padding and line spacing, start at two or three lines, and grow with

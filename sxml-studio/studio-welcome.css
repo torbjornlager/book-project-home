@@ -4,7 +4,7 @@
 .welcome-art svg{width:min(320px,100%);height:auto;overflow:visible;color:var(--accent)}
 .welcome-art .welcome-state{fill:var(--editor);stroke:currentColor;stroke-width:1.5}
 .welcome-art .welcome-active{fill:var(--accent-bg)}
-.welcome-art text{fill:var(--fg);font:500 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle}
+.welcome-art text{fill:var(--fg);font:500 13px var(--font-ui);text-anchor:middle}
 .welcome-content{padding:28px 36px 32px}
 .welcome-brand{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:calc(12px * var(--ui-font-scale,1));margin-bottom:16px}
 .welcome-brand img{width:28px;height:28px}

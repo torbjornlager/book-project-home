@@ -10,9 +10,13 @@
   'use strict';
   const SVGNS = 'http://www.w3.org/2000/svg';
   let nextHeaderClip = 0;
-  const F_HEAD = '600 12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  const F_MONO = '11px "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace';
-  const F_NOTE = '10.5px "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace';
+  // Canvas measurements must use the same resolved families as the SVG text.
+  const fonts = typeof global.getComputedStyle === 'function' ? global.getComputedStyle(document.documentElement) : null;
+  const FONT_UI = fonts?.getPropertyValue('--font-ui').trim() || '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  const FONT_MONO = fonts?.getPropertyValue('--font-mono').trim() || 'ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace';
+  const F_HEAD = '600 12.5px ' + FONT_UI;
+  const F_MONO = '11px ' + FONT_MONO;
+  const F_NOTE = '10.5px ' + FONT_MONO;
   const HEAD_H = 26, LINE_H = 16, PAD = 14, FINAL_R = 11, HIST_R = 13, INIT_R = 5;
   const MAX_LINE = 42, MAX_LABEL = 30, MAX_NOTE = 46, MAX_NOTE_LINES = 16, NOTE_TOP = 38;
 

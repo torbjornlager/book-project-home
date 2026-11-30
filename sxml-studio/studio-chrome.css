@@ -22,7 +22,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .studio{grid-template-columns:minmax(260px,1fr) 5px var(--right)}
 .editor-tabs{height:52px;background:var(--panel);padding:0 16px;gap:9px}
 .file-icon{border:1px solid var(--line);padding:3px 5px;border-radius:4px;font-size:calc(9px * var(--ui-font-scale,1));letter-spacing:.3px}
-#filename{font:600 calc(13px * var(--ui-font-scale,1))/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#filename{font:600 calc(13px * var(--ui-font-scale,1))/1.4 var(--font-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #filename,#dirty{cursor:default}
 #dirty{color:var(--fg);font-size:calc(26px * var(--ui-font-scale,1));font-weight:700;line-height:1;flex:none}
 .view-switch{padding:3px;background:var(--raised);border-radius:7px;gap:2px}
@@ -60,7 +60,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .tools-actions{gap:6px;margin:12px 0}.tools-actions button{min-height:36px;font-size:calc(12px * var(--ui-font-scale,1));padding:7px 10px}
 #debug-tools{padding:0 16px;max-height:none;flex:1;min-height:120px;border:0}
 .debug-heading{display:flex;align-items:center;gap:8px;font-size:calc(13px * var(--ui-font-scale,1));font-weight:650;margin:8px 0 12px}.debug-heading .ui-icon{width:17px;height:17px;color:var(--muted)}
-.event-row{padding:4px 0 8px;margin:0}.event-row input{font:var(--ui-font-weight,500) calc(12px * var(--ui-font-scale,1)) ui-monospace,monospace;min-height:36px;border-radius:6px!important;background:var(--panel)!important}
+.event-row{padding:4px 0 8px;margin:0}.event-row input{font:var(--ui-font-weight,500) calc(12px * var(--ui-font-scale,1)) var(--font-mono);min-height:36px;border-radius:6px!important;background:var(--panel)!important}
 .event-row button{border:0;background:var(--accent-bg);color:var(--accent)}
 :is(.chart-toolbar,.source-toolbar) #toolbar-run{color:var(--accent);background:var(--accent-bg)}
 :is(.chart-toolbar,.source-toolbar) #toolbar-stop:not(:disabled){color:var(--error)}
@@ -145,7 +145,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 
 /* Use the interface typeface for metadata; reserve monospace for Prolog editors. */
 #inspector input,#inspector select,#inspector textarea,#inspector .tsum,#inspector .move-preview{font-family:inherit}
-#inspector .prolog-code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+#inspector :is(textarea,.prolog-code,.move-preview){font-family:var(--font-mono)}
 
 /* Keep Run controls together, with compact rows and readable interface text. */
 .run-view{overflow:hidden}
@@ -155,13 +155,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 #run .hint{font-size:calc(11px * var(--ui-font-scale,1));line-height:1.4;margin:4px 0 6px}
 #run .event-row{padding:2px 0 4px;gap:6px}
 #run input,#run select{font-family:inherit;font-size:calc(12px * var(--ui-font-scale,1));line-height:1.4;padding:5px 8px;min-height:32px}
-#run .event-row input{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:calc(12px * var(--ui-font-scale,1));min-height:var(--field-height);padding:var(--field-padding-block) 8px}
+#run .event-row input{font-family:var(--font-mono);font-size:calc(12px * var(--ui-font-scale,1));min-height:var(--field-height);padding:var(--field-padding-block) 8px}
 #run .event-row button{width:32px;min-width:32px;height:var(--field-height);min-height:var(--field-height);padding:var(--field-padding-block) 6px!important}
 #run .example-event-buttons button{padding:var(--field-padding-block) 8px;min-height:var(--field-height)}
 #run .log-title{padding:5px 14px;font-family:inherit}
 #run .log-title input{min-height:0;padding:0}
 #run .log{padding:6px 14px;font-family:inherit;line-height:1.4}
-#run .log code,#run .log .goal,#run .log .answer{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+#run .log code,#run .log .goal,#run .log .answer{font-family:var(--font-mono)}
 
 /* Settings share the compact form density used in the Inspector. */
 #settings{padding:10px 14px 16px;font-size:calc(12px * var(--ui-font-scale,1))}
@@ -192,7 +192,7 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 #run .log{flex:1;min-height:0;overflow:auto;font-size:calc(12px * var(--ui-font-scale,1))}
 #run .log>div{padding:3px 0;margin:0;border-bottom:1px solid var(--line)}
 #run .log>div:last-child{border-bottom:0}
-#run .log .trace{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+#run .log .trace{font-family:var(--font-mono)}
 #run .log-filters{display:flex;flex-wrap:nowrap;gap:14px;align-items:center;padding:0 14px;border-top:1px solid var(--line);background:var(--panel);flex:none;font-size:calc(12px * var(--ui-font-scale,1))}
 #run .log-filters label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;cursor:pointer}
 #run .log-filters input{width:14px;height:14px;min-height:0;margin:0;padding:0;accent-color:var(--accent)}
@@ -210,7 +210,7 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 @media(max-width:860px){.editor-tabs,.side-tabs{height:50px;min-height:50px}}
 
 /* Inspector and Runner share headings, disclosures, fields and action labels. */
-.query-pane{--panel-heading-size:calc(12px * var(--ui-font-scale,1));--prolog-font:ui-monospace,"SFMono-Regular",Consolas,monospace;--prolog-size:calc(13px * var(--ui-font-scale,1))}
+.query-pane{--panel-heading-size:calc(12px * var(--ui-font-scale,1));--prolog-size:calc(13px * var(--ui-font-scale,1))}
 #inspector .section-title,#inspector .ui-section>summary,#inspector .transition-section>summary,#inspector .transition-priority-title,#inspector .tools-card>summary,#run .debug-heading,#run .log-title{display:flex;align-items:center;gap:6px;min-height:32px;font-family:inherit;font-size:var(--panel-heading-size);font-weight:600;letter-spacing:0;color:var(--fg);line-height:1.4}
 #inspector .ui-section>summary,#inspector .transition-section>summary,#inspector .tools-card>summary{list-style:none;cursor:pointer}
 #inspector summary::-webkit-details-marker{display:none}
@@ -223,7 +223,7 @@ input::placeholder,textarea::placeholder{font-weight:300;color:var(--muted);opac
 #inspector .tools-card[open]>summary{margin-bottom:6px}
 #inspector .ui-section-body .card{background:var(--raised);border-radius:6px;padding:8px;margin-bottom:6px}
 #inspector input:not([type=radio]),#inspector select,#inspector textarea,#run .event-row input{border:1px solid var(--line);border-radius:5px!important;background:var(--panel)!important;padding-inline:8px}
-#inspector .prolog-code,#inspector .tsum b,#run .event-row input,#run .example-event-buttons button,#run .log .trace,#run .log .out,#run .log code{font-family:var(--prolog-font);font-size:var(--prolog-size);font-weight:var(--ui-font-weight,500);line-height:1.4}
+#inspector .prolog-code,#inspector .tsum b,#run .event-row input,#run .example-event-buttons button,#run .log .trace,#run .log .out,#run .log code{font-family:var(--font-mono);font-size:var(--prolog-size);font-weight:var(--ui-font-weight,500);line-height:1.4}
 #run .example-events{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
 #run .example-event-buttons{margin:0 0 6px}
 #run .debug-heading{margin:0 0 6px}
@@ -240,7 +240,7 @@ body .editor-content>.source-pane.search-open{min-height:min(380px,65vh)}
 .editor-search-heading button.compact-action{width:var(--field-height);min-width:var(--field-height);height:var(--field-height);padding:var(--field-padding-block)!important}
 .editor-search-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
 .editor-search-row>label{width:48px;flex:none;color:var(--muted)}
-.editor-search-row>input{min-width:60px;width:100%;flex:1;background:var(--editor);border:1px solid var(--line);border-radius:5px;min-height:var(--field-height);padding:var(--field-padding-block) 8px;font:inherit;line-height:var(--field-line-height);font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.editor-search-row>input{min-width:60px;width:100%;flex:1;background:var(--editor);border:1px solid var(--line);border-radius:5px;min-height:var(--field-height);padding:var(--field-padding-block) 8px;font:inherit;line-height:var(--field-line-height);font-family:var(--font-mono)}
 .editor-search-row button{min-height:var(--field-height);padding:var(--field-padding-block) 8px;background:transparent;font-size:inherit;line-height:var(--field-line-height)}
 .editor-search-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;color:var(--muted)}
 .editor-search-options label{display:flex;align-items:center;gap:5px;white-space:nowrap}

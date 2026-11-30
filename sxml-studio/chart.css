@@ -3,8 +3,8 @@ svg.chart{--active-stroke:hsl(156.92 42.86% 55.65%);width:100%;height:100%;displ
 svg.chart.pan-ready,svg.chart.pan-ready *{cursor:grab!important}
 svg.chart.panning,svg.chart.panning *{cursor:grabbing!important}
 svg.chart text{fill:var(--fg);pointer-events:none}
-svg.chart .name{font:600 12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-svg.chart .line{font:11px "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
+svg.chart .name{font:600 12.5px var(--font-ui)}
+svg.chart .line{font:11px var(--font-mono)}
 svg.chart .kw{fill:var(--accent)}
 svg.chart .state>.shape{fill:var(--state);stroke:var(--stroke);stroke-width:var(--state-border-width,1.25)}
 svg.chart .state>.state-fill{fill:var(--state);stroke:none}
@@ -14,7 +14,7 @@ svg.chart .rule{stroke:var(--stroke);stroke-width:1}
 svg.chart .rule.soft{stroke-dasharray:2 3;opacity:.7}
 svg.chart .region{stroke:var(--stroke);stroke-width:1.4;stroke-dasharray:7 5}
 svg.chart .k-history>.shape{fill:var(--state)}
-svg.chart .hist{font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+svg.chart .hist{font:600 12px var(--font-ui)}
 svg.chart .k-final>.shape{fill:var(--state);stroke-width:calc(var(--state-border-width,1.25) + .15)}
 svg.chart .final-dot,svg.chart .init-dot{fill:var(--fg)}
 svg.chart .edge{fill:none;stroke:var(--edge);stroke-width:var(--transition-width,1.3)}
@@ -32,9 +32,9 @@ svg.chart .item-bg{fill:transparent}
 svg.chart .item:hover .item-bg{fill:var(--raised);opacity:1}
 svg.chart .note .shape{fill:var(--note);fill-opacity:.96;stroke:var(--stroke);stroke-width:1;stroke-dasharray:3 3}
 svg.chart .note .fold{fill:none;stroke:var(--stroke);stroke-width:1}
-svg.chart .note-title{font:9px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:1.2px;fill:var(--muted)}
-svg.chart .note-line{font:10.5px "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;fill:var(--muted);white-space:pre}
-svg.chart .note-content{box-sizing:border-box;width:100%;height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;white-space:pre;font:10.5px/14px "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;color:var(--muted);padding:0 4px;cursor:text}
+svg.chart .note-title{font:9px var(--font-ui);letter-spacing:1.2px;fill:var(--muted)}
+svg.chart .note-line{font:10.5px var(--font-mono);fill:var(--muted);white-space:pre}
+svg.chart .note-content{box-sizing:border-box;width:100%;height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;white-space:pre;font:10.5px/14px var(--font-mono);color:var(--muted);padding:0 4px;cursor:text}
 svg.chart .note-content .fact-change{background:var(--accent-bg)}
 svg.chart .note-content:focus-visible{outline:1px solid var(--blue);outline-offset:-1px}
 svg.chart .fact-change{fill:var(--accent-bg);pointer-events:none;animation:fact-change-fade 1.2s forwards}
@@ -79,6 +79,6 @@ svg.chart .nested.selected>.shape{stroke-width:2.2;stroke-dasharray:none}
 svg.chart .transition.inner .edge-hit,svg.chart .tlabel.inner{cursor:pointer}
 
 /* Full diagram hover text, independent of native browser tooltip timing. */
-.diagram-tooltip{position:fixed;z-index:1000;pointer-events:none;max-width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);box-shadow:0 4px 16px #0004;font:12px/1.5 ui-monospace,monospace}
+.diagram-tooltip{position:fixed;z-index:1000;pointer-events:none;max-width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);box-shadow:0 4px 16px #0004;font:12px/1.5 var(--font-mono)}
 
 svg.chart .k-final text{pointer-events:all}

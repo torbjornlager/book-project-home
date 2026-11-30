@@ -33,7 +33,7 @@ body{overflow:hidden}
 .tool-label{font-size:calc(9px * var(--ui-font-scale,1));letter-spacing:1.3px;color:var(--muted);margin-right:2px}
 .tool-sep{flex-shrink:0;width:1px;height:18px;background:var(--line);margin:0 4px}
 .tool-space{flex:1}
-#zoom{font:var(--ui-font-weight,500) calc(10px * var(--ui-font-scale,1)) ui-monospace,monospace;color:var(--muted);width:4ch;text-align:center}
+#zoom{font:var(--ui-font-weight,500) calc(10px * var(--ui-font-scale,1)) var(--font-mono);color:var(--muted);width:4ch;text-align:center}
 .chart-host{flex:1;min-height:0;position:relative;overflow:hidden;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
 .chart-host.stale svg{opacity:.4}
 .chart-host.connect svg{cursor:crosshair}
@@ -68,13 +68,13 @@ body[data-view=source] .source-pane{flex:1 1 0}
 #inspector{padding:14px 16px 24px}
 .insp-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
 .insp-kind{font-size:calc(11px * var(--ui-font-scale,1));letter-spacing:1.4px;color:var(--accent);text-transform:uppercase}
-.insp-title{font:clamp(100,calc(var(--ui-font-weight,500) + 200),900) calc(16px * var(--ui-font-scale,1)) ui-monospace,monospace;overflow-wrap:anywhere}
+.insp-title{font:clamp(100,calc(var(--ui-font-weight,500) + 200),900) calc(16px * var(--ui-font-scale,1)) var(--font-mono);overflow-wrap:anywhere}
 .insp-path{font-size:calc(12px * var(--ui-font-scale,1));color:var(--muted);margin:-8px 0 12px;overflow-wrap:anywhere}
 .insp-path a{cursor:pointer}
 .field{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;margin-bottom:7px}
 .field>label{font-size:calc(13px * var(--ui-font-scale,1));color:var(--muted)}
 .field.block{grid-template-columns:1fr;gap:4px}
-#inspector input,#inspector select,#inspector textarea{width:100%;background:var(--editor);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:var(--ui-font-weight,500) calc(14px * var(--ui-font-scale,1))/1.5 ui-monospace,"SFMono-Regular",Consolas,monospace;outline:0}
+#inspector input,#inspector select,#inspector textarea{width:100%;background:var(--editor);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:var(--ui-font-weight,500) calc(14px * var(--ui-font-scale,1))/1.5 var(--font-mono);outline:0}
 #inspector textarea{resize:vertical;min-height:34px;white-space:pre;overflow:auto;tab-size:4}
 #inspector input:focus,#inspector select:focus,#inspector textarea:focus{border-color:var(--accent)}
 #inspector input[readonly]{color:var(--muted)}
@@ -87,13 +87,13 @@ body[data-view=source] .source-pane{flex:1 1 0}
 .card-top span{flex:1}
 .mini{font-size:calc(12px * var(--ui-font-scale,1));padding:1px 6px;background:transparent;line-height:1.5}
 .trow{display:flex;align-items:center;gap:4px;margin-bottom:4px}
-.trow .tsum{flex:1;text-align:left;font:var(--ui-font-weight,500) calc(13px * var(--ui-font-scale,1)) ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;background:var(--editor);padding:5px 8px}
+.trow .tsum{flex:1;text-align:left;font:var(--ui-font-weight,500) calc(13px * var(--ui-font-scale,1)) var(--font-mono);overflow:hidden;text-overflow:ellipsis;background:var(--editor);padding:5px 8px}
 .trow .tsum b{color:var(--accent);font-weight:var(--ui-font-weight,500)}
 .insp-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .insp-actions button{font-size:calc(13px * var(--ui-font-scale,1));background:transparent}
 .danger{color:var(--error)}
 .hint{font-size:calc(12.5px * var(--ui-font-scale,1));color:var(--muted);line-height:1.6;margin:6px 0}
-.about{font:var(--ui-font-weight,500) calc(13px * var(--ui-font-scale,1))/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--muted);white-space:pre-wrap;margin:0}
+.about{font:var(--ui-font-weight,500) calc(13px * var(--ui-font-scale,1))/1.65 var(--font-ui);color:var(--muted);white-space:pre-wrap;margin:0}
 #inspector .section-title{font-size:calc(11px * var(--ui-font-scale,1))}
 #inspector .section-title button{font-size:calc(12px * var(--ui-font-scale,1))}
 /* run */
@@ -102,7 +102,7 @@ body[data-view=source] .source-pane{flex:1 1 0}
 .query-actions{align-items:center}
 .log-title{margin:8px 16px 0;padding-top:10px;border-top:1px solid var(--line);flex:none}
 .log-title button{margin-left:0}
-.log{flex:1;min-height:80px;overflow:auto;padding:8px 16px 14px;font:var(--ui-font-weight,500) calc(11.5px * var(--ui-font-scale,1))/1.7 ui-monospace,"SFMono-Regular",Consolas,monospace}
+.log{flex:1;min-height:80px;overflow:auto;padding:8px 16px 14px;font:var(--ui-font-weight,500) calc(11.5px * var(--ui-font-scale,1))/1.7 var(--font-mono)}
 .log div{white-space:pre-wrap;overflow-wrap:anywhere}
 .log .trace{color:var(--muted)}
 .log .trace b{font-weight:var(--ui-font-weight,500);color:var(--blue)}
@@ -171,7 +171,7 @@ body[data-view=source] .source-pane{flex:1 1 0}
 .brand .brand-mark{display:block;width:42px;height:42px;flex:none;object-fit:contain;padding:3px;background:#fff;border:2px solid var(--accent);border-radius:50%;margin-right:3px}
 /* On-canvas text editing (double-click a state name or transition label) */
 .chart-host .inplace{position:absolute;z-index:5;display:flex;flex-direction:column;gap:3px}
-.chart-host .inplace input{box-sizing:border-box;width:100%;height:var(--field-height,28px);padding:var(--field-padding-block,3px) 8px;border:1.5px solid var(--blue);border-radius:6px;background:var(--raised);color:var(--fg);font:12px "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;box-shadow:0 4px 14px rgba(0,0,0,.18);outline:none}
+.chart-host .inplace input{box-sizing:border-box;width:100%;height:var(--field-height,28px);padding:var(--field-padding-block,3px) 8px;border:1.5px solid var(--blue);border-radius:6px;background:var(--raised);color:var(--fg);font:12px var(--font-mono);box-shadow:0 4px 14px rgba(0,0,0,.18);outline:none}
 /* Floating state toolbar */
 .chart-host .state-bar{position:absolute;z-index:4;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--raised);box-shadow:0 4px 14px rgba(0,0,0,.16)}
 .chart-host .state-bar[hidden],.chart-host:has(svg.moving) .state-bar,.chart-host:has(svg.panning) .state-bar{display:none}

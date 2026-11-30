@@ -91,6 +91,7 @@ function writableHandle(calls, failAt) {
   assert.equal(output[1], 'image/svg+xml');
   assert(output[2].includes('drawing-A') && !output[2].includes('drawing-B'));
   assert(output[2].includes('svg { color: red; }'), 'The saved SVG must embed chart styles.');
+  assert(output[2].includes('--font-ui:') && output[2].includes('--font-mono:'), 'Standalone exports must carry both shared font definitions.');
   assert.equal(svg.files[0].source, '<old/>', 'Saving SVG must not mark XML source as saved.');
   const fallbackSVG = setup(); await fallbackSVG.buttons['export-svg'].onclick();
   assert.equal(fallbackSVG.calls.find(c => c[0] === 'download')[1], 'example.svg');
