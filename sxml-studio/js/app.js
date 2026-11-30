@@ -1701,6 +1701,39 @@ $('source-format').onclick = () => {
   } catch (error) { status('Could not format XML: ' + error.message); }
 };
 $('new').onclick = () => replaceDocument({name:'untitled.xml', source:SXML.blank()});
+const exportMenu = $('export-menu'), exportButton = $('export');
+function showExportMenu(last = false) {
+  exportMenu.showPopover();
+  const button = exportButton.getBoundingClientRect(), menu = exportMenu.getBoundingClientRect();
+  exportMenu.style.left = Math.max(8, Math.min(button.left, innerWidth - menu.width - 8)) + 'px';
+  exportMenu.style.top = Math.max(8, Math.min(button.bottom + 6, innerHeight - menu.height - 8)) + 'px';
+  $('export-' + (last ? 'transparent' : 'svg')).focus();
+}
+exportButton.onclick = event => {
+  event.preventDefault();
+  exportMenu.matches(':popover-open') ? exportMenu.hidePopover() : showExportMenu();
+};
+exportButton.onkeydown = event => {
+  if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+  event.preventDefault(); showExportMenu(event.key === 'ArrowUp');
+};
+exportMenu.addEventListener('toggle', () => exportButton.setAttribute('aria-expanded', String(exportMenu.matches(':popover-open'))));
+exportMenu.onkeydown = event => {
+  if (event.key === 'Escape') {
+    event.preventDefault(); event.stopPropagation(); exportMenu.hidePopover(); exportButton.focus(); return;
+  }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const items = [$('export-svg'), $('export-png'), $('export-transparent')];
+  const index = items.indexOf(document.activeElement);
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+    : (index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+  items[next].focus();
+};
+$('export-transparent').onclick = () => {
+  const checkbox = $('export-transparent');
+  checkbox.setAttribute('aria-checked', String(checkbox.getAttribute('aria-checked') !== 'true'));
+};
 const openMenu = $('open-menu'), openButton = $('open');
 function showOpenMenu(last = false) {
   openMenu.showPopover();
@@ -1839,24 +1872,36 @@ $('save').onclick = async () => {
   saveRecovery();
 };
 
-$('export').onclick = async () => {
+async function exportDiagram(format) {
+  $('export-menu').hidePopover();
+  $('export').focus();
   if (!diagram.geo) return;
-  const name = programs[current].name.replace(/^↳ /, '').replace(/\.\w+$/, '') + '.svg';
+  const name = programs[current].name.replace(/^↳ /, '').replace(/\.\w+$/, '') + '.' + format;
   const cs = getComputedStyle(diagram.svg);
   const vars = ['--fg', '--muted', '--line', '--accent', '--accent-bg', '--blue', '--editor', '--raised', '--state', '--state-compound', '--stroke', '--edge', '--note', '--transition-width', '--state-border-width', '--transition-label-size', '--transition-label-opacity', '--edge-hit-width'];
-  const css = 'svg{' + vars.map(v => v + ':' + cs.getPropertyValue(v).trim()).join(';') + ';background:' + cs.getPropertyValue('--editor').trim() + '}\n';
+  const background = $('export-transparent').getAttribute('aria-checked') === 'true' ? 'transparent' : cs.getPropertyValue('--editor').trim();
+  const css = 'svg{' + vars.map(v => v + ':' + cs.getPropertyValue(v).trim()).join(';') + ';background:' + background + '}\n';
   // Capture the current drawing before the save dialog or stylesheet fetch.
   const snapshot = diagram.exportSVG(css);
   await saveFile(name, async () => {
     const doc = new DOMParser().parseFromString(snapshot, 'image/svg+xml');
+    if (doc.querySelector('parsererror')) throw new Error('Could not generate the diagram image');
     try {
       const response = await fetch('chart.css');
       if (!response.ok) throw new Error('Could not load diagram styles');
       doc.querySelector('style').textContent += (await response.text()).replace(/svg\.chart/g, 'svg');
-    } catch (error) { console.warn('Saving SVG without the diagram stylesheet:', error); }
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(doc.documentElement);
-  }, 'image/svg+xml', '.svg', 'SVG diagram');
-};
+    } catch (error) {
+      if (format === 'png') throw error;
+      console.warn('Saving SVG without the diagram stylesheet:', error);
+    }
+    const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(doc.documentElement);
+    return format === 'png'
+      ? SXMLImage.toPNG(source, Number(doc.documentElement.getAttribute('width')), Number(doc.documentElement.getAttribute('height')), background)
+      : source;
+  }, format === 'png' ? 'image/png' : 'image/svg+xml', '.' + format, format.toUpperCase() + ' diagram');
+}
+$('export-svg').onclick = () => exportDiagram('svg');
+$('export-png').onclick = () => exportDiagram('png');
 
 $('undo').onclick = () => changeHistory('undo');
 $('redo').onclick = () => changeHistory('redo');

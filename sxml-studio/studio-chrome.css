@@ -266,3 +266,7 @@ button#filename:hover{background:transparent;text-decoration:underline;text-unde
 /* Dialog fields and actions use the same dimensions as the side panels. */
 :is(#rename-document,#input-dialog) input{min-height:var(--field-height);padding:var(--field-padding-block) 8px;line-height:var(--field-line-height)}
 :is(#rename-document,#input-dialog) button{min-height:var(--field-height);padding:var(--field-padding-block) 10px;line-height:var(--field-line-height)}
+
+.chart-toolbar #export.icon-only{width:40px;min-width:40px;gap:4px}
+.chart-toolbar #export::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);flex:none}
+.chart-toolbar #export[aria-expanded=true]{background:var(--accent-bg);color:var(--accent)}

@@ -25,11 +25,15 @@ repository. Each example opens as a fresh working copy; saving never modifies
 the hosted original. **New document** starts a blank chart. Click or tap the
 filename above the editor to rename the working document. Enter confirms and
 Escape cancels. Names without an extension get `.xml`; the name is remembered
-in recovery and used by Save document and Save SVG. Renaming in the app does
+in recovery and used by Save document, Save SVG and Save PNG. Renaming in the app does
 not rename an existing file on your device.
 
-**Save document** saves the XML source, and **Save SVG** saves the diagram. Both
-open a Save As dialog in supported browsers, where you can choose a filename and
+**Save document** saves the XML source. The diagram toolbar’s **Save diagram**
+menu offers **Save SVG** (vector) and **Save PNG** (image), on desktop and iPad.
+Enable **Transparent background** in that menu for either format, or leave it
+off to include the current theme background. PNG uses up to twice the diagram
+resolution, bounded to 4096px per side and 16 million pixels for mobile memory.
+These actions open a Save As dialog in supported browsers, where you can choose a filename and
 location (including cloud drives provided by your device). Other browsers use
 ordinary downloads; their download settings control the destination. Cancelling
 a save leaves the document unsaved.
@@ -59,7 +63,7 @@ Active borders and incoming transitions share a darker shade in Light mode
 and a brighter shade in Dark mode.
 Incoming transitions are twice the normal thickness, with arrowheads 25% larger. **Style** also adjusts transition thickness,
 arrowhead size, state border thickness, and transition label size. **Reset appearance** restores the original styling. These preferences are remembered in this browser
-and included in **Save SVG** files. Style remains available while
+and included in SVG and PNG exports. Style remains available while
 a chart runs, with selection and execution highlights kept distinct. Label size
 and transition thickness recalculate the layout; use **Fit** if needed.
 **Label background** defaults to transparent (0%) and controls the backing behind transition text, from fully
@@ -249,7 +253,7 @@ source-to-target arrow is reserved for the transition heading.
 The source editor has a toolbar for New document, Open and Save document. Open
 offers Open document… and an Open example submenu with the 17 hosted examples.
 The toolbar uses the same grouped icon controls as the diagram toolbar and the
-editor’s background colour. Save SVG is in the diagram toolbar. The filename
+editor’s background colour. Save diagram is in the diagram toolbar, with SVG and PNG options. The filename
 and unsaved-change asterisk appear in the header.
 The editor toolbar also has Find and replace, with literal text matching,
 previous/next navigation, Match case, Replace and Replace all. Matches wrap

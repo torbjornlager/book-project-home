@@ -121,7 +121,7 @@
       document.getElementById('toggle-inspector')?.setAttribute('aria-pressed', String(document.body.dataset.drawer === 'inspector'));
     }
     function closeDrawer() { document.body.dataset.drawer = ''; syncPanels(); }
-    for(const [id,label] of [['new','New document'],['open','Open'],['save','Save document'],['export','Save SVG']]) {
+    for(const [id,label] of [['new','New document'],['open','Open'],['save','Save document'],['export','Save diagram']]) {
       const b=document.getElementById(id); b.title=b.title || b.textContent; b.textContent=label;
     }
     const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='drawer-dismiss';dismiss.setAttribute('aria-label','Close side panel');
