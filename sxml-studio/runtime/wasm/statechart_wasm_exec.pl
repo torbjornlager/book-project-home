@@ -25,7 +25,9 @@ a step-style API that the host (JS or test harness) drives:
 
 The microstep algorithm itself (transition selection, conflict
 resolution, exit/entry sets, history resolution) is byte-equivalent
-to the desktop implementation.
+to the desktop implementation after the documented inspection wrappers are
+removed by tools/check_statechart_wasm_equivalence.py. That check retains the
+original native algorithm hash; source indices never affect deduplication.
 */
 
 :- use_module(library(sort)).
@@ -322,11 +324,16 @@ dedup(List, Deduped) :-
 
 dedup([], _Seen, []).
 dedup([H|Rest], Seen, Deduped) :-
-    (   memberchk(H, Seen)
+    transition_identity(H, Key),
+    (   memberchk(Key, Seen)
     ->  dedup(Rest, Seen, Deduped)
     ;   Deduped = [H|Tail],
-        dedup(Rest, [H|Seen], Tail)
+        dedup(Rest, [Key|Seen], Tail)
     ).
+
+% Observational indices do not participate in transition identity.
+transition_identity(t(Source, Targets, Actions, _), t(Source, Targets, Actions)) :- !.
+transition_identity(Value, Value).
 
 evaluate_condition(Condition) :-
     catch(once(call_chart_goal(Condition)),

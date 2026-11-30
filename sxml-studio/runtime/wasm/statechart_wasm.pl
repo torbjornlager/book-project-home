@@ -418,8 +418,9 @@ statechart_halt_reason(Reason) :-
 %
 %   Install or remove a hook that receives every trace event the
 %   interpreter emits (transitions, microsteps, configuration
-%   updates, external/internal events, unmatched events,
-%   `script` executions, `log` messages).  Goal is called as
+%   updates, external/internal events, unmatched events, guard results, source
+%   transition indices, datamodel snapshots, invocation identities and macrostep
+%   boundaries, `script` executions and `log` messages). Goal is called as
 %   `call(Goal, Event)`.  Errors/failures in the hook are
 %   swallowed.
 
@@ -452,7 +453,7 @@ emit_trace(Event) :-
     \+ trace_disabled,
     !,
     (   trace_hook(Goal)
-    ->  catch(call(Goal, Event), Error,
+    ->  catch((call(Goal, Event) -> true ; true), Error,
               (rethrow_reserved(Error), true))
     ;   true
     ).

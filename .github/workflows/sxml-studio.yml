@@ -1,0 +1,37 @@
+name: SXML Studio runtime and regression checks
+on:
+  push:
+    paths:
+      - 'sxml-studio/**'
+      - '.github/workflows/sxml-studio.yml'
+  pull_request:
+    paths:
+      - 'sxml-studio/**'
+      - '.github/workflows/sxml-studio.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sxml-studio
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify unchanged upstream runtime
+        run: python3 tools/update-runtime.py --verify
+      - name: Check runtime pin safeguards
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Run Studio regressions
+        run: |
+          for test in tests/*.cjs; do
+            node "$test" || exit 1
+          done

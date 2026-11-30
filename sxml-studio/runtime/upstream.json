@@ -1,0 +1,23 @@
+{
+  "files": {
+    "LICENSE": "c27c866f59d8f6412a07621a383c45878e69f6b93f9197cff70ce0838b87d86d",
+    "swi_wasm_actor_worker.js": "6a7a3d44b2a66ecdf1b5d17e4753c49a17cc16aa1931408b571bb83f4be7c4e2",
+    "swipl-bundle.js": "89de2f2158cadfdd118b09190de215bbe61d16a0e4632542d8b95c7d0194ee0b",
+    "third_party/LICENSE.txt": "770594d0f4463b71f1485f00e4bc5cf4b6f667d62ef6bc9bde2fee236541992a",
+    "vendor/swi-wasm-node.js": "8069011c3bcd13cee682585ade610b8d6587f87abc9cd18f4bae70d0399ea92d",
+    "wasm/shared_db.pl": "806b92e31dd7b12b9f764e72af2b3812cdd0f8292bad385f0ca1d91fc98c439f",
+    "wasm/statechart_wasm.pl": "a0b1d6db819c460a8c692baa9fc5f9371eb63a22d73bfe8a3e914ff87a9c0173",
+    "wasm/statechart_wasm_exec.pl": "8b6470874123ebe32312d8ef4cc0bb0cff3fc0e3abe9256f10577d859ad4eb87",
+    "wasm/statechart_wasm_model.pl": "961b4159829bdf4324cb590b98381f1fb2459dd77610c50c1bf523c7b8c839af",
+    "wasm/statechart_wasm_runtime.pl": "82e14d90aba47d5b4fcf50367baf6f5f4a345e6c9638111055a0970c7e4c15b1",
+    "wasm/sxml_schema.pl": "968c0cc1dd4358e59d0d7ae6bc660299ef234e8b97616aeead154bdd697ff592"
+  },
+  "format": 1,
+  "manifest_sha256": "7d71de7de4a8b9ec950e22a2f95ab6de8e79fcf9fb83c08c1acccd2a8c21e4bd",
+  "source": {
+    "dirty": false,
+    "repository": "https://github.com/torbjornlager/swi-wasm-node.git",
+    "revision": "c0dee823266663e8a7d45beee23596be65cbc535"
+  },
+  "version": "0.2.0"
+}

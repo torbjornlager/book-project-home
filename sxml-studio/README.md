@@ -364,6 +364,11 @@ evaluation; inspection never evaluates them again.
 For regression checks, run each `tests/*.cjs` file with Node, and:
 
 ```sh
+python3 tools/update-runtime.py --verify
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+```sh
 swipl -q -g "load_files(['tests/live-datamodel.pl','tests/studio-runtime.pl']),run_tests,halt"
 ```
 
@@ -398,10 +403,10 @@ all display observations to finish.
 - `js/app.js`          documents, recovery, editor, inspector, run panel
 - `js/studio-model.js` metadata and subtree edits
 - `js/studio-tools.js` diagram tools and event palette
-- `runtime/`           swi-wasm-node at 82aac08 (worker, host, statechart
-                       interpreter, SXML schema) with swipl-wasm 8.2.5.
-                       `runtime/wasm/shared_db.pl` holds the facts that
-                       example 10 expects in the node's shared database.
+- `runtime/`           unchanged swi-wasm-node 0.2.0 at `c0dee823266663e8a7d45beee23596be65cbc535`
+                       with swipl-wasm 8.2.5. See [runtime provenance and upgrades](runtime/README.md).
+                       `examples/shared_db.pl` supplies example 10's application-owned facts.
+- `tools/update-runtime.py` imports clean upstream packages and verifies runtime checksums.
 - `vendor/elk.bundled.js` elkjs 0.12.1 (EPL-2.0), CodeMirror 5.65.16 (MIT)
 - `examples/`          examples 01–17 from trinity-demonstrator
 

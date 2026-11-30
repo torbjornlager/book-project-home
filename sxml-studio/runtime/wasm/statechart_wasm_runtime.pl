@@ -507,8 +507,8 @@ script(Goal) :-
     ).
 
 
-% Snapshots inspect stored clauses only; rule bodies are never called. Bound both
-% the count and printed depth so tracing cannot enumerate an unbounded database.
+% Snapshots inspect stored clauses only; rule bodies are never called. Emit
+% complete clauses so consumers can choose their own display/scroll limits.
 emit_datamodel_snapshot :-
     \+ statechart_wasm:trace_disabled,
     statechart_wasm:datamodel_block(_), !,

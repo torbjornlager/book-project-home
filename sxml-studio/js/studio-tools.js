@@ -167,7 +167,7 @@ window.studioTools = (() => {
     // read_term_from_atom plus ground/1 validates concrete data before sending it.
     // The reserved worker request acknowledges completion of this exact macrostep.
     const token = sendGeneration;
-    const answer = await runGoal("read_term_from_atom(" + quoteAtom(text) + ", Event, []), ground(Event), self(From), make_ref(Ref), $Pid ! '$studio_step'(From, Ref, Event), receive({Ref-studio_done -> true}, [timeout(10), on_timeout(throw(studio_step_timeout))])", {label: '$Pid ! ' + text, hideAnswer: true});
+    const answer = await runGoal("read_term_from_atom(" + quoteAtom(text) + ", Event, []), ground(Event), self(From), make_ref(Ref), $Pid ! '$statechart_step'(From, Ref, Event), receive({Ref-statechart_step_complete -> true}, [timeout(10), on_timeout(throw(statechart_step_timeout))])", {label: '$Pid ! ' + text, hideAnswer: true});
     if (token !== sendGeneration) throw new Error('Chart changed while sending the event');
     if (!answer || answer.type !== 'success') throw new Error('Event failed; provide a concrete Prolog term and check the trace.');
     if (options.waitForTrace !== false) await settled(token);
