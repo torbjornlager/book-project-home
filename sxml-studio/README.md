@@ -403,7 +403,7 @@ all display observations to finish.
 - `js/app.js`          documents, recovery, editor, inspector, run panel
 - `js/studio-model.js` metadata and subtree edits
 - `js/studio-tools.js` diagram tools and event palette
-- `runtime/`           unchanged swi-wasm-node 0.2.0 at `c0dee823266663e8a7d45beee23596be65cbc535`
+- `runtime/`           unchanged swi-wasm-node 0.2.1 at `a22584072088ea62455a0d9ac7e2cc53da64878b`
                        with swipl-wasm 8.2.5. See [runtime provenance and upgrades](runtime/README.md).
                        `examples/shared_db.pl` supplies example 10's application-owned facts.
 - `tools/update-runtime.py` imports clean upstream packages and verifies runtime checksums.

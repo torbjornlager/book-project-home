@@ -1312,9 +1312,10 @@ async function ensureNode() {
   const token = ++run.generation;
   const abs = p => new URL(p, location.href).href;
   const node = SwiWasmNode.create({
-    workerUrl: abs('runtime/swi_wasm_actor_worker.js?v=c0dee82'),
+    workerUrl: abs('runtime/swi_wasm_actor_worker.js?v=a225840'),
     engineUrl: abs('runtime/swipl-bundle.js'),
     prologBaseUrl: abs('runtime/wasm/'),
+    statechartInspection: true,
     sharedDatabaseUrl: abs('examples/shared_db.pl'),
     onEvent(event) {
       if (token !== run.generation) return false;

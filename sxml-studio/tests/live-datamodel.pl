@@ -6,6 +6,7 @@ setup_trace :-
     statechart_wasm_runtime:clean,
     retractall(captured(_)),
     statechart_wasm:set_trace_enabled(true),
+    statechart_wasm:set_inspection_enabled(true),
     statechart_wasm:set_trace_hook(plunit_live_datamodel:record).
 cleanup_trace :- statechart_wasm:clear_trace_hook, statechart_wasm_runtime:clean.
 
