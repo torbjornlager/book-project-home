@@ -273,3 +273,7 @@ button#filename:hover{background:transparent;text-decoration:underline;text-unde
 .chart-toolbar #export.icon-only{width:40px;min-width:40px;gap:4px}
 .chart-toolbar #export::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);flex:none}
 .chart-toolbar #export[aria-expanded=true]{background:var(--accent-bg);color:var(--accent)}
+
+#export-menu .export-option{display:flex;align-items:center;gap:8px;min-height:32px;padding:7px 10px;border-radius:6px;font-size:calc(12px * var(--ui-font-scale,1));cursor:pointer}
+#export-menu .export-option:hover,#export-menu .export-option:focus-within{background:var(--accent-bg)}
+#export-menu .export-option input{width:14px;height:14px;min-height:0;margin:0;padding:0;accent-color:var(--accent)}

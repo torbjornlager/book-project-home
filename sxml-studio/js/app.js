@@ -1730,10 +1730,6 @@ exportMenu.onkeydown = event => {
     : (index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
   items[next].focus();
 };
-$('export-transparent').onclick = () => {
-  const checkbox = $('export-transparent');
-  checkbox.setAttribute('aria-checked', String(checkbox.getAttribute('aria-checked') !== 'true'));
-};
 const openMenu = $('open-menu'), openButton = $('open');
 function showOpenMenu(last = false) {
   openMenu.showPopover();
@@ -1879,7 +1875,7 @@ async function exportDiagram(format) {
   const name = programs[current].name.replace(/^↳ /, '').replace(/\.\w+$/, '') + '.' + format;
   const cs = getComputedStyle(diagram.svg);
   const vars = ['--font-ui', '--font-mono', '--fg', '--muted', '--line', '--accent', '--accent-bg', '--blue', '--editor', '--raised', '--state', '--state-compound', '--stroke', '--edge', '--note', '--transition-width', '--state-border-width', '--transition-label-size', '--transition-label-opacity', '--edge-hit-width'];
-  const background = $('export-transparent').getAttribute('aria-checked') === 'true' ? 'transparent' : cs.getPropertyValue('--editor').trim();
+  const background = $('export-transparent').checked ? 'transparent' : cs.getPropertyValue('--editor').trim();
   const css = 'svg{' + vars.map(v => v + ':' + cs.getPropertyValue(v).trim()).join(';') + ';background:' + background + '}\n';
   // Capture the current drawing before the save dialog or stylesheet fetch.
   const snapshot = diagram.exportSVG(css);

@@ -30,7 +30,7 @@ not rename an existing file on your device.
 
 **Save document** saves the XML source. The diagram toolbar’s **Save diagram**
 menu offers **Save SVG** (vector) and **Save PNG** (image), on desktop and iPad.
-Enable **Transparent background** in that menu for either format, or leave it
+Enable **Transparent** in that menu for either format, or leave it
 off to include the current theme background. PNG uses up to twice the diagram
 resolution, bounded to 4096px per side and 16 million pixels for mobile memory.
 These actions open a Save As dialog in supported browsers, where you can choose a filename and

@@ -24,10 +24,10 @@
 <script defer src="js/studio-tour.js?v=20261130-png-export"></script>
 <script defer src="js/studio-welcome.js?v=20261130-document-name"></script>
 <script defer src="js/diagram-image.js?v=20261130-png-export"></script>
-<script defer src="js/app.js?v=20261130-shared-fonts"></script>
+<script defer src="js/app.js?v=20261130-transparent-checkbox"></script>
 <script defer src="js/studio-tools.js?v=20261128-files-only"></script>
 <link rel="stylesheet" href="studio-tools.css?v=20261130-shared-fonts">
-<link rel="stylesheet" href="studio-chrome.css?v=20261130-inspector-label-gap">
+<link rel="stylesheet" href="studio-chrome.css?v=20261130-transparent-checkbox">
 <link rel="stylesheet" href="studio-tour.css?v=20261130-document-name">
 <link rel="stylesheet" href="studio-welcome.css?v=20261130-shared-fonts">
 </head>
@@ -80,7 +80,7 @@
 
 
 
-<div id="export-menu" class="split-menu" popover="auto" role="menu" aria-label="Save diagram"><button id="export-svg" type="button" role="menuitem">Save SVG…</button><button id="export-png" type="button" role="menuitem">Save PNG…</button><button id="export-transparent" type="button" role="menuitemcheckbox" aria-label="Transparent background" aria-checked="false">Transparent background</button></div>
+<div id="export-menu" class="split-menu" popover="auto" role="menu" aria-label="Save diagram"><button id="export-svg" type="button" role="menuitem">Save SVG…</button><button id="export-png" type="button" role="menuitem">Save PNG…</button><label class="export-option"><input id="export-transparent" type="checkbox">Transparent</label></div>
 <div id="open-menu" class="split-menu" popover="auto" role="menu" aria-label="Open"><button id="open-document" type="button" role="menuitem" data-icon="folder">Open document…</button><button id="open-example" type="button" role="menuitem" data-icon="book" aria-haspopup="menu" aria-controls="example-menu" popovertarget="example-menu" aria-expanded="false">Open example</button><div id="example-menu" class="split-menu" popover="auto" role="menu" aria-label="Examples"></div></div>
 <div id="split-menu" class="split-menu" popover="auto" role="menu" aria-label="Split arrangement"><button type="button" role="menuitemradio" data-split="below" data-icon="splitrows" aria-checked="true">Stacked</button><button type="button" role="menuitemradio" data-split="beside" data-icon="split" aria-checked="false">Side by side</button></div>
 <div id="spacing-h-popover" class="spacing-popover axis-popover" popover="auto" role="group" aria-label="Horizontal spacing"><div class="spacing-control"><label for="spacing-horizontal">Horizontal spacing</label><output id="spacing-horizontal-value" for="spacing-horizontal">50%</output><input id="spacing-horizontal" type="range" min="0" max="100" step="5" value="50"></div><div class="axis-actions"><button type="button" id="spacing-reset-horizontal">Reset to 50%</button></div><p class="hint axis-hint">Applies to automatic layout.</p></div>
