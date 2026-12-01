@@ -19,12 +19,10 @@ local definition takes precedence over a shared one.
 <statechart version="0.2" initial="start">
     <datamodel> 
         local_label(statechart_datamodel).
-        
         summary(Node, Local) :-
             shared_fact(Node),
             local_label(Local).
     </datamodel>
-
     <state id="start">
         <onentry>
             summary(Node, Local),
@@ -32,7 +30,6 @@ local definition takes precedence over a shared one.
         </onentry>
         <go if="shared_transition_enabled" to="done" />
     </state>
-
     <final id="done">
         <onentry>output('DONE')</onentry>
     </final>

@@ -17,7 +17,17 @@ assert.equal(format(result,root),result,'Formatting is idempotent.');
 for(const kind of ['datamodel','onentry','onexit','go','spawn']){
  const raw='<'+kind+'>'+body+'<!-- script note --></'+kind+'>';
  assert(format('<statechart>'+raw+'</statechart>',el('statechart',[el(kind,[text(body),comment])])).includes(raw));
+ const spaced='\n    first.\n\n  \n    second.\n';
+ const compact='\n    first.\n    second.\n';
+ assert(format('<statechart><'+kind+'>'+spaced+'</'+kind+'></statechart>',el('statechart',[el(kind,[text(spaced)])])).includes('<'+kind+'>'+compact+'</'+kind+'>'));
 }
+const literals="output('first\n\nsecond'), output(\"first\n\nsecond\"), output(`first\n\nsecond`).\n\n/* note\n\nkept */\n\n<!-- note\n\nkept -->\n\n<![CDATA[first\n\nsecond]]>";
+assert.equal(context.SXMLFormat.withoutBlankLines(literals),literals.replace(/\.\n\n/,'.\n').replace(/\*\/\n\n/,'*/\n').replace(/-->\n\n/,'-->\n'));
+const nestedComment='/* outer /* nested */\n\nouter again */';
+assert.equal(context.SXMLFormat.withoutBlankLines(nestedComment+'\n\nnext.'),nestedComment+'\nnext.');
+assert.equal(context.SXMLFormat.withoutBlankLines("X = 0'a.\n\noutput('first\n\nsecond')."),"X = 0'a.\noutput('first\n\nsecond').");
+const spacedState=el('state',[text('\n\n')]);
+assert.equal(format('<statechart>\n\n<state>\n\n</state>\n\n</statechart>',el('statechart',[spacedState])), '<statechart>\n    <state>\n</state>\n</statechart>\n');
 for(const [raw,node] of [
  ['<custom>before <state/> after</custom>',el('custom',[text('before '),el('state'),text(' after')])],
  ['<state xml:space="preserve"> <state/>  </state>',el('state',[text(' '),el('state'),text('  ')],{'xml:space':'preserve'})],
@@ -55,6 +65,8 @@ for(const name of examples) {
  assert.equal(context.SXMLFormat.formatDescription(opening[1]),opening[1],name);
  const trailing=source.match(/<\/statechart>(\s*)<!--/);
  if(trailing) assert.equal(trailing[1],'\n\n',name);
+ const chart=source.slice(source.indexOf('<statechart'),source.lastIndexOf('</statechart>'));
+ assert(chart.trimEnd().split('\n').every(line=>line.trim()),'No blank lines inside '+name);
 }
 console.log('Checked 60-character opening descriptions in all 17 examples, paragraph and metadata preservation, one blank line before XML and formatter idempotence.');
-console.log('Checked structural indentation, stable ordering and attributes, exact Prolog/CDATA/comment preservation, XML declarations, mixed content, preserved space and idempotence.');
+console.log('Checked structural indentation, stable ordering and attributes, blank-line removal and Prolog literal/CDATA/comment preservation, XML declarations, mixed content, preserved space and idempotence.');

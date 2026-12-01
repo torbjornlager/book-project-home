@@ -22,7 +22,6 @@ they came in.
         <defer on="command(_)"/>
         <go to="ready" on="initialised"/>
     </state>
-
     <state id="ready">
         <onentry>
             writeln('Ready.')

@@ -1,6 +1,25 @@
-/* Format XML structure and the opening description; preserve embedded source verbatim. */
+/* Format XML structure and descriptions; preserve literal content in embedded source. */
 (function (global) {
   'use strict';
+  function withoutBlankLines(source) {
+    // Keep literal content intact; only remove otherwise empty source lines.
+    const tokens = /<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->|\/\*|\b0'(?:\\[^\r\n]|[^\r\n])|'(?:\\[\s\S]|''|[^'\\])*'|"(?:\\[\s\S]|""|[^"\\])*"|`(?:\\[\s\S]|``|[^`\\])*`|%[^\r\n]*|^[\t ]*\r?\n/gm;
+    let result = '', cursor = 0, match;
+    while ((match = tokens.exec(source))) {
+      let part = match[0];
+      if (part === '/*') {
+        const delimiters = /\/\*|\*\//g;
+        delimiters.lastIndex = tokens.lastIndex;
+        let depth = 1, delimiter;
+        while (depth && (delimiter = delimiters.exec(source))) depth += delimiter[0] === '/*' ? 1 : -1;
+        tokens.lastIndex = depth ? source.length : delimiters.lastIndex;
+        part = source.slice(match.index, tokens.lastIndex);
+      }
+      result += source.slice(cursor, match.index) + (/^[\t ]*\r?\n$/.test(part) ? '' : part);
+      cursor = tokens.lastIndex;
+    }
+    return result + source.slice(cursor);
+  }
   function formatDescription(comment) {
     // Machine-readable comments and example events are not prose.
     if (!comment.startsWith('<!--') || /<examples>|<example events>|<layout>|<studio>/.test(comment)) return comment;
@@ -30,9 +49,10 @@
       const range = locations.map.get(node);
       if (!range) throw new Error('Could not locate every XML element.');
       const raw = source.slice(range.start, range.end);
-      if (protectedTags.has(node.localName) || node.getAttribute('xml:space') === 'preserve') return raw;
+      if (node.getAttribute('xml:space') === 'preserve') return raw;
+      if (protectedTags.has(node.localName)) return withoutBlankLines(raw);
       if ([...node.childNodes].some(child => child.nodeType === 4 || (child.nodeType === 3 && child.data.trim()))) return raw;
-      if (!node.children.length && ![...node.childNodes].some(child => child.nodeType === 8 || child.nodeType === 7)) return raw;
+      if (!node.children.length && ![...node.childNodes].some(child => child.nodeType === 8 || child.nodeType === 7)) return withoutBlankLines(raw);
       const closeStart = source.lastIndexOf('</', range.end - 1);
       if (closeStart < range.openEnd) return raw;
       const items = [];
@@ -67,5 +87,5 @@
       (after ? (after.length ? '\n\n' + after.join('\n\n') + '\n' : '\n') : suffix);
     return result.endsWith('\n') ? result : result + '\n';
   }
-  global.SXMLFormat = {format, formatDescription};
+  global.SXMLFormat = {format, formatDescription, withoutBlankLines};
 })(window);
