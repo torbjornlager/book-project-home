@@ -45,7 +45,7 @@ before discarding unsaved work. **Back to parent chart** returns from a nested
 chart, whose changes remain part of the parent document. Existing browser data
 is used once to recover the previously selected document and its parent chain.
 
-Light mode is the default. The mode buttons beside **Tour** offer System, Light and
+System mode is the default. The mode buttons beside **Tour** offer System, Light and
 Dark, and remember the choice. System follows the device’s colour mode, including
 changes while the app is open. **Settings → UI typography** adjusts interface
 font size (90–150%) and weight (Light through Bold), including the source editor
@@ -222,7 +222,7 @@ and parallel-region arrangements belong to the document and are preserved.
 
 | Setting | Default |
 | --- | --- |
-| Colour mode | Light |
+| Colour mode | System (follows the device) |
 | Interface font size / weight | 100% / Medium (500) |
 | Workspace view / side panel | Split / Inspector |
 | Split arrangement | Source beside diagram |

@@ -2,14 +2,14 @@
 (function (global) {
   'use strict';
   const STORAGE = 'trinity-sxml-studio.ui.v1';
-  const DEFAULTS = Object.freeze({ fontSize: 100, fontWeight: 500, theme: 'light' });
+  const DEFAULTS = Object.freeze({ fontSize: 100, fontWeight: 500, theme: 'system' });
   const systemMode = global.matchMedia?.('(prefers-color-scheme: dark)');
   function normalize(value) {
     value = value || {};
     return {
       fontSize: typeof value.fontSize === 'number' && Number.isFinite(value.fontSize) && value.fontSize >= 90 && value.fontSize <= 150 ? value.fontSize : 100,
       fontWeight: [300, 400, 500, 600, 700].includes(value.fontWeight) ? value.fontWeight : 500,
-      theme: ['system', 'light', 'dark'].includes(value.theme) ? value.theme : 'light'
+      theme: ['system', 'light', 'dark'].includes(value.theme) ? value.theme : DEFAULTS.theme
     };
   }
   let preferences = DEFAULTS;

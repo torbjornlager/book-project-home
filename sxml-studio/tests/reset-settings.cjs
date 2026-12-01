@@ -4,7 +4,7 @@ const code=app.slice(app.indexOf('async function resetPreferences()'),app.indexO
 function setup({demo=false,fail=false}={}) {
  const nodes=new Map(),calls=[],store=new Map([['recovery','unsaved XML'],['unrelated','keep'],['panels','custom']]);
  const node=id=>{if(!nodes.has(id))nodes.set(id,{checked:false,disabled:false,textContent:'',classList:{contains:()=>false},setAttribute(){},focus(){this.focused=true;}});return nodes.get(id);};
- const defaults={fontSize:100,fontWeight:500,theme:'light'},appearance={lineWidth:1.3,headerColor:'#f5f5f5'};
+ const defaults={fontSize:100,fontWeight:500,theme:'system'},appearance={lineWidth:1.3,headerColor:'#f5f5f5'};
  const documentModel={doc:{xml:'<statechart><!-- unsaved --></statechart>'},layout:{'@direction':'DOWN',p:{'@regions':'RIGHT'}}};
  const runtime={pid:'live-chart',node:{}};
  const context={TOUR_DEMO:demo,$:node,spacingTimer:1,spacingGeneration:4,appearanceTimer:2,appearanceGeneration:7,

@@ -30,7 +30,11 @@ const defaults = boot(null);
 assert(defaults.classes.has('light'));
 assert.equal(defaults.styles['--ui-font-scale'], 1);
 assert.equal(defaults.styles['--ui-font-weight'], 500);
-assert.equal(defaults.buttons[1]['aria-pressed'], 'true');
+assert.equal(defaults.ui.preferences.theme,'system');
+assert.equal(defaults.buttons[0]['aria-pressed'], 'true');
+const darkDefault=boot(null,false,true);
+assert.equal(darkDefault.ui.theme,'dark');
+assert.equal(darkDefault.ui.preferences.theme,'system');
 defaults.ui.apply({fontSize: 150, fontWeight: 700, theme: 'dark'});
 assert.equal(defaults.styles['--ui-font-scale'], 1.5);
 assert.equal(defaults.styles['--ui-font-weight'], 700);
@@ -45,11 +49,12 @@ for (const saved of ['invalid json', JSON.stringify({fontSize: 10000, fontWeight
   assert.equal(result.ui.preferences.fontSize, 100);
   assert.equal(result.ui.preferences.fontWeight, 500);
   assert(result.classes.has('light'));
+  assert.equal(result.ui.preferences.theme,'system');
 }
 const blocked = boot(null, true);
 blocked.ui.apply({fontSize: 120, fontWeight: 500, theme: 'dark'});
 assert.equal(blocked.styles['--ui-font-scale'], 1.2);
-console.log('Checked light default, font preferences, reload restoration, invalid data and unavailable storage.');
+console.log('Checked System default, font preferences, reload restoration, invalid data and unavailable storage.');
 
 const system=boot(JSON.stringify({theme:'system'}),false,true);
 assert.equal(system.ui.theme,'dark');
@@ -64,3 +69,12 @@ system.ui.apply({theme:'dark'});system.changeSystem(false);
 assert.equal(system.ui.theme,'dark');assert.equal(updates,1,'Explicit modes ignore device changes.');
 assert.equal(boot(system.stored()).ui.theme,'dark');
 console.log('Checked System mode follows device changes, explicit modes override it, selected buttons and reload persistence.');
+
+for(const mode of ['light','dark']) {
+ const explicit=boot(JSON.stringify({theme:mode}),false,mode==='light');
+ assert.equal(explicit.ui.preferences.theme,mode);assert.equal(explicit.ui.theme,mode);
+ explicit.ui.apply(explicit.ui.DEFAULTS);
+ assert.equal(explicit.ui.preferences.theme,'system');
+ assert.equal(explicit.buttons[0]['aria-pressed'],'true');
+}
+console.log('Checked existing explicit choices remain intact and resetting preferences restores System.');
