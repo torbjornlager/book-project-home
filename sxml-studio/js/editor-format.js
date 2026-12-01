@@ -1,6 +1,23 @@
-/* Format only whitespace between XML elements; preserve embedded source verbatim. */
+/* Format XML structure and the opening description; preserve embedded source verbatim. */
 (function (global) {
   'use strict';
+  function formatDescription(comment) {
+    // Machine-readable comments and example events are not prose.
+    if (!comment.startsWith('<!--') || /<examples>|<example events>|<layout>|<studio>/.test(comment)) return comment;
+    const text = comment.slice(4, -3).trim();
+    if (!text) return '<!-- -->';
+    const paragraphs = text.split(/\n\s*\n/).map(paragraph => {
+      const lines = [];
+      let line = '';
+      for (const word of paragraph.trim().split(/\s+/)) {
+        if (line && line.length + 1 + word.length > 60) { lines.push(line); line = ''; }
+        line += (line ? ' ' : '') + word;
+      }
+      if (line) lines.push(line);
+      return lines.join('\n');
+    });
+    return '<!--\n\n' + paragraphs.join('\n\n') + '\n\n-->';
+  }
   function format(source, doc, locations) {
     const root = doc.documentElement;
     const protectedTags = new Set(['datamodel', 'onentry', 'onexit', 'go', 'spawn']);
@@ -39,9 +56,15 @@
     if (!range) throw new Error('Could not locate the XML structure.');
     const prefix = source.slice(0, range.start), suffix = source.slice(range.end);
     const before = gapItems(prefix), after = gapItems(suffix);
-    const result = (before ? (before.length ? before.join('\n') + '\n' : '') : prefix) + emit(root, 0) +
+    let described = false;
+    const leading = before?.map(item => {
+      if (described || !item.startsWith('<!--') || /<examples>|<example events>|<layout>|<studio>/.test(item)) return item;
+      described = true;
+      return formatDescription(item);
+    });
+    const result = (leading ? (leading.length ? leading.join('\n') + (leading.at(-1).startsWith('<!--') ? '\n\n' : '\n') : '') : prefix) + emit(root, 0) +
       (after ? (after.length ? '\n\n' + after.join('\n\n') + '\n' : '\n') : suffix);
     return result.endsWith('\n') ? result : result + '\n';
   }
-  global.SXMLFormat = {format};
+  global.SXMLFormat = {format, formatDescription};
 })(window);

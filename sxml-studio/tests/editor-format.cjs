@@ -12,7 +12,7 @@ const source='<?xml version="1.0"?>\n<!-- description -->\n<statechart version="
 const root=el('statechart',[el('state',[el('go',[text(body)]),comment,el('state'),el('onentry',[{nodeType:4}])])]);
 const format=(source,root)=>context.SXMLFormat.format(source,{documentElement:root},context.SXML.locate(source,{documentElement:root}));
 const result=format(source,root);
-assert.equal(result,'<?xml version="1.0"?>\n<!-- description -->\n<statechart version="0.2">\n    <state id="s0">\n        <go to="s1" if="ok">'+body+'</go>\n        <!-- note -->\n        <state id=\'s1\'/>\n        <onentry>'+cdata+'</onentry>\n    </state>\n</statechart>\n\n<!-- <example events>\nhello.\n-->\n');
+assert.equal(result,'<?xml version="1.0"?>\n<!--\n\ndescription\n\n-->\n\n<statechart version="0.2">\n    <state id="s0">\n        <go to="s1" if="ok">'+body+'</go>\n        <!-- note -->\n        <state id=\'s1\'/>\n        <onentry>'+cdata+'</onentry>\n    </state>\n</statechart>\n\n<!-- <example events>\nhello.\n-->\n');
 assert.equal(format(result,root),result,'Formatting is idempotent.');
 for(const kind of ['datamodel','onentry','onexit','go','spawn']){
  const raw='<'+kind+'>'+body+'<!-- script note --></'+kind+'>';
@@ -23,4 +23,29 @@ for(const [raw,node] of [
  ['<state xml:space="preserve"> <state/>  </state>',el('state',[text(' '),el('state'),text('  ')],{'xml:space':'preserve'})],
  ['<state>&#10;<state/></state>',el('state',[text('\n'),el('state')])]
 ])assert(format('<statechart>'+raw+'</statechart>',el('statechart',[node])).includes(raw),'Mixed content, preserved space and explicit whitespace entities stay untouched.');
+const prose='This opening description contains enough words to require several shorter lines while keeping paragraphs separate and preserving all the original words.';
+for(const gap of ['', '\n', '\n\n\n\n']) {
+ const formatted=format('<!-- '+prose+'\n\nSecond paragraph with `code` and <tags>. -->'+gap+'<statechart/>',el('statechart'));
+ const opening=formatted.match(/^(<!--[\s\S]*?-->)(\s*)<statechart/);
+ assert.equal(opening[2],'\n\n','Exactly one blank line separates the comment and root element.');
+ assert(opening[1].split('\n').every(line=>line.length<=60));
+ assert.equal(opening[1].slice(4,-3).trim().replace(/\s+/g,' '),(prose+' Second paragraph with `code` and <tags>.'));
+ assert(opening[1].includes('\n\nSecond paragraph'));
+ assert.equal(format(formatted,el('statechart')),formatted);
+}
+for(const marker of ['<example events>','<examples>','<studio>','<layout>']) {
+ const comment='<!-- '+marker+'\n'+prose+' -->';
+ assert(format(comment+'<statechart/>',el('statechart')).startsWith(comment+'\n\n'));
+}
+const examples=fs.readdirSync(path.join(__dirname,'../examples')).filter(name=>name.endsWith('.xml'));
+assert.equal(examples.length,17);
+for(const name of examples) {
+ const source=fs.readFileSync(path.join(__dirname,'../examples',name),'utf8');
+ const opening=source.match(/^(<!--[\s\S]*?-->)(\s*)<statechart/);
+ assert(opening,name);
+ assert.equal(opening[2],'\n\n',name);
+ assert(opening[1].split('\n').every(line=>line.length<=60),name);
+ assert.equal(context.SXMLFormat.formatDescription(opening[1]),opening[1],name);
+}
+console.log('Checked 60-character opening descriptions in all 17 examples, paragraph and metadata preservation, one blank line before XML and formatter idempotence.');
 console.log('Checked structural indentation, stable ordering and attributes, exact Prolog/CDATA/comment preservation, XML declarations, mixed content, preserved space and idempotence.');

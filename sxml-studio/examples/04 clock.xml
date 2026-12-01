@@ -2,11 +2,12 @@
 
 Clock: internal events broadcast across parallel regions.
 
-Two regions run in parallel. The Clock region drives itself: its two
-child states alternate on one-second timers and raise an internal `tick`
-on each entry. The Listener region reacts to the same tick events.
-Timers let startup return and leave the event loop available for halt.
-Internal events still broadcast to every parallel region, not just the
+Two regions run in parallel. The Clock region drives itself:
+its two child states alternate on one-second timers and
+raise an internal `tick` on each entry. The Listener region
+reacts to the same tick events. Timers let startup return
+and leave the event loop available for halt. Internal events
+still broadcast to every parallel region, not just the
 region that raised them.
 
 -->

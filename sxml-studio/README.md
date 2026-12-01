@@ -309,8 +309,11 @@ around the document. Replace all is a single undo step. Ctrl/Command+F opens
 search; Ctrl+H or Command+Option+F focuses replacement. Return finds the next
 match, Shift+Return finds the previous one, and Escape closes the panel.
 Format XML indents the XML structure in one undo step, preserving element and
-attribute order, comment contents, Prolog bodies, CDATA and xml:space="preserve"
-sections. It leaves malformed XML unchanged and is disabled while running.
+attribute order, Prolog bodies, CDATA and xml:space="preserve" sections. It
+rewraps the opening description at 60 characters, retaining paragraphs and
+leaving one blank line before the XML. Other comments, including example events
+and machine-readable metadata, retain their contents. It leaves malformed XML
+unchanged and is disabled while running.
 
 The Inspector groups data, actions and advanced tools into
 expandable sections. The right panel contains Inspector, Runner and Settings.

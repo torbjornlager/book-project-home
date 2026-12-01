@@ -2,14 +2,15 @@
 
 Greatest common divisor by Euclid's subtractive algorithm.
 
-A computation expressed as a statechart. The <datamodel> declares a
-dynamic int/1 relation; the event integers(List) seeds it with a set
-of numbers. In the `run` state, an eventless transition repeatedly
-finds two stored numbers where one is larger and replaces the larger
-by their difference. When no such pair remains, a single value is
-left: the GCD of the whole set, which the last transition prints.
-Like the closure example, it drives itself forward with guarded
-eventless transitions over the Prolog database.
+A computation expressed as a statechart. The <datamodel>
+declares a dynamic int/1 relation; the event integers(List)
+seeds it with a set of numbers. In the `run` state, an
+eventless transition repeatedly finds two stored numbers
+where one is larger and replaces the larger by their
+difference. When no such pair remains, a single value is
+left: the GCD of the whole set, which the last transition
+prints. Like the closure example, it drives itself forward
+with guarded eventless transitions over the Prolog database.
 
 -->
 
