@@ -1069,8 +1069,8 @@ function stateInspector(box, n) {
   const id = input('id', n.id, v => edit(() => {
     if (root) SXML.setAttr(n.el, 'id', v);
     else if (v && !/\s/.test(v)) SXML.renameState(model.doc, n.el, v);
-  }), { id: 'state-id', 'aria-label': root ? 'Statechart id' : 'State id', placeholder: root ? 'statechart_actor' : 'State id' });
-  box.append(h('div', { class: 'state-heading field' }, h('label', { for: 'state-id' }, 'Id'), id));
+  }), { id: 'state-id', 'aria-label': root ? 'Statechart ID' : 'State ID', placeholder: root ? 'doc1' : 'State ID' });
+  box.append(h('div', { class: 'state-heading field' }, h('label', { for: 'state-id' }, 'ID'), id));
   if (!root) {
     box.append(field('Type', selectBox('kind', [['state', 'state'], ['parallel', 'parallel'], ['final', 'final'], ['history', 'history']], n.kind,
       v => edit(() => { selEl = SXML.retag(model.doc, n.el, v); }))));
