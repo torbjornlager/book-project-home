@@ -81,7 +81,7 @@ body{height:auto;min-height:100dvh}
 .code-wrap{height:330px;flex:none}
 .query-pane{min-height:550px}
 .statusbar{position:sticky;bottom:0}
-.statusbar span:last-child,.engine{display:none}
+.statusbar span:last-child{display:none}
 .experiment{font-size:calc(8px * var(--ui-font-scale,1))}
 .top-actions{gap:5px}
 .topbar{gap:8px}
