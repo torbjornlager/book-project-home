@@ -936,6 +936,23 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 
+/* Render backtick code spans as text nodes, so XML in descriptions stays literal. */
+function descriptionText(text) {
+  const parts = [];
+  const ticks = /`+/g;
+  let start = 0, opening;
+  while ((opening = ticks.exec(text))) {
+    let closing;
+    while ((closing = ticks.exec(text)) && closing[0] !== opening[0]) {}
+    if (!closing) { ticks.lastIndex = opening.index + opening[0].length; continue; }
+    parts.push(text.slice(start, opening.index),
+      h('code', {}, text.slice(opening.index + opening[0].length, closing.index)));
+    start = ticks.lastIndex;
+  }
+  parts.push(text.slice(start));
+  return parts;
+}
+
 /* Apply an edit, then refresh; keeps keyboard focus on the same field. */
 function edit(fn) {
   if (!guard()) { renderInspector(); return; }
@@ -1080,7 +1097,7 @@ function stateInspector(box, n) {
   if (root && model.description) {
     box.append(h('div', { class: 'section-title' }, 'DESCRIPTION'),
       h('div', { class: 'chart-description' }, model.description.split(/\n\s*\n/).map(paragraph =>
-        h('p', {}, paragraph.replace(/\s*\n\s*/g, ' ')))));
+        h('p', {}, descriptionText(paragraph.replace(/\s*\n\s*/g, ' '))))));
   }
   if (allow.includes('datamodel')) datamodelField(box, n);
   if (allow.includes('onentry')) stateActionField(box, n, n.onentry, 'onentry', 'ENTRY ACTIONS');
