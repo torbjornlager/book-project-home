@@ -813,7 +813,7 @@
   }
 
   function blank() {
-    return '<statechart version="0.2" initial="s0">\n    <state id="s0"/>\n</statechart>\n\n\n<!-- <example events>\n\n-->\n';
+    return '<statechart version="0.2" initial="s0">\n    <state id="s0"/>\n</statechart>\n\n<!-- <example events>\n\n-->\n';
   }
 
   global.SXML = {
