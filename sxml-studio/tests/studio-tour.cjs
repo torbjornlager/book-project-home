@@ -48,6 +48,11 @@ const originalExample=fs.readFileSync(path.join(__dirname,'../examples/06 parall
 const liveExample=exampleWithOutput(originalExample);
 assert(liveExample.includes("writeln('The tour received event e.')"));
 assert(liveExample.includes("writeln('Both regions completed. The tour chart reached final state f.')"));
+assert(liveExample.includes("on=\"done(p)\">\n            writeln("),'Tour actions should be on indented lines.');
+assert.equal(steps.length,15);
+assert(steps[5].also.includes('toolbar-group-layout'));
+assert(steps[7].also.includes('Save diagram'));
+assert(!steps.some(step=>step.restartDemo));
 assert.equal(exampleWithOutput(liveExample),liveExample,'The live demo action must be added only once.');
 assert(!originalExample.includes('The tour received event e.'));
 const original={view:'split',side:'run',drawer:'',viewport:{tx:123,ty:456,k:1.2}};
@@ -64,7 +69,17 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   element('tour-skip').click();assert(!element('studio-tour').open);
   assert.equal(restored[0],original,'Skip restores the captured workspace.');
   element('start-tour').click();await flush();
-  for(let i=0;i<steps.length-1;i++){element('tour-next').click();await flush();}
+  for(let i=0;i<steps.length+1;i++){
+    const before=element('tour-count').textContent;
+    const running=element('tour-next').textContent==='Run example';
+    const rerunning=element('tour-next').textContent==='Rerun example';
+    element('tour-next').click();await flush();
+    if(running || rerunning){
+      assert.equal(element('tour-count').textContent,before,'Rerun is demonstrated within step 10.');
+      assert(shown.at(-1)==='Run, rerun and stop');
+      assert.equal(element('tour-next').textContent,running ? 'Rerun example' : 'Next');
+    }
+  }
   assert.equal(element('tour-next').textContent,'Finish');
   element('tour-next').click();assert.equal(restored[1],original);
   element('start-tour').click();await flush();

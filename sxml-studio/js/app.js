@@ -2140,9 +2140,9 @@ const initialDocument = selectFile(programs.length - 1);
 /* The tour previews panels without persisting its temporary arrangement. */
 document.addEventListener('DOMContentLoaded', () => {
   if (!TOUR_DEMO) { SXMLTour.launchDemo(); SXMLWelcome.show(); return; }
-  let demoStart = null, demoEvent = null, demoComplete = null, demoRestart = null, demoStop = null, demoVersion = 0;
+  let demoStart = null, demoEvent = null, demoComplete = null, demoRerun = null, demoStop = null, demoVersion = 0;
   function resetDemo() {
-    demoVersion++; demoStart = null; demoEvent = null; demoComplete = null; demoRestart = null; demoStop = null;
+    demoVersion++; demoStart = null; demoEvent = null; demoComplete = null; demoRerun = null; demoStop = null;
     if (run.node) { disposeNode(); runControls(); }
   }
   function startDemo() {
@@ -2180,21 +2180,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return demoComplete;
   }
-  function restartDemo() {
-    if (!demoRestart) {
+  function rerunDemo() {
+    if (!demoRerun) {
       const version = demoVersion;
-      demoRestart = completeDemo().then(async () => {
+      demoRerun = startDemo().then(async () => {
         if (version !== demoVersion) throw new Error('Tour restart changed');
         await startChart();
         if (version !== demoVersion || !run.pid || run.done) throw new Error('Tour example did not restart');
       });
     }
-    return demoRestart;
+    return demoRerun;
   }
   function stopDemo() {
     if (!demoStop) {
       const version = demoVersion;
-      demoStop = restartDemo().then(async () => {
+      demoStop = completeDemo().then(async () => {
         if (version !== demoVersion) throw new Error('Tour stop changed');
         await haltChart();
         if (version !== demoVersion || run.node || run.pid) throw new Error('Tour example did not stop');
@@ -2220,10 +2220,11 @@ document.addEventListener('DOMContentLoaded', () => {
     panel.classList.add('tour-layout-preview');
     $('studio-tour').insertBefore(panel, $('tour-card'));
     syncSpacingControls(); syncRegionArrangement(); syncAppearanceControls(); showLayoutStatus();
-    panel.scrollTop = regions ? panel.scrollHeight : 0;
     const rect = panel.getBoundingClientRect(), button = $('layout-toggle').getBoundingClientRect();
     const left = innerWidth <= 860 ? 12 : Math.min(button.left, innerWidth - rect.width - 12);
-    Object.assign(panel.style, {left:Math.max(12, left)+'px', top:(innerWidth <= 600 ? 12 : Math.max(12, Math.min(button.bottom + 6, innerHeight - rect.height - 12)))+'px'});
+    const top = Math.max(12, Math.min(button.bottom + 10, innerHeight - 160));
+    Object.assign(panel.style, {left:Math.max(12, left)+'px', top:top+'px', maxHeight:Math.max(120, innerHeight - top - 12)+'px'});
+    panel.scrollTop = regions ? panel.scrollHeight : 0;
   }
   SXMLTour.attach({
     done() { resetDemo(); parent.postMessage({type:'sxml-tour-done'}, location.origin); },
@@ -2238,9 +2239,9 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     async show(step, isCurrent) {
       closeLayoutPreview();
-      if ((!step.runDemo && !step.sendDemo && !step.completeDemo && !step.restartDemo && !step.stopDemo && !step.keepDemo) ||
-          ((step.runDemo || step.sendDemo) && demoComplete) || (step.completeDemo && demoRestart) ||
-          (step.restartDemo && demoStop)) resetDemo();
+      if ((!step.runDemo && !step.sendDemo && !step.completeDemo && !step.rerunDemo && !step.stopDemo && !step.keepDemo) ||
+          (step.runDemo && demoEvent) || (step.sendDemo && demoComplete) || (step.completeDemo && demoStop) ||
+          (step.rerunDemo && demoStop)) resetDemo();
       if (step.view) setView(step.view, false);
       if (step.side) showSide(step.side, false);
       document.body.dataset.drawer = step.side && matchMedia('(max-width:860px)').matches ? 'inspector' : '';
@@ -2259,7 +2260,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (step.runDemo) await startDemo();
       if (step.sendDemo) await sendDemo();
       if (step.completeDemo) await completeDemo();
-      if (step.restartDemo) await restartDemo();
+      if (step.rerunDemo) await rerunDemo();
       if (step.stopDemo) await stopDemo();
     },
     restore(original) {
