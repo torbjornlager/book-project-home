@@ -22,6 +22,20 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .brand>span{color:var(--muted)}
 .experiment{display:none}
 .top-actions{gap:8px}
+.mode-switch{display:inline-flex;flex:none;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--raised)}
+.mode-switch button.icon-only{width:36px;min-width:36px;height:34px;padding:7px!important;border:0;border-radius:0;color:var(--muted)}
+.mode-switch button.icon-only+button{border-left:1px solid var(--line)}
+.top-actions .mode-switch button[aria-pressed=true]{background:var(--accent-bg);color:var(--accent)}
+.mode-switch button:focus-visible{outline-offset:-3px}
+@media(max-width:600px){
+.topbar{flex-wrap:nowrap}
+.topbar .brand{font-size:12px;min-width:0}
+.topbar .brand>span{overflow:hidden;text-overflow:ellipsis}
+.topbar .top-actions{flex-shrink:0}
+.mode-switch button.icon-only{width:30px;min-width:30px;height:32px;padding:6px!important}
+.topbar #start-tour{width:30px;min-width:30px;height:32px;padding:6px;gap:0}
+.topbar #start-tour .ui-button-label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+}
 .engine{padding:6px 10px;border:1px solid var(--line);border-radius:20px}
 .panel-toggle{display:none}
 .studio{grid-template-columns:minmax(260px,1fr) 5px var(--right)}

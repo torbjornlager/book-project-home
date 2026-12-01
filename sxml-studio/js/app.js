@@ -328,7 +328,7 @@ function restoreAppearance() {
     }
   } catch (e) { console.warn('Could not restore diagram appearance:', e); }
 }
-diagram.appearanceTheme = SXMLUI.preferences.theme;
+diagram.appearanceTheme = SXMLUI.theme;
 restoreAppearance();
 function syncAppearanceControls() {
   const a = diagram.appearance;
@@ -336,7 +336,7 @@ function syncAppearanceControls() {
     $('appearance-' + key).value = a[key];
     $('appearance-' + key + '-value').textContent = a[key] + ' px';
   }
-  const dark = SXMLUI.preferences.theme === 'dark';
+  const dark = SXMLUI.theme === 'dark';
   $('appearance-headerColor').value = a[dark ? 'darkHeaderColor' : 'headerColor'];
   $('appearance-activeHeaderColor').value = a[dark ? 'darkActiveHeaderColor' : 'activeHeaderColor'];
 }
@@ -379,11 +379,11 @@ function changeAppearance(settings) {
 }
 for (const key of APPEARANCE_RANGES) $('appearance-' + key).oninput = e => changeAppearance(Object.assign({}, diagram.appearance, { [key]: Number(e.target.value) }));
 for (const key of ['headerColor', 'activeHeaderColor']) $('appearance-' + key).oninput = e => {
-  const property = SXMLUI.preferences.theme === 'dark' ? (key === 'headerColor' ? 'darkHeaderColor' : 'darkActiveHeaderColor') : key;
+  const property = SXMLUI.theme === 'dark' ? (key === 'headerColor' ? 'darkHeaderColor' : 'darkActiveHeaderColor') : key;
   changeAppearance(Object.assign({}, diagram.appearance, { [property]: e.target.value }));
 };
 $('appearance-reset').onclick = () => {
-  const keep = SXMLUI.preferences.theme === 'dark' ? ['headerColor', 'activeHeaderColor'] : ['darkHeaderColor', 'darkActiveHeaderColor'];
+  const keep = SXMLUI.theme === 'dark' ? ['headerColor', 'activeHeaderColor'] : ['darkHeaderColor', 'darkActiveHeaderColor'];
   changeAppearance(Object.assign({}, SXMLDiagram.APPEARANCE_DEFAULTS, Object.fromEntries(keep.map(key => [key, diagram.appearance[key]]))));
 };
 syncAppearanceControls();
@@ -2014,7 +2014,7 @@ restoreLogFilters();
 applyLogFilters();
 function updateUI(settings) {
   const preferences = SXMLUI.apply(settings);
-  diagram.appearanceTheme = preferences.theme;
+  diagram.appearanceTheme = SXMLUI.theme;
   diagram.applyAppearance(diagram.appearance);
   $('ui-font-size').value = preferences.fontSize;
   $('ui-font-size-value').textContent = preferences.fontSize + '%';
@@ -2026,7 +2026,8 @@ function updateUI(settings) {
 $('ui-font-size').oninput = event => updateUI(Object.assign({}, SXMLUI.preferences, { fontSize: Number(event.target.value) }));
 $('ui-font-weight').onchange = event => updateUI(Object.assign({}, SXMLUI.preferences, { fontWeight: Number(event.target.value) }));
 $('ui-font-reset').onclick = () => updateUI(Object.assign({}, SXMLUI.preferences, { fontSize: 100, fontWeight: 500 }));
-$('theme').onchange = event => updateUI(Object.assign({}, SXMLUI.preferences, { theme: event.target.value }));
+for (const button of document.querySelectorAll('[data-theme]')) button.onclick = () => updateUI(Object.assign({}, SXMLUI.preferences, { theme: button.dataset.theme }));
+SXMLUI.onThemeChange = () => updateUI(SXMLUI.preferences);
 updateUI(SXMLUI.preferences);
 
 /* Browser preferences are separate from document-owned direction/regions and
