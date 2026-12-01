@@ -44,7 +44,6 @@ lock-step until done(p) fires.
     <final id="f" />
 </statechart>
 
-
 <!-- <example events>
 
 e.

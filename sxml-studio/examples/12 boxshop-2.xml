@@ -70,7 +70,6 @@ transitions together with timed `after` transitions.
     </final>
 </statechart>
 
-
 <!-- <example events>
 
 says(color(red)).

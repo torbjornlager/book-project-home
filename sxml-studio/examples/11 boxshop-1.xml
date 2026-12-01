@@ -64,7 +64,6 @@ onentry actions that prompt.
     </final>
 </statechart>
 
-
 <!-- <example events>
 
 input([a, red, box]).

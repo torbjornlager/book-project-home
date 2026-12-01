@@ -36,7 +36,6 @@ to see the remembered substate come back on resume.
     <final id="final" />
 </statechart>
 
-
 <!-- <example events>
 
 play.

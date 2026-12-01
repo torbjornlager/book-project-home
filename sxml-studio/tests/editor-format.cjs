@@ -37,6 +37,13 @@ for(const marker of ['<example events>','<examples>','<studio>','<layout>']) {
  const comment='<!-- '+marker+'\n'+prose+' -->';
  assert(format(comment+'<statechart/>',el('statechart')).startsWith(comment+'\n\n'));
 }
+for(const gap of ['', '\n', '\n\n', '\n\n\n\n', ' \r\n\t\r\n\r\n']) {
+ const comment='<!-- <example events>\n\ninput([blue]).\n\n-->';
+ const formatted=format('<statechart></statechart>'+gap+comment,el('statechart'));
+ assert.equal(formatted,'<statechart></statechart>\n\n'+comment+'\n',
+   'Exactly one blank line precedes the trailing comment; its contents stay unchanged.');
+ assert.equal(format(formatted,el('statechart')),formatted);
+}
 const examples=fs.readdirSync(path.join(__dirname,'../examples')).filter(name=>name.endsWith('.xml'));
 assert.equal(examples.length,17);
 for(const name of examples) {
@@ -46,6 +53,8 @@ for(const name of examples) {
  assert.equal(opening[2],'\n\n',name);
  assert(opening[1].split('\n').every(line=>line.length<=60),name);
  assert.equal(context.SXMLFormat.formatDescription(opening[1]),opening[1],name);
+ const trailing=source.match(/<\/statechart>(\s*)<!--/);
+ if(trailing) assert.equal(trailing[1],'\n\n',name);
 }
 console.log('Checked 60-character opening descriptions in all 17 examples, paragraph and metadata preservation, one blank line before XML and formatter idempotence.');
 console.log('Checked structural indentation, stable ordering and attributes, exact Prolog/CDATA/comment preservation, XML declarations, mixed content, preserved space and idempotence.');

@@ -36,7 +36,6 @@ with guarded eventless transitions over the Prolog database.
     <final id="stop" />
 </statechart>
 
-
 <!-- <example events>
 
 integers([25, 10, 15, 30]).

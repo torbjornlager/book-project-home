@@ -42,7 +42,6 @@ moves through the tree; event h reaches the final state f.
     <final id="f" />
 </statechart>
 
-
 <!-- <example events>
 
 a.

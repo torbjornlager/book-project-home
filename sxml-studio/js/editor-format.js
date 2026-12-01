@@ -62,6 +62,7 @@
       described = true;
       return formatDescription(item);
     });
+    // Two newlines leave exactly one blank line around document-level comments.
     const result = (leading ? (leading.length ? leading.join('\n') + (leading.at(-1).startsWith('<!--') ? '\n\n' : '\n') : '') : prefix) + emit(root, 0) +
       (after ? (after.length ? '\n\n' + after.join('\n\n') + '\n' : '\n') : suffix);
     return result.endsWith('\n') ? result : result + '\n';
