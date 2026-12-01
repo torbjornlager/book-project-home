@@ -2218,7 +2218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     layoutPreview = {panel, parent:panel.parentNode, next:panel.nextSibling, style:panel.getAttribute('style'), inert:panel.inert, scroll:panel.scrollTop};
     panel.removeAttribute('popover'); panel.inert = true;
     panel.classList.add('tour-layout-preview');
-    $('studio-tour').insertBefore(panel, $('tour-card'));
+    $('studio-tour').insertBefore(panel, $('tour-highlight'));
     syncSpacingControls(); syncRegionArrangement(); syncAppearanceControls(); showLayoutStatus();
     const rect = panel.getBoundingClientRect(), button = $('layout-toggle').getBoundingClientRect();
     const left = innerWidth <= 860 ? 12 : Math.min(button.left, innerWidth - rect.width - 12);
