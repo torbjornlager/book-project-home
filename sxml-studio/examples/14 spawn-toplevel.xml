@@ -16,7 +16,7 @@ time from a running goal.
 
 <statechart version="0.2" initial="spawn-ask-collect">
     <state id="spawn-ask-collect" initial="ask">
-        <spawn type="toplevel" options="[time_limit(30)]">
+        <spawn type="toplevel">
             q(X) :- p(X).
             p(a). p(b). p(c). p(d).
         </spawn>
